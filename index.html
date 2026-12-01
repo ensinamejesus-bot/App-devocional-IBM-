@@ -26,7 +26,7 @@ button,input,select,textarea{font-family:inherit;font-size:1rem}
 img{max-width:100%;height:auto}
 .hide{display:none!important}
 /* Cabeçalho fixo */
-#top{position:fixed;top:0;left:0;right:0;z-index:50;background:#fff;border-bottom:1px solid var(--ln);padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#top{position:fixed;top:0;left:0;right:0;z-index:50;background:#fff;border-bottom:1px solid var(--ln);height:calc(64px + env(safe-area-inset-top,0px));padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 #top .brand{display:flex;align-items:center;gap:10px;min-width:0}
 #top img{width:46px;height:46px;border-radius:50%;flex:none}
 #top h1{margin:0;font-size:18px;line-height:1.15;color:var(--navy);font-weight:800}
@@ -39,8 +39,8 @@ img{max-width:100%;height:auto}
 #zpop button{min-width:52px;padding:8px 10px;border:1px solid var(--navy);border-radius:8px;background:#fff;color:var(--navy);font-weight:700;font-size:15px;cursor:pointer}
 #zpop button:disabled{opacity:.35}
 /* Conteúdo */
-.app{max-width:640px;margin:0 auto;padding:calc(var(--hh,64px) + 54px + env(safe-area-inset-top,0px)) 14px 0}
-.app main{padding-bottom:64px}
+.app{max-width:640px;margin:0 auto;padding:calc(64px + 60px + env(safe-area-inset-top,0px)) 14px 0}
+.app>main{padding-bottom:76px}
 .banner{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold);border-radius:10px;margin:10px 0 12px;overflow:hidden}
 .banner button{width:100%;background:none;border:none;color:#fff;padding:10px 12px;font-size:.78rem;font-weight:600;line-height:1.35;text-align:center;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center}
 .banner .ar{transition:transform .25s}.banner[data-o="1"] .ar{transform:rotate(180deg)}
@@ -126,18 +126,18 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
 .box input[type=password]{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px}
 .box input.igi{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;margin-top:8px;font-size:.9rem}
 .link{background:none;border:none;color:var(--mut);font-size:.8rem;text-decoration:underline;cursor:pointer}
-/* Barra inferior */
-#bar{position:fixed;left:0;right:0;top:calc(var(--hh,64px) + env(safe-area-inset-top,0px));z-index:49;background:var(--navy);display:grid;grid-template-columns:repeat(4,1fr);padding:0 4px}
-#bar button{background:none;border:none;border-bottom:3px solid transparent;color:#cbd5e1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;font-weight:600;padding:5px 0 3px;cursor:pointer;min-height:50px}
-#bar button svg{width:22px;height:22px}
-#bar button.on{color:var(--gold);border-bottom-color:var(--gold)}
+/* Abas no topo */
+#bar{position:fixed;left:0;right:0;top:calc(64px + env(safe-area-inset-top,0px));z-index:49;background:var(--navy);display:grid;grid-template-columns:repeat(4,1fr);padding:10px 4px 8px 4px;min-height:58px;max-height:60px}
+#bar button{background:none;border:none;border-bottom:3px solid transparent;color:#cbd5e1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;line-height:1.1;padding:0 0 4px;margin:0;cursor:pointer;min-height:0}
+#bar button svg{width:22px;height:22px;flex:none}
+#bar button.on{color:#F5B800;border-bottom:3px solid #F5B800}
 /* Rodapé fixo */
-#rodape{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--navy);border-top:2px solid var(--gold);height:calc(42px + env(safe-area-inset-bottom,0px));padding:0 14px env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:flex-start}
-#rodape .cr{max-width:58%;font-size:10px;line-height:1.3;color:#FFFFFF;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#toast{position:fixed;left:50%;bottom:calc(56px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ok);color:#fff;padding:12px 20px;border-radius:30px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90%;text-align:center}
+#foot{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#0B3B70;border-top:3px solid #F5B800;min-height:54px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px)) 14px;display:flex;align-items:center}
+#foot .cr{max-width:58%;font-size:11px;line-height:1.35;color:#FFFFFF;text-align:left}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ok);color:#fff;padding:12px 20px;border-radius:30px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90%;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
 /* Janelas (modais) */
-.vm{position:fixed;inset:0;background:rgba(10,20,40,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.vm{position:fixed;inset:0;background:rgba(10,20,40,.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
 .vmc{background:#fff;color:var(--tx);border-radius:16px;padding:18px 16px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center}
 .vmc h3{margin:0 0 14px;font-size:1.05rem;line-height:1.35;color:var(--navy)}
 .vb{display:block;width:100%;padding:14px 12px;margin-bottom:10px;border:1px solid var(--navy);border-radius:12px;color:var(--navy);text-decoration:none;font-weight:600;font-size:.95rem;line-height:1.3;background:transparent}
@@ -358,7 +358,8 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
  </main>
 </div>
 
-<footer id="rodape" class="noprint"><div class="cr">© 2027 Pr. Fábio Zambaldi Filgueira<br>IBM — Todos os direitos reservados.</div></footer>
+
+<footer id="foot" class="noprint"><div class="cr">© 2027 Pr. Fábio Zambaldi Filgueira<br>IBM — Todos os direitos reservados.</div></footer>
 
 <section id="sh"><div class="paper" id="paper"></div></section>
 <div id="toast" class="noprint" role="status"></div>
@@ -905,8 +906,6 @@ function setView(v){
 TABS.forEach(k=>$('b-'+k).onclick=()=>setView(k));
 $('mode').onclick=()=>setView('ed');
 $('vback').onclick=()=>setView('mais');
-// Altura real do cabeçalho (para fixar as abas logo abaixo)
-(function(){const t=document.getElementById('top');function a(){if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px')}a();window.addEventListener('resize',a);window.addEventListener('load',a);if(window.ResizeObserver&&t)new ResizeObserver(a).observe(t)})();
 // Banner do tema (recolhível)
 $('bnb').onclick=()=>{const o=$('bn').dataset.o==='1'?'0':'1';$('bn').dataset.o=o;$('bnb').setAttribute('aria-expanded',o==='1'?'true':'false')};
 
