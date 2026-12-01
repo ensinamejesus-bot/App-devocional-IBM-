@@ -126,7 +126,7 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
 .box input.igi{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;margin-top:8px;font-size:.9rem}
 .link{background:none;border:none;color:var(--mut);font-size:.8rem;text-decoration:underline;cursor:pointer}
 /* Barra inferior */
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--navy);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:var(--navy);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
 #bar button{background:none;border:none;color:#cbd5e1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;padding:4px 0;cursor:pointer;min-height:52px}
 #bar button svg{width:26px;height:26px}
 #bar button.on{color:var(--gold)}
@@ -189,6 +189,7 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
  .pg .cpy{font-size:7pt}
  .lines{height:165mm}
 }
+a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlify"] { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
 </style>
 </head>
 <body>
@@ -244,12 +245,12 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
   <div class="sub2"><button id="s-live" class="on">🔴 Culto ao Vivo</button><button id="s-rec">🎬 Vídeos Gravados</button></div>
   <div id="p-live">
    <div class="vid" id="live-box"></div>
-   <div class="note">🕖 <b>Cultos ao vivo:</b> Quarta às 19h30 · Domingo às 09h00 e 18h00. Se a transmissão ainda não começou, abra o canal para ver o aviso e aguardar.</div>
+   <div class="note">⏳ <b>Aguardando transmissão ao vivo:</b> Se a tela acima aparecer como 'vídeo indisponível', nenhum culto está acontecendo agora. A transmissão inicia automaticamente aqui nos horários: Celebração Quarta às 19h30 · Celebração Manhã às 09h00 · Celebração Noite às 18h00.</div>
+   <button type="button" class="btn o" id="go-rec" style="display:block;width:100%;text-align:center;margin-bottom:8px">Assistir aos cultos já gravados</button>
    <a class="btn o" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/@igrejabatistanomonero/streams">Abrir transmissões no YouTube</a>
   </div>
   <div id="p-rec" class="hide">
    <div class="vid" id="rec-box"></div>
-   <div class="vl" id="vlist"></div>
   </div>
   <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:16px" target="_blank" rel="noopener" href="https://www.youtube.com/@igrejabatistanomonero">Inscrever-se no canal @igrejabatistanomonero</a>
  </main>
@@ -285,7 +286,7 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
    <hr style="border:none;border-top:1px solid var(--ln);margin:14px 0">
    <b style="font-size:.9rem">Cultos ao vivo (15 min antes)</b>
    <label class="sw"><input type="checkbox" id="cl"><span>Avisar antes dos cultos</span></label>
-   <p class="mut">Quarta 19:15 (culto 19:30) · Domingo 08:45 (culto 09:00) · Domingo 17:45 (culto 18:00)</p>
+   <p class="mut">Celebração Quarta 19:15 (às 19h30) · Celebração Manhã Domingo 08:45 (às 09h00) · Celebração Noite Domingo 17:45 (às 18h00)</p>
    <p class="mut" id="cs"></p>
    <hr style="border:none;border-top:1px solid var(--ln);margin:14px 0">
    <p class="mut" id="tg" role="status">🏷️ Tags: verificando…</p>
@@ -375,13 +376,6 @@ const INICIO=new Date(2027,0,4); // início da Semana 1 (segunda, 04/01/2027)
 // ===== CONFIGURAÇÕES FÁCEIS DE EDITAR =====
 // ID do canal do YouTube @igrejabatistanomonero (começa com "UC..."). Troque o texto abaixo pelo ID real para ativar o player ao vivo.
 const CANAL_UC="UCwxN_ZUDqSC4pIDGIMiyTDA";
-const VIDEOS_IBM=[
- {id:'1tj23pLpoA8',titulo:'Celebração Noite | Recomeçar'},
- {id:'KZdflYJg6IU',titulo:'Celebração Manhã | Você não está caminhando sozinho!'},
- {id:'CI-7jfDyKDs',titulo:'Celebração Quarta'},
- {id:'OQprlRPrFoc',titulo:'Celebração Quarta | Aniversário IBM'}
- // Para adicionar um vídeo novo: copie uma linha acima e troque o id (parte depois de v= na URL do YouTube) e o título.
-];
 // Links dos posts do Instagram exibidos na aba Instagram (até 3). O Modo Editor (?admin=ibm2027) preenche e publica esta lista automaticamente.
 const INSTAGRAM_POSTS = ["", "", ""];
 // ==========================================
@@ -679,17 +673,7 @@ function subCultos(qual){
  $('p-live').classList.toggle('hide',qual!=='live');$('p-rec').classList.toggle('hide',qual!=='rec');
  if(qual==='rec'&&!recPronto){
   recPronto=true;
-  const lista=$('vlist');
-  VIDEOS_IBM.forEach((v,i)=>{
-   const b=el('button','');b.type='button';b.append(el('span','pl','▶'),el('span','',v.titulo));
-   b.onclick=()=>{
-    [...lista.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');
-    const box=$('rec-box');box.classList.add('fade');
-    setTimeout(()=>{setIframe(box,ytEmbed(v.id,true),v.titulo);box.classList.remove('fade');box.scrollIntoView({behavior:'smooth',block:'center'})},220);
-   };
-   lista.append(b);
-   if(i===0){b.classList.add('on');setIframe($('rec-box'),ytEmbed(v.id,false),v.titulo)}
-  });
+  setIframe($('rec-box'),'https://www.youtube.com/embed/videoseries?list=UUwxN_ZUDqSC4pIDGIMiyTDA','Vídeos gravados');
  }
 }
 function cultosInit(){
@@ -700,6 +684,7 @@ function cultosInit(){
 }
 $('s-live').onclick=()=>subCultos('live');
 $('s-rec').onclick=()=>subCultos('rec');
+$('go-rec').onclick=()=>{subCultos('rec');window.scrollTo({top:0,behavior:'smooth'})};
 
 // ===== ABA INSTAGRAM (embed oficial) =====
 function limpaIG(u){
