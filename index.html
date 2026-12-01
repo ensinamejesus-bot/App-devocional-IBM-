@@ -40,7 +40,7 @@ img{max-width:100%;height:auto}
 #zpop button:disabled{opacity:.35}
 /* Conteúdo */
 .app{max-width:640px;margin:0 auto;padding:calc(64px + 60px + env(safe-area-inset-top,0px)) 14px 0}
-.app>main{padding-bottom:76px}
+.app>main{padding-bottom:80px}
 .banner{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold);border-radius:10px;margin:10px 0 12px;overflow:hidden}
 .banner button{width:100%;background:none;border:none;color:#fff;padding:10px 12px;font-size:.78rem;font-weight:600;line-height:1.35;text-align:center;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center}
 .banner .ar{transition:transform .25s}.banner[data-o="1"] .ar{transform:rotate(180deg)}
@@ -132,8 +132,8 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
 #bar button svg{width:22px;height:22px;flex:none}
 #bar button.on{color:#F5B800;border-bottom:3px solid #F5B800}
 /* Rodapé fixo */
-#foot{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#0B3B70;border-top:3px solid #F5B800;min-height:54px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px)) 14px;display:flex;align-items:center}
-#foot .cr{max-width:58%;font-size:11px;line-height:1.35;color:#FFFFFF;text-align:left}
+#foot{position:fixed;bottom:0;left:0;right:0;z-index:900;background-color:#0B3B70;border-top:3px solid #F5B800;min-height:60px;height:calc(60px + env(safe-area-inset-bottom,0px));padding:0 175px env(safe-area-inset-bottom,0px) 16px;display:flex;align-items:center;justify-content:flex-start}
+#foot .cr{font-size:11px;line-height:1.35;color:#FFFFFF;text-align:left}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ok);color:#fff;padding:12px 20px;border-radius:30px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90%;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
 /* Janelas (modais) */
