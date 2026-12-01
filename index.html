@@ -132,8 +132,8 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
 #bar button svg{width:22px;height:22px;flex:none}
 #bar button.on{color:#F5B800;border-bottom:3px solid #F5B800}
 /* Rodapé fixo */
-#foot{position:fixed;bottom:0;left:0;right:0;z-index:900;background-color:#0B3B70;border-top:3px solid #F5B800;min-height:60px;height:calc(60px + env(safe-area-inset-bottom,0px));padding:0 175px env(safe-area-inset-bottom,0px) 16px;display:flex;align-items:center;justify-content:flex-start}
-#foot .cr{font-size:11px;line-height:1.35;color:#FFFFFF;text-align:left}
+#foot{position:fixed;bottom:0;left:0;right:0;width:100%;z-index:900;background-color:#0B3B70;border-top:3px solid #F5B800;min-height:60px;height:calc(60px + env(safe-area-inset-bottom,0px));padding:0 16px env(safe-area-inset-bottom,0px) 16px;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}
+#foot .cr{font-size:11px;line-height:1.35;color:#FFFFFF;text-align:center}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ok);color:#fff;padding:12px 20px;border-radius:30px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90%;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
 /* Janelas (modais) */
