@@ -39,7 +39,8 @@ img{max-width:100%;height:auto}
 #zpop button{min-width:52px;padding:8px 10px;border:1px solid var(--navy);border-radius:8px;background:#fff;color:var(--navy);font-weight:700;font-size:15px;cursor:pointer}
 #zpop button:disabled{opacity:.35}
 /* Conteúdo */
-.app{max-width:640px;margin:0 auto;padding:calc(72px + env(safe-area-inset-top,0px)) 14px 135px}
+.app{max-width:640px;margin:0 auto;padding:calc(var(--hh,64px) + 54px + env(safe-area-inset-top,0px)) 14px 0}
+.app main{padding-bottom:64px}
 .banner{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold);border-radius:10px;margin:10px 0 12px;overflow:hidden}
 .banner button{width:100%;background:none;border:none;color:#fff;padding:10px 12px;font-size:.78rem;font-weight:600;line-height:1.35;text-align:center;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center}
 .banner .ar{transition:transform .25s}.banner[data-o="1"] .ar{transform:rotate(180deg)}
@@ -126,11 +127,14 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
 .box input.igi{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;margin-top:8px;font-size:.9rem}
 .link{background:none;border:none;color:var(--mut);font-size:.8rem;text-decoration:underline;cursor:pointer}
 /* Barra inferior */
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:var(--navy);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(48px + env(safe-area-inset-bottom,0px))}
-#bar button{background:none;border:none;color:#cbd5e1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;padding:4px 0;cursor:pointer;min-height:52px}
-#bar button svg{width:26px;height:26px}
-#bar button.on{color:var(--gold)}
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ok);color:#fff;padding:12px 20px;border-radius:30px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90%;text-align:center}
+#bar{position:fixed;left:0;right:0;top:calc(var(--hh,64px) + env(safe-area-inset-top,0px));z-index:49;background:var(--navy);display:grid;grid-template-columns:repeat(4,1fr);padding:0 4px}
+#bar button{background:none;border:none;border-bottom:3px solid transparent;color:#cbd5e1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;font-weight:600;padding:5px 0 3px;cursor:pointer;min-height:50px}
+#bar button svg{width:22px;height:22px}
+#bar button.on{color:var(--gold);border-bottom-color:var(--gold)}
+/* Rodapé fixo */
+#rodape{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--navy);border-top:2px solid var(--gold);height:calc(42px + env(safe-area-inset-bottom,0px));padding:0 14px env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:flex-start}
+#rodape .cr{max-width:58%;font-size:10px;line-height:1.3;color:#FFFFFF;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;bottom:calc(56px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ok);color:#fff;padding:12px 20px;border-radius:30px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90%;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
 /* Janelas (modais) */
 .vm{position:fixed;inset:0;background:rgba(10,20,40,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
@@ -201,6 +205,13 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
   <div id="zpop" class="hide"><button id="zm" aria-label="Diminuir letra">A-</button><button id="zr" aria-label="Voltar para 100%">100%</button><button id="zp" aria-label="Aumentar letra">A+</button></div>
  </div>
 </header>
+
+<nav id="bar" class="noprint" aria-label="Navegação principal">
+ <button id="b-dev" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12a2 2 0 0 1 2 2v13H7a2 2 0 0 0-2 2V3zm2 0v13h10V5H7zM5 20a1 1 0 0 0 1 1h13v-1.5H6.5A1.5 1.5 0 0 0 5 21z"/></svg><span>Devocional</span></button>
+ <button id="b-cultos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.7-1.8C18.4 5 12 5 12 5s-6.4 0-7.9.4a2.5 2.5 0 0 0-1.7 1.8C2 8.7 2 12 2 12s0 3.3.4 4.8a2.5 2.5 0 0 0 1.7 1.8C5.6 19 12 19 12 19s6.4 0 7.9-.4a2.5 2.5 0 0 0 1.7-1.8C22 15.3 22 12 22 12s0-3.3-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg><span>Cultos</span></button>
+ <button id="b-insta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></button>
+ <button id="b-mais"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Mais</span></button>
+</nav>
 
 <div class="app noprint">
  <div class="banner" id="bn" data-o="0">
@@ -300,7 +311,6 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
    <a class="lk" href="https://www.youtube.com/@igrejabatistanomonero" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.7-1.8C18.4 5 12 5 12 5s-6.4 0-7.9.4a2.5 2.5 0 0 0-1.7 1.8C2 8.7 2 12 2 12s0 3.3.4 4.8a2.5 2.5 0 0 0 1.7 1.8C5.6 19 12 19 12 19s6.4 0 7.9-.4a2.5 2.5 0 0 0 1.7-1.8C22 15.3 22 12 22 12s0-3.3-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg><span>YouTube: @igrejabatistanomonero</span></a>
    <a class="lk" href="mailto:secretaria@ibmonero.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>secretaria@ibmonero.com</span></a>
    <div style="text-align:center;margin-top:8px"><button class="link hide" id="mode">Modo Equipe / Editor</button></div>
-   <div class="cp2">© 2027 Pr. Fábio Zambaldi Filgueira / IBM — Todos os direitos reservados.</div>
   </section>
  </main>
 
@@ -348,12 +358,7 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
  </main>
 </div>
 
-<nav id="bar" class="noprint" aria-label="Navegação principal">
- <button id="b-dev" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12a2 2 0 0 1 2 2v13H7a2 2 0 0 0-2 2V3zm2 0v13h10V5H7zM5 20a1 1 0 0 0 1 1h13v-1.5H6.5A1.5 1.5 0 0 0 5 21z"/></svg><span>Devocional</span></button>
- <button id="b-cultos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.7-1.8C18.4 5 12 5 12 5s-6.4 0-7.9.4a2.5 2.5 0 0 0-1.7 1.8C2 8.7 2 12 2 12s0 3.3.4 4.8a2.5 2.5 0 0 0 1.7 1.8C5.6 19 12 19 12 19s6.4 0 7.9-.4a2.5 2.5 0 0 0 1.7-1.8C22 15.3 22 12 22 12s0-3.3-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg><span>Cultos</span></button>
- <button id="b-insta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></button>
- <button id="b-mais"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Mais</span></button>
-</nav>
+<footer id="rodape" class="noprint"><div class="cr">© 2027 Pr. Fábio Zambaldi Filgueira<br>IBM — Todos os direitos reservados.</div></footer>
 
 <section id="sh"><div class="paper" id="paper"></div></section>
 <div id="toast" class="noprint" role="status"></div>
@@ -900,6 +905,8 @@ function setView(v){
 TABS.forEach(k=>$('b-'+k).onclick=()=>setView(k));
 $('mode').onclick=()=>setView('ed');
 $('vback').onclick=()=>setView('mais');
+// Altura real do cabeçalho (para fixar as abas logo abaixo)
+(function(){const t=document.getElementById('top');function a(){if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px')}a();window.addEventListener('resize',a);window.addEventListener('load',a);if(window.ResizeObserver&&t)new ResizeObserver(a).observe(t)})();
 // Banner do tema (recolhível)
 $('bnb').onclick=()=>{const o=$('bn').dataset.o==='1'?'0':'1';$('bn').dataset.o=o;$('bnb').setAttribute('aria-expanded',o==='1'?'true':'false')};
 
