@@ -93,6 +93,32 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
 .vid{position:relative;width:100%;aspect-ratio:16/9;background:#0b1220;border-radius:12px;overflow:hidden;transition:opacity .25s}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vid.fade{opacity:.2}
+#live-box{isolation:isolate}
+.live-pl{position:absolute;inset:0}
+.capa{position:absolute;inset:0;z-index:10;background:#0B3B70;overflow:hidden}
+.cs-slides{position:absolute;inset:0}
+.cs{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
+.cs.on{opacity:1}
+.cs img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
+.capa::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,rgba(5,20,40,.65));pointer-events:none;z-index:2}
+.cs-def{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 20px 38px;text-align:center;color:#fff}
+.cs-def img{width:25%;max-width:84px;aspect-ratio:1;border-radius:50%;object-fit:cover}
+.cs-def p{margin:0;font-weight:700;font-size:.95rem;line-height:1.3}
+.cs-cd{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(11,59,112,.72);color:#fff;text-align:center;pointer-events:none;padding-bottom:40px}
+.cs-cd .tt2{font-weight:700;font-size:1rem}
+.cs-cd .t{font-size:clamp(2.4rem,14vw,3.6rem);font-weight:800;color:#F5B800;font-variant-numeric:tabular-nums;letter-spacing:.04em;line-height:1.05}
+.cs-dots{position:absolute;left:0;right:0;bottom:54px;z-index:4;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.cs-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);transition:all .3s}
+.cs-dots i.on{background:#F5B800;width:16px;border-radius:3px}
+.cs-go{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;background:#F5B800;color:#0B3B70;border:none;border-radius:999px;padding:9px 18px;font-weight:800;font-size:.92rem;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.cs-back{display:block;margin:8px auto 0;background:none;border:none;color:var(--mut);font-size:.82rem;text-decoration:underline;cursor:pointer;padding:4px 8px}
+.thbox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.th{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#0b1220}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:3px;right:3px;border:none;background:rgba(0,0,0,.65);color:#fff;border-radius:8px;padding:2px 6px;font-size:.9rem;cursor:pointer}
+.slb{display:inline-block;margin-top:6px;cursor:pointer}
+.chips select{border:1px solid var(--ln);background:#fff;color:var(--navy);border-radius:999px;padding:4px 8px;font-size:.8rem;font-weight:600;max-width:100%}
+#wk{max-width:100%;min-width:0}
 .note{background:#fffbea;border:1px solid #f3e2a0;border-radius:12px;padding:10px 12px;font-size:.88rem;margin:12px 0}
 .vl{display:grid;gap:8px;margin-top:12px}
 .vl button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--ln);background:#fff;border-radius:12px;padding:10px 12px;color:var(--tx);font-size:.9rem;cursor:pointer}
@@ -192,6 +218,9 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
  .pg{font-size:10pt;height:192mm;overflow:hidden}
  .pg .cpy{font-size:7pt}
  .lines{height:165mm}
+ .paper.multi{display:block;height:auto}
+ .paper.multi .sheet{display:grid;grid-template-columns:1fr 1fr;gap:0;height:192mm;overflow:hidden;break-after:page;page-break-after:always}
+ .paper.multi .sheet:last-child{break-after:auto;page-break-after:auto}
 }
 a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlify"] { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
 </style>
@@ -255,7 +284,16 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
  <main id="v-cultos" class="hide">
   <div class="sub2"><button id="s-live" class="on">🔴 Culto ao Vivo</button><button id="s-rec">🎬 Vídeos Gravados</button></div>
   <div id="p-live">
-   <div class="vid" id="live-box"></div>
+   <div class="vid" id="live-box">
+    <div class="live-pl" id="live-pl"></div>
+    <div class="capa" id="capa">
+     <div class="cs-slides" id="cs-slides"></div>
+     <div class="cs-cd hide" id="cs-cd"><div class="tt2">🔥 A Celebração começa em:</div><div class="t" id="cs-t">05:00</div></div>
+     <div class="cs-dots" id="cs-dots"></div>
+     <button type="button" class="cs-go" id="capa-go">▶️ Abrir Player ao Vivo</button>
+    </div>
+   </div>
+   <button type="button" class="cs-back hide" id="capa-back">Voltar aos avisos</button>
    <div class="note">⏳ <b>Aguardando transmissão ao vivo:</b> Se a tela acima aparecer como 'vídeo indisponível', nenhum culto está acontecendo agora. A transmissão inicia automaticamente aqui nos horários: Celebração Quarta às 19h30 · Celebração Manhã às 09h00 · Celebração Noite às 18h00.</div>
    <button type="button" class="btn o" id="go-rec" style="display:block;width:100%;text-align:center;margin-bottom:8px">Assistir aos cultos já gravados</button>
    <a class="btn o" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/@igrejabatistanomonero/streams">Abrir transmissões no YouTube</a>
@@ -286,7 +324,7 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
    <div class="fld"><label for="wk">Semana:</label><select id="wk"></select></div>
    <label class="sw"><input type="checkbox" id="wkn" checked><span>Incluir “Minhas Anotações” na folha</span></label>
    <button class="btn" id="pbtn" style="margin-top:12px">Imprimir / Salvar PDF</button>
-   <p class="mut">A4 na horizontal: dobre ao meio. Esquerda: devocional da semana. Direita: anotações. O zoom “Aa” não altera a folha.</p>
+   <p class="mut">A4 na horizontal: dobre ao meio. Esquerda: devocional da semana. Direita: anotações. O zoom “Aa” não altera a folha. Escolha “Ano Completo” para gerar um único PDF com as 52 folhas.</p>
   </section>
   <section class="card">
    <div class="h3">🔔 Lembretes e Notificações</div>
@@ -327,6 +365,12 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
   <p class="mut" id="ghst" role="status" style="font-weight:600"></p>
   <div class="btns"><button id="sair">Sair do Modo Editor</button></div>
  </div>
+  <div class="box" id="slbox"><b>🖼️ Banners e Anúncios do Culto ao Vivo</b>
+   <p class="mut">Estas imagens aparecem em rotação aleatória na capa do “Culto ao Vivo”. Ao escolher fotos da galeria, elas são reduzidas automaticamente. Depois toque em “Publicar Alterações para Toda a Igreja”.</p>
+   <label class="sm slb">+ Adicionar Imagens / Anúncios<input type="file" id="slf" accept="image/*" multiple hidden></label>
+   <div class="thbox" id="slth"></div>
+   <p class="mut" id="slst" role="status"></p>
+  </div>
   <div class="box" id="igbox"><b>📷 Posts do Instagram (@ibmonero)</b>
    <p class="mut">Cole o link de até 3 posts ou reels. Parâmetros extras (como ?igsh=…) são removidos automaticamente. Depois toque em “Publicar Alterações para Toda a Igreja”.</p>
    <input class="igi" id="ig0" placeholder="https://www.instagram.com/p/..." inputmode="url" autocomplete="off">
@@ -371,6 +415,8 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
  <button type="button" id="cmx" class="vmcancel">Fechar</button></div></div>
 
 <script>
+// Banners/avisos da capa do Culto ao Vivo (imagens JPEG em data URL). Editável no Modo Editor (?admin=ibm2027) e salvo ao publicar.
+const SLIDES_CULTO = [];
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -383,7 +429,7 @@ const INICIO=new Date(2027,0,4); // início da Semana 1 (segunda, 04/01/2027)
 // ID do canal do YouTube @igrejabatistanomonero (começa com "UC..."). Troque o texto abaixo pelo ID real para ativar o player ao vivo.
 const CANAL_UC="UCwxN_ZUDqSC4pIDGIMiyTDA";
 // Links dos posts do Instagram exibidos na aba Instagram (até 3). O Modo Editor (?admin=ibm2027) preenche e publica esta lista automaticamente.
-const INSTAGRAM_POSTS = ["https://www.instagram.com/p/DgV8iKsDnlK/","https://www.instagram.com/reel/DgVGixdhvjy/","https://www.instagram.com/reel/DgRG67kuXCp/"];
+const INSTAGRAM_POSTS = ["", "", ""];
 // ==========================================
 
 const LIVROS=[['GEN','Gênesis','gen'],['EXO','Êxodo','exo'],['LEV','Levítico','lev'],['NUM','Números','num'],['DEU','Deuteronômio','deut'],['JOS','Josué','jos'],['JDG','Juízes'],['RUT','Rute'],['1SA','1 Samuel','1sam'],['2SA','2 Samuel','2sam'],['1KI','1 Reis','1re'],['2KI','2 Reis','2re'],['1CH','1 Crônicas','1cron'],['2CH','2 Crônicas','2cron'],['EZR','Esdras','esd'],['NEH','Neemias','nee'],['EST','Ester','est'],['JOB','Jó'],['PSA','Salmos','salmo','sal'],['PRO','Provérbios','prov'],['ECC','Eclesiastes','ecl'],['SNG','Cantares de Salomão','cantares','canticos','cantico dos canticos'],['ISA','Isaías','isa'],['JER','Jeremias','jer'],['LAM','Lamentações','lam'],['EZK','Ezequiel','eze'],['DAN','Daniel','dan'],['HOS','Oséias'],['JOL','Joel'],['AMO','Amós'],['OBA','Obadias','abdias'],['JON','Jonas'],['MIC','Miquéias','miq'],['NAM','Naum'],['HAB','Habacuque','hab'],['ZEP','Sofonias','sof'],['HAG','Ageu'],['ZEC','Zacarias','zac'],['MAL','Malaquias','mal'],['MAT','Mateus','mat'],['MRK','Marcos','mar'],['LUK','Lucas','luc'],['JHN','João','jo'],['ACT','Atos','atos dos apostolos'],['ROM','Romanos','rom'],['1CO','1 Coríntios','1cor'],['2CO','2 Coríntios','2cor'],['GAL','Gálatas','gal'],['EPH','Efésios','efe'],['PHP','Filipenses','fil'],['COL','Colossenses','col'],['1TH','1 Tessalonicenses','1tes'],['2TH','2 Tessalonicenses','2tes'],['1TI','1 Timóteo','1tim'],['2TI','2 Timóteo','2tim'],['TIT','Tito'],['PHM','Filemom','filemon'],['HEB','Hebreus','heb'],['JAS','Tiago','tia'],['1PE','1 Pedro','1ped'],['2PE','2 Pedro','2ped'],['1JN','1 João','1joao'],['2JN','2 João','2joao'],['3JN','3 João','3joao'],['JUD','Judas'],['REV','Apocalipse','apo']];
@@ -573,10 +619,16 @@ function lerNota(n){try{return localStorage.getItem(NK(n))||''}catch(e){return '
 function gravaNota(n,t){try{if(t.trim())localStorage.setItem(NK(n),t);else localStorage.removeItem(NK(n));return true}catch(e){return false}}
 let notaSem=0,notaTimer=null;
 function renderNotasLista(){
- const L=$('nlist');L.textContent='';const ws=[];
- for(let n=1;n<=52;n++)if(lerNota(n).trim())ws.push(n);
- L.append(el('span','',ws.length?ws.length+(ws.length>1?' semanas com anotações:':' semana com anotação:'):'Nenhuma semana com anotações ainda.'));
- ws.forEach(n=>{const b=el('button','','S'+n);b.type='button';b.setAttribute('aria-label','Abrir semana '+n);b.onclick=()=>{wi=n-1;show()};L.append(b)});
+  const L=$('nlist');L.textContent='';const ws=[];
+  for(let n=1;n<=52;n++)if(lerNota(n).trim())ws.push(n);
+  L.append(el('span','',ws.length+' de 52 semanas anotadas'));
+  if(ws.length){
+   const sel=document.createElement('select');sel.setAttribute('aria-label','Ir para anotação');
+   const o0=el('option','','Ir para anotação ▾');o0.value='';sel.append(o0);
+   ws.forEach(n=>{const t=data[n-1]&&data[n-1].t;const o=el('option','','Semana '+n+(t?' – '+t:''));o.value=n;sel.append(o)});
+   sel.onchange=()=>{const n=+sel.value;if(n){wi=n-1;show()}};
+   L.append(sel);
+  }
 }
 function indicaNota(){$('nbi').classList.toggle('hide',!lerNota(wi+1).trim());renderNotasLista()}
 function salvaNota(){
@@ -677,17 +729,122 @@ let cultosPronto=false,recPronto=false;
 function subCultos(qual){
  $('s-live').classList.toggle('on',qual==='live');$('s-rec').classList.toggle('on',qual==='rec');
  $('p-live').classList.toggle('hide',qual!=='live');$('p-rec').classList.toggle('hide',qual!=='rec');
+ if(qual==='live'&&cultosPronto&&!playerAberto)capaIniciar();
  if(qual==='rec'&&!recPronto){
   recPronto=true;
   setIframe($('rec-box'),'https://www.youtube.com/embed/videoseries?list=UUwxN_ZUDqSC4pIDGIMiyTDA','Vídeos gravados');
  }
 }
-function cultosInit(){
- if(cultosPronto)return;cultosPronto=true;
- const box=$('live-box');
- if(/^UC[\w-]{20,}$/.test(CANAL_UC))setIframe(box,'https://www.youtube.com/embed/live_stream?channel='+CANAL_UC,'Culto ao vivo');
- else{const m=el('div','note','O player ao vivo ainda não foi configurado. Use o botão abaixo para assistir no YouTube.');m.style.cssText='position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#fffbea';box.append(m)}
+// ----- Banners (editáveis) -----
+const slHash=()=>hashOf(SLIDES_CULTO);
+let slidesRasc=null;
+{const d=get('dev_slides',null);if(d&&d.h===slHash()&&Array.isArray(d.l))slidesRasc=d.l}
+const slidesLista=()=>slidesRasc||SLIDES_CULTO;
+
+// ----- Capa com banners aleatórios -----
+let capaIdx=0,capaTimer=null;
+function embaralha(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
+function capaPara(){if(capaTimer){clearInterval(capaTimer);capaTimer=null}}
+function capaIniciar(){
+  capaPara();
+  const L=slidesLista().filter(Boolean),box=$('cs-slides'),dots=$('cs-dots');
+  box.textContent='';dots.textContent='';
+  if(!L.length){
+   const d=el('div','cs-def'),im=document.createElement('img');im.src=LOGO;im.alt='';
+   d.append(im,el('p','','Igreja Batista no Moneró · Uma família para Pertencer'));box.append(d);dots.classList.add('hide');return;
+  }
+  capaIdx=0;
+  embaralha(L).forEach((src,i)=>{
+   const d=el('div','cs'+(i===0?' on':'')),im=document.createElement('img');im.src=src;im.alt='Aviso da igreja';im.draggable=false;d.append(im);box.append(d);
+   dots.append(el('i',i===0?'on':''));
+  });
+  dots.classList.toggle('hide',L.length<2);
+  if(L.length>1)capaTimer=setInterval(capaProx,5000);
 }
+function capaProx(){
+  if($('v-cultos').classList.contains('hide')||$('p-live').classList.contains('hide'))return;
+  const S=$('cs-slides').children,D=$('cs-dots').children;if(S.length<2)return;
+  S[capaIdx].classList.remove('on');D[capaIdx].classList.remove('on');
+  capaIdx=(capaIdx+1)%S.length;
+  S[capaIdx].classList.add('on');D[capaIdx].classList.add('on');
+}
+
+// ----- Player ao vivo (YouTube IFrame API) -----
+let playerAberto=false,playerManual=false,ytPlayer=null,ytTok=0,ytFila=[];
+function ytCarrega(cb){
+  if(window.YT&&window.YT.Player){cb();return}
+  ytFila.push(cb);
+  if(document.getElementById('ytapi'))return;
+  const prev=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=function(){try{if(prev)prev()}catch(e){}ytFila.splice(0).forEach(f=>{try{f()}catch(e){}})};
+  const sc=document.createElement('script');sc.id='ytapi';sc.src='https://www.youtube.com/iframe_api';document.head.append(sc);
+}
+function abrirPlayer(manual,mudo){
+  if(playerAberto)return;
+  playerAberto=true;playerManual=!!manual;
+  capaPara();$('capa').classList.add('hide');$('capa-back').classList.remove('hide');
+  const pl=$('live-pl');pl.textContent='';
+  if(!/^UC[\w-]{20,}$/.test(CANAL_UC)){
+   const m=el('div','note','O player ao vivo ainda não foi configurado. Use o botão abaixo para assistir no YouTube.');
+   m.style.cssText='position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#fffbea';pl.append(m);return;
+  }
+  let src='https://www.youtube.com/embed/live_stream?channel='+CANAL_UC+'&enablejsapi=1&autoplay=1&rel=0'+(mudo?'&mute=1':'');
+  if(/^https?:$/.test(location.protocol))src+='&origin='+encodeURIComponent(location.origin);
+  const f=document.createElement('iframe');f.id='live-yt';f.src=src;f.title='Culto ao vivo';
+  f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  f.setAttribute('allowfullscreen','');f.referrerPolicy='strict-origin-when-cross-origin';pl.append(f);
+  const tok=++ytTok;
+  ytCarrega(()=>{
+   if(tok!==ytTok||!$('live-yt'))return;
+   try{ytPlayer=new YT.Player('live-yt',{events:{onStateChange:ev=>{if(ev&&ev.data===YT.PlayerState.ENDED)fechaPlayer()}}})}catch(e){}
+  });
+}
+function fechaPlayer(){
+  ytTok++;
+  try{if(ytPlayer&&ytPlayer.destroy)ytPlayer.destroy()}catch(e){}
+  ytPlayer=null;$('live-pl').textContent='';
+  playerAberto=false;playerManual=false;
+  $('capa').classList.remove('hide');$('capa-back').classList.add('hide');
+  capaIniciar();
+}
+$('capa-go').onclick=()=>abrirPlayer(true,false);
+$('capa-back').onclick=()=>fechaPlayer();
+
+// ----- Horários dos cultos (America/Sao_Paulo) -----
+const FMT_SP=new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function agoraSP(){const p={};FMT_SP.formatToParts(new Date()).forEach(x=>{p[x.type]=x.value});return {dow:p.weekday,s:(parseInt(p.hour,10)%24)*3600+parseInt(p.minute,10)*60+parseInt(p.second,10)}}
+// ini = início do culto · fim = fim da janela estendida (recolhe o player automaticamente)
+const CULTOS_SP=[
+  {d:'Wed',ini:19*3600+30*60,fim:21*3600+30*60},
+  {d:'Sun',ini:9*3600,fim:11*3600},
+  {d:'Sun',ini:18*3600,fim:20*3600}
+];
+const visivelLive=()=>!$('v-cultos').classList.contains('hide')&&!$('p-live').classList.contains('hide');
+let autoChave='';
+function cultoTick(){
+  const n=agoraSP();let rem=0,emJanela=false;
+  CULTOS_SP.forEach(c=>{
+   if(c.d!==n.dow)return;
+   const r=c.ini-n.s;
+   if(r>=1&&r<=300)rem=r;
+   if(n.s>=c.ini&&n.s<c.fim)emJanela=true;
+   if(n.s>=c.ini&&n.s<c.ini+3){
+    const k=new Date().toDateString()+'|'+c.ini;
+    if(!playerAberto&&visivelLive()&&autoChave!==k){autoChave=k;abrirPlayer(false,true)}
+   }
+  });
+  const cd=$('cs-cd');
+  if(rem>0&&!playerAberto){
+   cd.classList.remove('hide');
+   $('cs-t').textContent=String(Math.floor(rem/60)).padStart(2,'0')+':'+String(rem%60).padStart(2,'0');
+  }else cd.classList.add('hide');
+  if(playerAberto&&!playerManual&&!emJanela)fechaPlayer();
+}
+function cultosInit(){
+  if(cultosPronto)return;cultosPronto=true;
+  setInterval(cultoTick,1000);cultoTick();
+}
+function cultosShow(){if(!playerAberto)capaIniciar()}
 $('s-live').onclick=()=>subCultos('live');
 $('s-rec').onclick=()=>subCultos('rec');
 $('go-rec').onclick=()=>{subCultos('rec');window.scrollTo({top:0,behavior:'smooth'})};
@@ -849,14 +1006,15 @@ $('sv').onclick=()=>{
 $('exp').onclick=async()=>{toast(await copyText(JSON.stringify(data,null,1))?'JSON copiado! ✓':'Falha ao copiar')};
 $('rst').onclick=()=>{
  if(!confirm('Descartar as edições não publicadas deste aparelho?'))return;
- data=WEEKS.map(clone);igRasc=null;igFeito=false;try{localStorage.removeItem('dev_weeks');localStorage.removeItem('dev_weeks_hash');localStorage.removeItem('dev_igposts')}catch(e){}
- renderList();show();toast('Originais restaurados');
+ data=WEEKS.map(clone);igRasc=null;igFeito=false;slidesRasc=null;try{localStorage.removeItem('dev_weeks');localStorage.removeItem('dev_weeks_hash');localStorage.removeItem('dev_igposts');localStorage.removeItem('dev_slides')}catch(e){}
+ renderList();slRender();show();toast('Originais restaurados');
 };
 
 // Folha para imprimir (A4 horizontal: boletim + anotações) – não é afetada pelo zoom da tela
+{const o=el('option','','📚 Ano Completo (Todas as 52 semanas / 365 dias)');o.value='all';$('wk').append(o)}
 for(let i=0;i<52;i++){const o=el('option','','Semana '+(i+1));o.value=i;$('wk').append(o)}
-function renderSheet(){
- const w=data[+$('wk').value||0],P=$('paper');P.textContent='';
+function folha(i){
+ const w=data[i];
  const a=el('div','pg');
  const lg=document.createElement('img');lg.src=LOGO;lg.alt='IBM';lg.style.cssText='display:block;margin:0 auto 6px;width:54px;height:54px';a.append(lg);
  a.append(el('h3','','Série: '+SERIE),el('div','c',semTxt(w).toUpperCase()),el('div','tt',w.t||''));
@@ -868,12 +1026,17 @@ function renderSheet(){
  if(w.m)a.append(el('div','mes',w.m));
  const ft=el('div','ft');ft.append(contatos(),copyright());a.append(ft);
  const b=el('div','pg');
- const nota=$('wkn').checked?lerNota((+$('wk').value||0)+1):'';
+ const nota=$('wkn').checked?lerNota(i+1):'';
  let area;
  if(nota.trim()){area=el('div','lines notas',nota);const p=notaPasso(nota);area.style.fontSize=p[0]+'px';area.style.setProperty('--lh',p[1]+'px')}
  else area=el('div','lines');
  b.append(el('h3','','Anotações'),area);
- P.append(a,b);
+  return [a,b];
+}
+function renderSheet(){
+  const P=$('paper'),v=$('wk').value;P.textContent='';
+  if(v==='all'){P.classList.add('multi');for(let i=0;i<52;i++){const sh=el('div','sheet');folha(i).forEach(x=>sh.append(x));P.append(sh)}}
+  else{P.classList.remove('multi');folha(+v||0).forEach(x=>P.append(x))}
 }
 $('wk').onchange=renderSheet;
 const TITULO_ORIGINAL=document.title;
@@ -881,6 +1044,7 @@ let tituloTimer=null;
 function restauraTitulo(){clearTimeout(tituloTimer);document.title=TITULO_ORIGINAL}
 window.addEventListener('afterprint',restauraTitulo);
 function nomeArquivoSemana(){
+  if($('wk').value==='all')return 'Devocional IBM - Ano Completo (52 semanas)';
  const i=+$('wk').value||0,w=data[i];
  const t=String(w.t||'').replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
  return 'Devocional IBM - Semana '+String(i+1).padStart(2,'0')+(t?' - '+t:'');
@@ -898,8 +1062,8 @@ function setView(v){
  TABS.concat('ed').forEach(k=>$('v-'+k).classList.toggle('hide',k!==v));
  const tab=v==='ed'?'mais':v;
  TABS.forEach(k=>$('b-'+k).classList.toggle('on',k===tab));
- if(v==='ed'){renderList();igFill()}
- if(v==='cultos')cultosInit();
+ if(v==='ed'){renderList();igFill();slRender()}
+ if(v==='cultos'){cultosInit();cultosShow()}
  if(v==='insta')instaInit();
  window.scrollTo(0,0);
 }
@@ -922,6 +1086,46 @@ function igSalva(){
  igFeito=false;
 }
 for(let i=0;i<3;i++){$('ig'+i).addEventListener('change',igSalva);$('ig'+i).addEventListener('paste',()=>setTimeout(igSalva,50))}
+
+// Editor: banners do Culto ao Vivo
+function slSalva(){try{localStorage.setItem('dev_slides',JSON.stringify({h:slHash(),l:slidesRasc}));return true}catch(e){return false}}
+function reduzImg(file){
+  return new Promise((res,rej)=>{
+   const url=URL.createObjectURL(file),im=new Image();
+   im.onload=()=>{
+    try{
+     const W=im.naturalWidth,H=im.naturalHeight;if(!W||!H)throw new Error('vazia');
+     const k=Math.min(1,960/W),w=Math.round(W*k),h=Math.round(H*k);
+     const c=document.createElement('canvas');c.width=w;c.height=h;
+     const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);
+     res(c.toDataURL('image/jpeg',0.78));
+    }catch(e){rej(e)}finally{URL.revokeObjectURL(url)}
+   };
+   im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};
+   im.src=url;
+  });
+}
+function slRender(){
+  const L=slidesLista(),box=$('slth');box.textContent='';
+  L.forEach((src,i)=>{
+   const w=el('div','th'),im=document.createElement('img');im.src=src;im.alt='Banner '+(i+1);
+   const b=el('button','','🗑️');b.type='button';b.setAttribute('aria-label','Excluir banner '+(i+1));
+   b.onclick=()=>{if(!slidesRasc)slidesRasc=SLIDES_CULTO.slice();slidesRasc.splice(i,1);slSalva();slRender();$('slst').textContent='🗑️ Banner removido. Toque em “Publicar Alterações para Toda a Igreja” para enviar a todos.'};
+   w.append(im,b);box.append(w);
+  });
+  if(!L.length)$('slst').textContent='Nenhum banner ainda. Sem banners, a capa mostra o cartão padrão da igreja.';
+}
+$('slf').onchange=async e=>{
+  const fs=[...e.target.files];e.target.value='';
+  if(!fs.length)return;
+  if(!slidesRasc)slidesRasc=SLIDES_CULTO.slice();
+  $('slst').textContent='⏳ Processando '+fs.length+' imagem(ns)…';
+  let n=0,er=0;
+  for(const f of fs){try{slidesRasc.push(await reduzImg(f));n++}catch(x){er++}}
+  const ok=slSalva();slRender();
+  const kb=Math.round(slidesRasc.reduce((t,x)=>t+x.length,0)*0.75/1024);
+  $('slst').textContent=(n?'✓ '+n+' imagem(ns) adicionada(s) ('+kb+' KB no total). ':'')+(er?'⚠️ '+er+' não pôde(ram) ser lida(s). ':'')+(ok?'Toque em “Publicar Alterações para Toda a Igreja” para enviar a todos.':'⚠️ Sem espaço neste aparelho para guardar; publique agora para não perder.');
+};
 
 // Modo administrador (editor oculto para membros)
 try{if(new URLSearchParams(location.search).get('admin')==='ibm2027'){put('dev_admin',true);history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
@@ -952,8 +1156,9 @@ $('pub').onclick=async()=>{
   const r=await fetch(GH_API,{headers:H,cache:'no-store'});
   if(!r.ok)throw new Error(await ghErr(r));
   const f=await r.json();
-  const bin=atob(f.content.replace(/\s/g,''));
-  const src=new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));
+   let src;
+   if(f.content&&f.encoding==='base64'){const bin=atob(f.content.replace(/\s/g,''));src=new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+   else{const rr=await fetch(GH_API,{headers:Object.assign({},H,{Accept:'application/vnd.github.raw+json'}),cache:'no-store'});if(!rr.ok)throw new Error(await ghErr(rr));src=await rr.text()}
   const re=/const WEEKS=\[[\s\S]*?\n\];/;
   if(!re.test(src))throw new Error('Não encontrei a lista de semanas no arquivo do GitHub. Suba primeiro a nova versão do index.html.');
   const txt='const WEEKS=[\n'+data.map(x=>JSON.stringify(x).replace(/</g,'\\u003c')).join(',\n')+'\n];';
@@ -962,15 +1167,20 @@ $('pub').onclick=async()=>{
   if(!reIG.test(novo))throw new Error('Não encontrei a lista de posts do Instagram no arquivo do GitHub. Suba primeiro a nova versão do index.html.');
   const listaIG=igLista();
   novo=novo.replace(reIG,()=>'const INSTAGRAM_POSTS = '+JSON.stringify(listaIG)+';');
-  const u8=new TextEncoder().encode(novo);let s='';
+  const reSL=/const SLIDES_CULTO\s*=\s*\[[\s\S]*?\];/;
+   if(!reSL.test(novo))throw new Error('Não encontrei a lista de banners (SLIDES_CULTO) no arquivo do GitHub. Suba primeiro a nova versão do index.html.');
+   const listaSL=slidesLista().filter(Boolean);
+   novo=novo.replace(reSL,()=>'const SLIDES_CULTO = '+JSON.stringify(listaSL).replace(/</g,'\\u003c')+';');
+   const u8=new TextEncoder().encode(novo);let s='';
   for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));
   ghSt('⏳ Publicando…');
   const p=await fetch(GH_API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify({message:'Devocional: atualização pelo Modo Editor ('+new Date().toLocaleString('pt-BR')+')',content:btoa(s),sha:f.sha})});
   if(!p.ok)throw new Error(await ghErr(p));
   WEEKS.length=0;data.forEach(x=>WEEKS.push(JSON.parse(JSON.stringify(x))));BH=hashOf(WEEKS);
   INSTAGRAM_POSTS.splice(0,INSTAGRAM_POSTS.length,...listaIG);igRasc=null;igFeito=false;
-  try{localStorage.removeItem('dev_weeks');localStorage.removeItem('dev_weeks_hash');localStorage.removeItem('dev_igposts')}catch(e){}
-  ghSt('✅ Publicado! O Netlify leva cerca de 1 minuto para atualizar o app de todos.');toast('Publicado com sucesso! ✓');
+   SLIDES_CULTO.splice(0,SLIDES_CULTO.length,...listaSL);slidesRasc=null;slRender();
+   try{localStorage.removeItem('dev_weeks');localStorage.removeItem('dev_weeks_hash');localStorage.removeItem('dev_igposts');localStorage.removeItem('dev_slides')}catch(e){}
+  ghSt('✅ Publicado! O site leva cerca de 1 minuto para atualizar o app de todos.');toast('Publicado com sucesso! ✓');
  }catch(e){ghSt('❌ '+((e&&e.message)||e))}
  b.disabled=false;
 };
