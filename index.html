@@ -107,10 +107,11 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
 .cs-cd{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(11,59,112,.72);color:#fff;text-align:center;pointer-events:none;padding-bottom:40px}
 .cs-cd .tt2{font-weight:700;font-size:1rem}
 .cs-cd .t{font-size:clamp(2.4rem,14vw,3.6rem);font-weight:800;color:#F5B800;font-variant-numeric:tabular-nums;letter-spacing:.04em;line-height:1.05}
-.cs-dots{position:absolute;left:0;right:0;bottom:54px;z-index:4;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.cs-dots{position:absolute;left:0;right:0;bottom:8px;z-index:4;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .cs-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);transition:all .3s}
 .cs-dots i.on{background:#F5B800;width:16px;border-radius:3px}
-.cs-go{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;background:#F5B800;color:#0B3B70;border:none;border-radius:999px;padding:9px 18px;font-weight:800;font-size:.92rem;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.cs-go{display:block;width:100%;margin:10px 0;background:#F5B800;color:#0B3B70;border:none;border-radius:999px;padding:12px 18px;font-weight:800;font-size:.95rem;cursor:pointer;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.cs-go.hide{display:none}
 .cs-back{display:block;margin:8px auto 0;background:none;border:none;color:var(--mut);font-size:.82rem;text-decoration:underline;cursor:pointer;padding:4px 8px}
 .thbox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .th{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#0b1220}
@@ -290,9 +291,9 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
      <div class="cs-slides" id="cs-slides"></div>
      <div class="cs-cd hide" id="cs-cd"><div class="tt2">🔥 A Celebração começa em:</div><div class="t" id="cs-t">05:00</div></div>
      <div class="cs-dots" id="cs-dots"></div>
-     <button type="button" class="cs-go" id="capa-go">▶️ Abrir Player ao Vivo</button>
     </div>
    </div>
+   <button type="button" class="cs-go" id="capa-go">▶️ Abrir Player ao Vivo</button>
    <button type="button" class="cs-back hide" id="capa-back">Voltar aos avisos</button>
    <div class="note">⏳ <b>Aguardando transmissão ao vivo:</b> Se a tela acima aparecer como 'vídeo indisponível', nenhum culto está acontecendo agora. A transmissão inicia automaticamente aqui nos horários: Celebração Quarta às 19h30 · Celebração Manhã às 09h00 · Celebração Noite às 18h00.</div>
    <button type="button" class="btn o" id="go-rec" style="display:block;width:100%;text-align:center;margin-bottom:8px">Assistir aos cultos já gravados</button>
@@ -782,7 +783,7 @@ function ytCarrega(cb){
 function abrirPlayer(manual,mudo){
   if(playerAberto)return;
   playerAberto=true;playerManual=!!manual;
-  capaPara();$('capa').classList.add('hide');$('capa-back').classList.remove('hide');
+  capaPara();$('capa').classList.add('hide');$('capa-go').classList.add('hide');$('capa-back').classList.remove('hide');
   const pl=$('live-pl');pl.textContent='';
   if(!/^UC[\w-]{20,}$/.test(CANAL_UC)){
    const m=el('div','note','O player ao vivo ainda não foi configurado. Use o botão abaixo para assistir no YouTube.');
@@ -804,7 +805,7 @@ function fechaPlayer(){
   try{if(ytPlayer&&ytPlayer.destroy)ytPlayer.destroy()}catch(e){}
   ytPlayer=null;$('live-pl').textContent='';
   playerAberto=false;playerManual=false;
-  $('capa').classList.remove('hide');$('capa-back').classList.add('hide');
+  $('capa').classList.remove('hide');$('capa-go').classList.remove('hide');$('capa-back').classList.add('hide');
   capaIniciar();
 }
 $('capa-go').onclick=()=>abrirPlayer(true,false);
