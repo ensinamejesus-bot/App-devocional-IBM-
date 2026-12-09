@@ -260,6 +260,9 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
 .stl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:.88rem;margin-top:8px}
 .stl b{text-align:right}
 .pg.est .md p,.pg.est .md li{font-size:1em}
+.pg.est{display:flex;flex-direction:column}
+.pg.est>*{flex:none}
+.pg.est>.ft{margin-top:auto}
 .pg.est .est-q{font-weight:700;color:#14357a;margin:8px 0 4px;font-size:.95em}
 
 /* Bottom sheet moderno */
@@ -382,7 +385,7 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
     <div class="est-ctx" id="est-ctx"></div>
     <div class="fld"><label for="est-ps">Passagem:</label><select id="est-ps"></select></div>
    </div>
-   <div class="fld"><label for="est-vs">Versão bíblica:</label><select id="est-vs"><option value="ARA">ARA – Almeida Revista e Atualizada</option><option value="NVI">NVI – Nova Versão Internacional</option><option value="NVT">NVT – Nova Versão Transformadora</option><option value="ACF">ACF – Almeida Corrigida Fiel</option></select></div>
+   <div class="fld"><label for="est-vs">Versão bíblica:</label><select id="est-vs"><option value="ARA">ARA — Almeida Revista e Atualizada</option><option value="NAA">NAA — Nova Almeida Atualizada</option><option value="NVI">NVI — Nova Versão Internacional</option><option value="ARC">ARC — Almeida Revista e Corrigida</option></select></div>
    <label class="est-lb" for="est-q">Sua pergunta <span class="mut">(opcional quando há passagem)</span></label>
    <textarea id="est-q" rows="3" maxlength="800" placeholder="Ex.: O que Jesus quis dizer com “beber o cálice”?"></textarea>
    <div class="chips" id="est-chips">
@@ -1394,7 +1397,7 @@ function doneMudou(on,n){put('dev_done_ts',Date.now());if(on)verificaConclusao(n
 function notaMudou(n){const t=get('dev_nts',{});t[n]=Date.now();put('dev_nts',t);syncSoon()}
 
 // ----- Markdown simples (seguro: tudo é escapado antes) -----
-function inl(s){return escH(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)([^*]+?)\*(?!\*)/g,'$1<i>$2</i>')}
+function inl(s){return escH(s).replace(/\*\*\*(\S(?:.*?\S)?)\*\*\*/g,'<b><em>$1</em></b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(\S(?:[^*]*?\S)?)\*/g,'<em>$1</em>').replace(/\*+/g,'')}
 const reRow=/^\s*\|.*\|\s*$/,reSep=/^\s*\|?[\s:\-|]+\|?\s*$/;
 const celulas=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());
 function mdBlocos(t){
@@ -1467,12 +1470,12 @@ function estCtxAtualiza(){
  const o0=el('option','','Sem passagem específica');o0.value='';sel.append(o0);
  sel.value=(!mudou&&[...sel.options].some(o=>o.value===atual))?atual:padrao;
 }
-{const v=get('dev_est_vs','ARA');if(['ARA','NVI','NVT','ACF'].includes(v))$('est-vs').value=v}
-const VNOMES={ARA:'ARA – Almeida Revista e Atualizada',NVI:'NVI – Nova Versão Internacional',NVT:'NVT – Nova Versão Transformadora',ACF:'ACF – Almeida Corrigida Fiel'};
+{const v=get('dev_est_vs','ARA');if(['ARA','NAA','NVI','ARC'].includes(v))$('est-vs').value=v}
+const VNOMES={ARA:'ARA — Almeida Revista e Atualizada',NAA:'NAA — Nova Almeida Atualizada',NVI:'NVI — Nova Versão Internacional',ARC:'ARC — Almeida Revista e Corrigida'};
 function estV2(){
  const v=$('est-vs').value,sel=$('est-vs2'),ant=sel.value;sel.textContent='';
  Object.keys(VNOMES).filter(x=>x!==v).forEach(x=>{const o=el('option','',VNOMES[x]);o.value=x;sel.append(o)});
- sel.value=[...sel.options].some(o=>o.value===ant)?ant:({ARA:'NVI',NVI:'ARA',NVT:'NVI',ACF:'ARA'}[v]);
+ sel.value=[...sel.options].some(o=>o.value===ant)?ant:({ARA:'NAA',NAA:'ARA',NVI:'ARA',ARC:'ARA'}[v]);
 }
 $('est-vs').addEventListener('change',estV2);
 $('est-ct').onchange=()=>$('est-v2box').classList.toggle('hide',!$('est-ct').checked);
@@ -1563,6 +1566,18 @@ function estudosFolhas(i){
  for(let k=0;k<cols.length;k+=2){const sh=el('div','sheet');sh.append(cols[k].p);sh.append(cols[k+1]?cols[k+1].p:el('div','pg est'));sheets.push(sh)}
  return sheets;
 }
+
+// ----- Vídeo em tela cheia: gira para paisagem e volta para vertical ao sair -----
+function giraTelaCheia(){
+ const cheia=document.fullscreenElement||document.webkitFullscreenElement;
+ if(cheia){
+  if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(() => {}); }
+ }else{
+  if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('portrait').catch(() => { try { screen.orientation.unlock(); } catch (_) {} }); }
+ }
+}
+document.addEventListener('fullscreenchange',giraTelaCheia);
+document.addEventListener('webkitfullscreenchange',giraTelaCheia);
 
 // ----- Pedidos de Oração -----
 function poUI(){
