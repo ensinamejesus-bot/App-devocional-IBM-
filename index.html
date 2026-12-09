@@ -222,7 +222,18 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
  .paper.multi{display:block;height:auto}
  .paper.multi .sheet{display:grid;grid-template-columns:1fr 1fr;gap:0;height:192mm;overflow:hidden;break-after:page;page-break-after:always}
  .paper.multi .sheet:last-child{break-after:auto;page-break-after:auto}
+ .paper h2,.paper h3,.paper h4,.paper .estudo-sec-titulo,.paper .est-q,.paper .md h4.mdh{break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid}
+ .paper li,.paper .md p{break-inside:avoid;page-break-inside:avoid}
+ .paper p{orphans:2;widows:2}
+ .pg .pgn{font-size:7pt}
 }
+/* Paginação da folha/PDF: subtítulos nunca ficam sozinhos no fim da coluna */
+.paper h2,.paper h3,.paper h4,.paper .estudo-sec-titulo,.paper .est-q,.paper .md h4.mdh{break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid}
+.paper li,.paper .md p{break-inside:avoid;page-break-inside:avoid}
+.paper p{orphans:2;widows:2}
+/* Numeração discreta das metades de folha (rodapé, à direita) */
+.pg{position:relative}
+.pg .pgn{position:absolute;right:18px;bottom:3px;margin:0;text-align:right;font-size:9px;color:#64748b;line-height:1.2;white-space:nowrap;font-style:normal}
 a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlify"] { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
 /* ===== V2.0 ===== */
 #toast{z-index:1200}
@@ -382,7 +393,6 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
    </div>
    <label class="sw" style="margin-top:12px"><input type="checkbox" id="est-ct"><span>📖 Comparar traduções da Bíblia</span></label>
    <div class="fld hide" id="est-v2box"><label for="est-vs2">Comparar com:</label><select id="est-vs2"></select></div>
-   <label class="sw"><input type="checkbox" id="est-cmp"><span>🔍 Comparar com outras denominações</span></label>
    <button class="btn" id="est-go">Estudar com o assistente</button>
    <p class="nst" id="est-st" role="status"></p>
   </article>
@@ -610,7 +620,7 @@ const CANAL_UC="UCwxN_ZUDqSC4pIDGIMiyTDA";
 // Links dos posts do Instagram exibidos na aba Instagram (até 3). O Modo Editor (?admin=ibm2027) preenche e publica esta lista automaticamente.
 const INSTAGRAM_POSTS = ["https://www.instagram.com/p/DgV8iKsDnlK/","https://www.instagram.com/reel/DgVGixdhvjy/","https://www.instagram.com/reel/DgRG67kuXCp/"];
 // ===== V2.0: CONFIGURAÇÕES (o Modo Editor preenche e publica APP_CFG) =====
-const APP_CFG = {"workerUrl":"https://disparador-devocional.dufretv48.workers.dev","oracaoUrl":"https://script.google.com/macros/s/AKfycbwiFGEasqkJjdcIdTU13oUlvU5YS9-SHSPaQUyG-NbKNvh7oTtEFeaePSOmWoUzshG1/exec"};
+const APP_CFG = {"workerUrl":"","oracaoUrl":""};
 // Login com Google (Firebase Auth + Firestore). Preencha com os dados do app Web do seu projeto Firebase. Vazio = login desativado.
 const FIREBASE_CFG = {apiKey:"",authDomain:"",projectId:"",appId:""};
 // ==========================================
@@ -1258,6 +1268,15 @@ function renderSheet(){
   const extra=inc&&sems.some(i=>lerEstudos(i+1).length);
   if(v==='all'||extra){P.classList.add('multi');sems.forEach(i=>{const sh=el('div','sheet');folha(i).forEach(x=>sh.append(x));P.append(sh);if(inc)estudosFolhas(i).forEach(s=>P.append(s))})}
   else{P.classList.remove('multi');folha(+v||0).forEach(x=>P.append(x))}
+  numeraPaginas(P);
+}
+// Numera cada metade de folha: Pág. 1 = coluna esquerda da folha 1, Pág. 2 = coluna direita da folha 1, etc.
+function numeraPaginas(P){
+ const pgs=[...P.querySelectorAll('.pg')],N=pgs.length,T=Math.ceil(N/2);
+ pgs.forEach((pg,k)=>{
+  const n=el('div','pgn','Pág. '+(k+1)+' de '+N+' · Folha '+(Math.floor(k/2)+1)+' de '+T+(k%2?' — Lado B (Verso)':' — Lado A (Frente)'));
+  pg.append(n);
+ });
 }
 $('wk').onchange=renderSheet;
 const TITULO_ORIGINAL=document.title;
@@ -1449,9 +1468,9 @@ async function estPergunta(){
  const usar=$('est-usar').checked,w=data[wi],ps=usar?$('est-ps').value:'',passagem=ps?ps.slice(2):'',q=$('est-q').value.trim();
  if(!q&&!passagem){estSt('Escolha uma passagem ou digite uma pergunta.');return}
  if(!navigator.onLine){estSt('📴 Sem conexão com a internet.');return}
- const cmp=$('est-cmp').checked,versao=$('est-vs').value||'ARA',ct=$('est-ct').checked,v2=ct?($('est-vs2').value||''):'';
+ const cmp=false,versao=$('est-vs').value||'ARA',ct=$('est-ct').checked,v2=ct?($('est-vs2').value||''):'';
  put('dev_est_vs',versao);
- const body={pergunta:q,comparar:cmp,versao,compararVersoes:ct,versao2:v2,deviceId:devId(),contexto:usar?{semana:w.s,titulo:w.t||'',tema:w.m||'',passagem,versiculo:w.v||'',vr:w.vr||'',reflexao:String(w.f||'').slice(0,1200)}:null};
+ const body={pergunta:q,comparar:false,versao,compararVersoes:ct,versao2:v2,deviceId:devId(),contexto:usar?{semana:w.s,titulo:w.t||'',tema:w.m||'',passagem,versiculo:w.v||'',vr:w.vr||'',reflexao:String(w.f||'').slice(0,1200)}:null};
  const btn=$('est-go');btn.disabled=true;estSt('⏳ Estudando a Palavra… (pode levar alguns segundos)');
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
  try{
@@ -1486,7 +1505,7 @@ $('est-cp').onclick=async()=>{if(!EST.ult)return;toast(await copyText(mdPlain(ES
 // ----- Impressão: estudos salvos (paginados em folhas A4 horizontais) -----
 function estudosFolhas(i){
  const L=lerEstudos(i+1);if(!L.length)return[];
- const CAP=29,CH=60;const cols=[];let cur=null;
+ const CAP=29,CH=60,MIN=2,ZONA=CAP*0.82;const cols=[];let cur=null;
  const nova=()=>{
   const p=el('div','pg est');p.append(el('h3','','Estudo Bíblico · Semana '+(i+1)));
   cur={p,c:3};cols.push(cur);
@@ -1495,15 +1514,30 @@ function estudosFolhas(i){
   if(!cur||cur.c+custo>CAP)nova();
   const d=document.createElement('div');d.className='md';d.innerHTML=html;cur.p.append(d);cur.c+=custo;
  };
- const fatia=(txt,max)=>{const o=[];let s=txt;while(s.length>max){let k=s.lastIndexOf(' ',max);if(k<max*0.5)k=max;o.push(s.slice(0,k));s=s.slice(k).trim()}if(s)o.push(s);return o};
+ // Subtítulo nos últimos 18% da coluna sem espaço para ao menos 2 linhas do conteúdo: vai junto com o texto para a próxima coluna
+ const garante=custo=>{if(!cur||cur.c+custo>CAP||(cur.c+custo>ZONA&&cur.c+custo+MIN>CAP))nova()};
+ // Preenche o espaço restante da coluna (mín. 2 linhas) e continua o texto na coluna seguinte, sem deixar subtítulos órfãos
+ const encher=(txt,ch,extra,html)=>{
+  let s=String(txt||'').trim(),pri=true;
+  while(s){
+   let livre=cur?Math.floor(CAP-cur.c-extra):0;
+   if(livre<MIN){nova();livre=Math.floor(CAP-cur.c-extra)}
+   const max=Math.max(ch,livre*ch);let parte=s;
+   if(s.length>max){let k=s.lastIndexOf(' ',max);if(k<max*0.5)k=max;parte=s.slice(0,k)}
+   s=s.slice(parte.length).trim();
+   add(html(parte,pri),Math.ceil(parte.length/ch)+extra);pri=false;
+  }
+ };
  L.forEach(x=>{
-  if(!cur||cur.c+4>CAP)nova();
-  const q=el('div','est-q','💡 '+new Date(x.d).toLocaleDateString('pt-BR')+' · '+String(x.q||'Estudo').slice(0,160));cur.p.append(q);cur.c+=Math.ceil(q.textContent.length/CH)+1;
+  const qt='💡 '+new Date(x.d).toLocaleDateString('pt-BR')+' · '+String(x.q||'Estudo').slice(0,160);
+  const qc=Math.ceil(qt.length/CH)+1;
+  garante(qc);
+  const q=el('div','est-q',qt);cur.p.append(q);cur.c+=qc;
   mdBlocos(x.t).forEach(b=>{
-   if(b.t==='h')add(blocoHtml(b),2);
-   else if(b.t==='p')fatia(b.x,(CAP-6)*CH).forEach(s=>add(blocoHtml({t:'p',x:s}),Math.ceil(s.length/CH)+1));
-   else if(b.t==='ul'||b.t==='ol'){b.items.forEach((it,k)=>fatia(it,(CAP-6)*CH).forEach(s=>add('<'+b.t+(b.t==='ol'?' start="'+(k+1)+'"':'')+'><li>'+inl(s)+'</li></'+b.t+'>',Math.ceil(s.length/(CH-4))+0.4)))}
-   else if(b.t==='tb'){const vt=/^refer/i.test(b.head[0]||'');b.rows.forEach(r=>{const s=r.map((c,k)=>k===0?'**'+c+':**':(vt?'**'+b.head[k]+':** ':'')+c).join(' ');fatia(s,(CAP-6)*CH).forEach(z=>add('<p>'+inl(z)+'</p>',Math.ceil(z.length/CH)+1))})}
+   if(b.t==='h'){garante(2);add(blocoHtml(b),2)}
+   else if(b.t==='p')encher(b.x,CH,1,z=>blocoHtml({t:'p',x:z}));
+   else if(b.t==='ul'||b.t==='ol'){b.items.forEach((it,k)=>encher(it,CH-4,0.4,z=>'<'+b.t+(b.t==='ol'?' start="'+(k+1)+'"':'')+'><li>'+inl(z)+'</li></'+b.t+'>'))}
+   else if(b.t==='tb'){const vt=/^refer/i.test(b.head[0]||'');b.rows.forEach(r=>{const s=r.map((c,k)=>k===0?'**'+c+':**':(vt?'**'+b.head[k]+':** ':'')+c).join(' ');encher(s,CH,1,z=>'<p>'+inl(z)+'</p>')})}
   });
  });
  cols.forEach(c=>{const ft=el('div','ft');ft.append(copyright());c.p.append(ft)});
