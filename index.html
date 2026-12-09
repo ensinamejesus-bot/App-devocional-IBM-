@@ -298,6 +298,12 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
 .pixr .btn{width:auto;flex:0 0 auto;margin:0;padding:11px 14px;font-size:.9rem}
 .mdv{min-width:0}
 .mdv td:first-child{white-space:nowrap;font-weight:700;width:1%}
+.vc{border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;margin:0 0 12px;background:#fff;width:100%;max-width:100%;box-sizing:border-box}
+.vc-h{background:#0B3B70;color:#fff;font-weight:700;padding:.5rem .8rem;font-size:.95rem;line-height:1.35}
+.vc-b{padding:.65rem .8rem}
+.vc-b+.vc-b{border-top:1px solid #E2E8F0;background:#F8FAFC}
+.vc-t{display:inline-block;background:#E6EEF8;color:#0B3B70;font-size:.68rem;font-weight:800;letter-spacing:.04em;padding:.1rem .55rem;border-radius:999px;margin-bottom:.35rem}
+.vc-b p{margin:0;line-height:1.65;word-break:normal;overflow-wrap:break-word;hyphens:manual;text-align:left;font-size:.92rem}
 </style>
 </head>
 <body>
@@ -604,7 +610,7 @@ const CANAL_UC="UCwxN_ZUDqSC4pIDGIMiyTDA";
 // Links dos posts do Instagram exibidos na aba Instagram (até 3). O Modo Editor (?admin=ibm2027) preenche e publica esta lista automaticamente.
 const INSTAGRAM_POSTS = ["https://www.instagram.com/p/DgV8iKsDnlK/","https://www.instagram.com/reel/DgVGixdhvjy/","https://www.instagram.com/reel/DgRG67kuXCp/"];
 // ===== V2.0: CONFIGURAÇÕES (o Modo Editor preenche e publica APP_CFG) =====
-const APP_CFG = {"workerUrl":"https://disparador-devocional.dufretv48.workers.dev","oracaoUrl":"https://script.google.com/macros/s/AKfycbwiFGEasqkJjdcIdTU13oUlvU5YS9-SHSPaQUyG-NbKNvh7oTtEFeaePSOmWoUzshG1/exec"};
+const APP_CFG = {"workerUrl":"","oracaoUrl":""};
 // Login com Google (Firebase Auth + Firestore). Preencha com os dados do app Web do seu projeto Firebase. Vazio = login desativado.
 const FIREBASE_CFG = {apiKey:"",authDomain:"",projectId:"",appId:""};
 // ==========================================
@@ -1374,6 +1380,7 @@ function blocoHtml(b){
  if(b.t==='h')return '<h4 class="mdh">'+inl(b.x)+'</h4>';
  if(b.t==='p')return '<p>'+inl(b.x)+'</p>';
  if(b.t==='ul'||b.t==='ol')return '<'+b.t+'>'+b.items.map(x=>'<li>'+inl(x)+'</li>').join('')+'</'+b.t+'>';
+ if(b.t==='tb'&&/^refer/i.test(b.head[0]||''))return b.rows.map(r=>'<div class="vc"><div class="vc-h">📖 '+inl(r[0])+'</div>'+r.slice(1).map((c,k)=>'<div class="vc-b"><span class="vc-t">'+escH(b.head[k+1]||'')+'</span><p>'+inl(c)+'</p></div>').join('')+'</div>').join('');
  if(b.t==='tb')return '<div class="tbw"><table class="mdt'+(/^refer/i.test(b.head[0]||'')?' mdv':'')+'"><thead><tr>'+b.head.map(c=>'<th>'+inl(c)+'</th>').join('')+'</tr></thead><tbody>'+b.rows.map(r=>'<tr>'+r.map(c=>'<td>'+inl(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  return '';
 }
