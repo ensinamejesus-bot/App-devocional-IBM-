@@ -620,7 +620,7 @@ const CANAL_UC="UCwxN_ZUDqSC4pIDGIMiyTDA";
 // Links dos posts do Instagram exibidos na aba Instagram (até 3). O Modo Editor (?admin=ibm2027) preenche e publica esta lista automaticamente.
 const INSTAGRAM_POSTS = ["https://www.instagram.com/p/DgV8iKsDnlK/","https://www.instagram.com/reel/DgVGixdhvjy/","https://www.instagram.com/reel/DgRG67kuXCp/"];
 // ===== V2.0: CONFIGURAÇÕES (o Modo Editor preenche e publica APP_CFG) =====
-const APP_CFG = {"workerUrl":"https://disparador-devocional.dufretv48.workers.dev","oracaoUrl":"https://script.google.com/macros/s/AKfycbwiFGEasqkJjdcIdTU13oUlvU5YS9-SHSPaQUyG-NbKNvh7oTtEFeaePSOmWoUzshG1/exec"};
+const APP_CFG = {"workerUrl":"","oracaoUrl":""};
 // Login com Google (Firebase Auth + Firestore). Preencha com os dados do app Web do seu projeto Firebase. Vazio = login desativado.
 const FIREBASE_CFG = {apiKey:"",authDomain:"",projectId:"",appId:""};
 // ==========================================
@@ -1268,7 +1268,25 @@ function renderSheet(){
   const extra=inc&&sems.some(i=>lerEstudos(i+1).length);
   if(v==='all'||extra){P.classList.add('multi');sems.forEach(i=>{const sh=el('div','sheet');folha(i).forEach(x=>sh.append(x));P.append(sh);if(inc)estudosFolhas(i).forEach(s=>P.append(s))})}
   else{P.classList.remove('multi');folha(+v||0).forEach(x=>P.append(x))}
+  P.querySelectorAll('.pg:not(.est)').forEach(pg=>{if(!pg.querySelector('.lines'))ajustaDevocional(pg)});
   numeraPaginas(P);
+}
+// Garante que o devocional (coluna esquerda da folha) caiba inteiro na altura útil do A4 horizontal:
+// mede uma cópia fora da tela com as medidas da impressão (coluna de 140,5 mm, altura de 192 mm, fonte de 10 pt)
+// e reduz a fonte em passos de 0,25 pt (mínimo 7 pt) somente se o conteúdo estourar.
+function ajustaDevocional(pg){
+ let host=null;
+ try{
+  const LIM=192/25.4*96-14; // altura útil em px, com folga para a numeração de página
+  host=document.createElement('div');host.className='paper';
+  host.style.cssText='position:fixed;left:-10000px;top:0;width:140.5mm;height:auto;display:block;visibility:hidden;pointer-events:none';
+  const c=pg.cloneNode(true);c.style.height='auto';c.style.overflow='visible';c.style.fontSize='10pt';
+  host.append(c);document.body.append(host);
+  let t=10;
+  while(c.offsetHeight>LIM&&t>7){t-=0.25;c.style.fontSize=t+'pt'}
+  if(t<10)pg.style.fontSize=t+'pt';
+ }catch(e){}
+ finally{if(host)host.remove()}
 }
 // Numera cada metade de folha: Pág. 1 = coluna esquerda da folha 1, Pág. 2 = coluna direita da folha 1, etc.
 function numeraPaginas(P){
@@ -1505,7 +1523,7 @@ $('est-cp').onclick=async()=>{if(!EST.ult)return;toast(await copyText(mdPlain(ES
 // ----- Impressão: estudos salvos (paginados em folhas A4 horizontais) -----
 function estudosFolhas(i){
  const L=lerEstudos(i+1);if(!L.length)return[];
- const CAP=29,CH=60,MIN=2,ZONA=CAP*0.82;const cols=[];let cur=null;
+ const CAP=29,CH=60,MIN=2,MINH=3,ZONA=CAP*0.75;const cols=[];let cur=null;
  const nova=()=>{
   const p=el('div','pg est');p.append(el('h3','','Estudo Bíblico · Semana '+(i+1)));
   cur={p,c:3};cols.push(cur);
@@ -1514,8 +1532,8 @@ function estudosFolhas(i){
   if(!cur||cur.c+custo>CAP)nova();
   const d=document.createElement('div');d.className='md';d.innerHTML=html;cur.p.append(d);cur.c+=custo;
  };
- // Subtítulo nos últimos 18% da coluna sem espaço para ao menos 2 linhas do conteúdo: vai junto com o texto para a próxima coluna
- const garante=custo=>{if(!cur||cur.c+custo>CAP||(cur.c+custo>ZONA&&cur.c+custo+MIN>CAP))nova()};
+ // Subtítulo nos últimos 25% da coluna sem espaço para ao menos 3 linhas do conteúdo: vai junto com o texto para a próxima coluna
+ const garante=custo=>{if(!cur||cur.c+custo>CAP||(cur.c+custo>ZONA&&cur.c+custo+MINH>CAP))nova()};
  // Preenche o espaço restante da coluna (mín. 2 linhas) e continua o texto na coluna seguinte, sem deixar subtítulos órfãos
  const encher=(txt,ch,extra,html)=>{
   let s=String(txt||'').trim(),pri=true;
