@@ -337,6 +337,42 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
 .vc-b+.vc-b{border-top:1px solid #E2E8F0;background:#F8FAFC}
 .vc-t{display:inline-block;background:#E6EEF8;color:#0B3B70;font-size:.68rem;font-weight:800;letter-spacing:.04em;padding:.1rem .55rem;border-radius:999px;margin-bottom:.35rem}
 .vc-b p{margin:0;line-height:1.65;word-break:normal;overflow-wrap:break-word;hyphens:manual;text-align:left;font-size:.92rem}
+/* ===== Tela cheia do player controlada pelo app ===== */
+.tf-btn{display:block;width:100%;margin:8px 0 0;background:#fff;color:var(--navy);border:1.5px solid var(--navy);border-radius:999px;padding:9px 16px;font-weight:700;font-size:.9rem;cursor:pointer;text-align:center}
+.tf-btn.hide{display:none}
+.vid.tf{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;margin:0;z-index:9999;background:#000;border-radius:0}
+body.tf-on{overflow:hidden}
+.tf-zona{position:absolute;left:0;right:0;top:0;height:72px;z-index:4;background:transparent}
+.tf-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:6;display:flex;align-items:center;gap:6px;background:rgba(15,23,42,.62);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 16px;font-size:.9rem;font-weight:700;cursor:pointer;opacity:1;transition:opacity .35s ease;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.tf-x.off{opacity:0;pointer-events:none}
+/* ===== Instagram: embed oficial ===== */
+.ig-emb{margin-bottom:16px}
+.ig-emb iframe{display:block;width:100%;max-width:540px;margin:0 auto;border:1px solid var(--ln);border-radius:14px;background:#fff;height:min(calc((100vw - 56px)*1.28 + 170px),860px)}
+.ig-emb .ig-open{display:block;width:fit-content;margin:6px auto 0;font-size:.8rem;color:var(--mut);text-decoration:underline}
+/* ===== Celular deitado (landscape): ganha altura útil ===== */
+@media screen and (orientation:landscape) and (max-height:550px) and (pointer:coarse){
+ #top{height:calc(44px + env(safe-area-inset-top,0px));padding:calc(4px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) 4px calc(14px + env(safe-area-inset-left,0px))}
+ #top img{width:32px;height:32px}
+ #top .brand{gap:8px}
+ #top h1{font-size:15px}
+ #top .sub{font-size:11px;line-height:1.1}
+ .ib{width:38px;height:38px}
+ .ib svg{width:22px;height:22px}
+ .ib.aa{font-size:19px}
+ #zpop{top:42px}
+ #bar{top:calc(44px + env(safe-area-inset-top,0px));height:34px;min-height:34px;max-height:34px;padding:0 calc(4px + env(safe-area-inset-right,0px)) 0 calc(4px + env(safe-area-inset-left,0px))}
+ #bar button{flex-direction:row;gap:6px;padding:6px 8px;height:34px;font-size:12px}
+ #bar button svg{width:18px;height:18px}
+ .app{padding:calc(44px + 34px + 8px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))}
+ .app>main{padding-bottom:16px}
+ .banner{margin:6px 0 8px}
+ .pill{margin:4px 0;padding:4px 14px;font-size:.85rem}
+ .wn{margin-bottom:4px}
+ .wn>button.ar2{height:36px}
+ .ddb{min-height:36px}
+ #foot{position:static;height:auto;min-height:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+ #toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
@@ -444,12 +480,14 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
    </div>
    <button type="button" class="cs-go" id="capa-go">▶️ Abrir Player ao Vivo</button>
    <button type="button" class="cs-back hide" id="capa-back">Voltar aos avisos</button>
+   <button type="button" class="tf-btn hide" id="tf-live" aria-label="Ver o culto em tela cheia">⛶ Tela cheia</button>
    <div class="note">⏳ <b>Aguardando transmissão ao vivo:</b> Se a tela acima aparecer como 'vídeo indisponível', nenhum culto está acontecendo agora. A transmissão inicia automaticamente aqui nos horários: Celebração Quarta às 19h30 · Celebração Manhã às 09h00 · Celebração Noite às 18h00.</div>
    <button type="button" class="btn o" id="go-rec" style="display:block;width:100%;text-align:center;margin-bottom:8px">Assistir aos cultos já gravados</button>
    <a class="btn o" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/@igrejabatistanomonero/streams">Abrir transmissões no YouTube</a>
   </div>
   <div id="p-rec" class="hide">
    <div class="vid" id="rec-box"></div>
+   <button type="button" class="tf-btn" id="tf-rec" aria-label="Ver o vídeo em tela cheia">⛶ Tela cheia</button>
   </div>
   <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:16px" target="_blank" rel="noopener" href="https://www.youtube.com/@igrejabatistanomonero">Inscrever-se no canal @igrejabatistanomonero</a>
  </main>
@@ -645,6 +683,7 @@ const INICIO=new Date(2027,0,4); // início da Semana 1 (segunda, 04/01/2027)
 // ID do canal do YouTube @igrejabatistanomonero (começa com "UC..."). Troque o texto abaixo pelo ID real para ativar o player ao vivo.
 const CANAL_UC="UCwxN_ZUDqSC4pIDGIMiyTDA";
 // Links dos posts do Instagram exibidos na aba Instagram (até 3). O Modo Editor (?admin=ibm2027) preenche e publica esta lista automaticamente.
+const IG_PADRAO = ["https://www.instagram.com/p/DgV8iKsDnlK/","https://www.instagram.com/reel/DgVGixdhvjy/","https://www.instagram.com/reel/DgRG67kuXCp/"]; // links padrão (usados se nenhum link novo tiver sido publicado)
 const INSTAGRAM_POSTS = ["https://www.instagram.com/p/DgV8iKsDnlK/","https://www.instagram.com/reel/DgVGixdhvjy/","https://www.instagram.com/reel/DgRG67kuXCp/"];
 // ===== V2.0: CONFIGURAÇÕES (o Modo Editor preenche e publica APP_CFG) =====
 const APP_CFG = {"workerUrl":"https://disparador-devocional.dufretv48.workers.dev","oracaoUrl":"https://script.google.com/macros/s/AKfycbwiFGEasqkJjdcIdTU13oUlvU5YS9-SHSPaQUyG-NbKNvh7oTtEFeaePSOmWoUzshG1/exec"};
@@ -950,7 +989,7 @@ function setIframe(box,src,titulo){
  box.textContent='';
  const f=document.createElement('iframe');f.src=src;f.title=titulo;
  f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
- f.setAttribute('allowfullscreen','');f.referrerPolicy='strict-origin-when-cross-origin';box.append(f);
+ f.referrerPolicy='strict-origin-when-cross-origin';box.append(f);
 }
 let cultosPronto=false,recPronto=false;
 function subCultos(qual){
@@ -959,7 +998,7 @@ function subCultos(qual){
  if(qual==='live'&&cultosPronto&&!playerAberto)capaIniciar();
  if(qual==='rec'&&!recPronto){
   recPronto=true;
-  setIframe($('rec-box'),'https://www.youtube.com/embed/videoseries?list=UUwxN_ZUDqSC4pIDGIMiyTDA','Vídeos gravados');
+  setIframe($('rec-box'),'https://www.youtube.com/embed/videoseries?list=UUwxN_ZUDqSC4pIDGIMiyTDA&fs=0','Vídeos gravados');
  }
 }
 // ----- Banners (editáveis) -----
@@ -1057,11 +1096,11 @@ function abrirPlayer(manual,mudo){
    const m=el('div','note','O player ao vivo ainda não foi configurado. Use o botão abaixo para assistir no YouTube.');
    m.style.cssText='position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#fffbea';pl.append(m);return;
   }
-  let src='https://www.youtube.com/embed/live_stream?channel='+CANAL_UC+'&enablejsapi=1&autoplay=1&rel=0'+(mudo?'&mute=1':'');
+  let src='https://www.youtube.com/embed/live_stream?channel='+CANAL_UC+'&enablejsapi=1&autoplay=1&rel=0&fs=0'+(mudo?'&mute=1':'');
   if(/^https?:$/.test(location.protocol))src+='&origin='+encodeURIComponent(location.origin);
   const f=document.createElement('iframe');f.id='live-yt';f.src=src;f.title='Culto ao vivo';
   f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-  f.setAttribute('allowfullscreen','');f.referrerPolicy='strict-origin-when-cross-origin';pl.append(f);
+  f.referrerPolicy='strict-origin-when-cross-origin';pl.append(f);$('tf-live').classList.remove('hide');
   const tok=++ytTok;
   ytCarrega(()=>{
    if(tok!==ytTok||!$('live-yt'))return;
@@ -1069,6 +1108,7 @@ function abrirPlayer(manual,mudo){
   });
 }
 function fechaPlayer(){
+  saiTF();$('tf-live').classList.add('hide');
   ytTok++;
   try{if(ytPlayer&&ytPlayer.destroy)ytPlayer.destroy()}catch(e){}
   ytPlayer=null;$('live-pl').textContent='';
@@ -1132,7 +1172,7 @@ function limpaIG(u){
 const igHash=()=>hashOf(INSTAGRAM_POSTS);
 let igRasc=null;
 {const d=get('dev_igposts',null);if(d&&d.h===igHash()&&Array.isArray(d.l))igRasc=d.l}
-function igLista(){const a=igRasc||INSTAGRAM_POSTS;return [0,1,2].map(i=>a[i]||'')}
+function igLista(){const a=igRasc||INSTAGRAM_POSTS;const l=[0,1,2].map(i=>a[i]||'');return l.some(Boolean)?l:IG_PADRAO.slice()}
 let igFeito=false,igSig='';
 function igProcessa(){try{window.instgrm.Embeds.process()}catch(e){}}
 function instaInit(){
@@ -1142,9 +1182,11 @@ function instaInit(){
  const box=$('ig-posts');box.textContent='';
  $('ig-msg').textContent=lista.length?'':'Em breve os posts mais recentes aparecerão aqui. Enquanto isso, acesse o perfil no Instagram.';
  lista.forEach((u,i)=>{
-  const a=document.createElement('a');a.className='ig-card';a.href=u;a.target='_blank';a.rel='noopener';
-  a.innerHTML='<span class="ibd">'+IC.ig+'</span><span class="itx"><b>Publicação recente '+(i+1)+'</b><small>Toque para abrir no Instagram</small></span><span class="ch" aria-hidden="true">↗</span>';
-  box.append(a);
+  const w=el('div','ig-emb');
+  const f=document.createElement('iframe');f.src=u.replace(/\/?$/,'/')+'embed';f.title='Publicação recente '+(i+1)+' do Instagram (@ibmonero)';
+  f.loading='lazy';f.setAttribute('allowtransparency','true');f.setAttribute('allowfullscreen','');f.referrerPolicy='strict-origin-when-cross-origin';
+  const a=document.createElement('a');a.className='ig-open';a.href=u;a.target='_blank';a.rel='noopener';a.textContent='Abrir no Instagram ↗';
+  w.append(f,a);box.append(w);
  });
 }
 
@@ -1705,9 +1747,55 @@ function estudosFolhas(i){
  return sheets;
 }
 
-// ----- Vídeo em tela cheia: gira para paisagem e volta para vertical ao sair -----
+// ----- Vídeo em tela cheia controlado pelo app (container próprio + botão ✕ Voltar) -----
+let tfBox=null,tfTimer=null,tfUlt=0,tfPush=false;
+function tfLock(){try{if(screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(()=>{})}}catch(_){}}
+function tfUnlock(){try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(_){}}
+// mostra o botão e agenda o sumiço suave após 3 segundos
+function tfMostra(){
+ const x=tfBox&&tfBox.querySelector('.tf-x');if(!x)return;
+ x.classList.remove('off');clearTimeout(tfTimer);tfTimer=setTimeout(()=>x.classList.add('off'),3000);
+}
+function tfToque(){if(tfBox)tfMostra()}
+function entraTF(box){
+ if(tfBox||!box||!box.querySelector('iframe'))return;
+ tfBox=box;tfUlt=Date.now();
+ box.classList.add('tf');document.body.classList.add('tf-on');
+ // faixa transparente no topo: detecta toques que o iframe do YouTube não repassa à página
+ const z=document.createElement('div');z.className='tf-zona';
+ ['pointerdown','touchstart','mousemove'].forEach(ev=>z.addEventListener(ev,tfToque,{passive:true}));
+ const x=document.createElement('button');x.type='button';x.className='tf-x';x.textContent='✕ Voltar';x.setAttribute('aria-label','Sair da tela cheia');
+ x.onclick=e=>{e.stopPropagation();saiTF()};
+ box.append(z,x);
+ try{history.pushState({tf:1},'');tfPush=true}catch(_){tfPush=false}
+ let p=null;
+ try{p=box.requestFullscreen?box.requestFullscreen():(box.webkitRequestFullscreen?box.webkitRequestFullscreen():null)}catch(_){p=null}
+ if(p&&p.then)p.then(tfLock,tfLock);else tfLock();
+ tfMostra();
+}
+function saiTF(fromPop){
+ if(!tfBox)return;
+ const box=tfBox;tfBox=null;tfUlt=Date.now();clearTimeout(tfTimer);
+ box.classList.remove('tf');document.body.classList.remove('tf-on');
+ box.querySelectorAll('.tf-zona,.tf-x').forEach(n=>n.remove());
+ try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(_){}
+ tfUnlock();
+ if(tfPush&&!fromPop){tfPush=false;try{if(history.state&&history.state.tf)history.back()}catch(_){}}
+ else tfPush=false;
+}
+$('tf-live').onclick=()=>entraTF($('live-box'));
+$('tf-rec').onclick=()=>entraTF($('rec-box'));
+// qualquer toque/movimento na janela reexibe o botão
+['pointerdown','touchstart','mousemove'].forEach(ev=>window.addEventListener(ev,tfToque,{capture:true,passive:true}));
+// tocar dentro do iframe tira o foco da página: também reexibe o botão
+window.addEventListener('blur',()=>{if(tfBox){tfMostra();setTimeout(()=>{try{window.focus()}catch(_){}},0)}});
+document.addEventListener('keydown',e=>{if(tfBox){if(e.key==='Escape')saiTF();else tfMostra()}});
+window.addEventListener('popstate',()=>{if(tfBox)saiTF(true)});
+// Fullscreen nativo do container (Android): ao sair pelo sistema, fecha também o modo do app
 function giraTelaCheia(){
  const cheia=document.fullscreenElement||document.webkitFullscreenElement;
+ if(tfBox){if(!cheia&&Date.now()-tfUlt>800)saiTF();return}
+ if(Date.now()-tfUlt<1500)return;
  if(cheia){
   if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(() => {}); }
  }else{
