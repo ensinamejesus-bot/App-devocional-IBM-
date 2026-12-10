@@ -2,6 +2,11 @@ name = "disparador-devocional"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
+[vars]
+FIREBASE_PROJECT_ID = "devocional-ibm"
+LIMITE_ANON = "20"
+LIMITE_LOGADO = "30"
+
 [triggers]
 crons = ["*/15 * * * *"]
 
