@@ -381,15 +381,15 @@ body.tf-on{overflow:hidden}
  <div class="ic">
   <button class="ib aa" id="zaa" aria-label="Tamanho da letra" aria-expanded="false">Aa</button>
   <button class="ib" id="cbtn" aria-label="Ir para o dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="15" r="3"/><path d="m14.2 17.2 2.3 2.3"/></svg></button>
-  <div id="zpop" class="hide"><button id="zm" aria-label="Diminuir letra">A-</button><button id="zr" aria-label="Voltar para 100%">100%</button><button id="zp" aria-label="Aumentar letra">A+</button></div>
+  <div id="zpop" class="hide"><button id="zm" aria-label="Diminuir tamanho da letra">A-</button><button id="zr" aria-label="Voltar para 100%">100%</button><button id="zp" aria-label="Aumentar tamanho da letra">A+</button></div>
  </div>
 </header>
 
-<nav id="bar" class="noprint" aria-label="Navegação principal">
- <button id="b-dev" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12a2 2 0 0 1 2 2v13H7a2 2 0 0 0-2 2V3zm2 0v13h10V5H7zM5 20a1 1 0 0 0 1 1h13v-1.5H6.5A1.5 1.5 0 0 0 5 21z"/></svg><span>Devocional</span></button>
- <button id="b-estudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Estudo</span></button>
- <button id="b-cultos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.7-1.8C18.4 5 12 5 12 5s-6.4 0-7.9.4a2.5 2.5 0 0 0-1.7 1.8C2 8.7 2 12 2 12s0 3.3.4 4.8a2.5 2.5 0 0 0 1.7 1.8C5.6 19 12 19 12 19s6.4 0 7.9-.4a2.5 2.5 0 0 0 1.7-1.8C22 15.3 22 12 22 12s0-3.3-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg><span>Cultos</span></button>
- <button id="b-mais" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Mais</span></button>
+<nav id="bar" class="noprint" role="tablist" aria-label="Navegação principal">
+ <button id="b-dev" class="on" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12a2 2 0 0 1 2 2v13H7a2 2 0 0 0-2 2V3zm2 0v13h10V5H7zM5 20a1 1 0 0 0 1 1h13v-1.5H6.5A1.5 1.5 0 0 0 5 21z"/></svg><span>Devocional</span></button>
+ <button id="b-estudo" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Estudo</span></button>
+ <button id="b-cultos" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.7-1.8C18.4 5 12 5 12 5s-6.4 0-7.9.4a2.5 2.5 0 0 0-1.7 1.8C2 8.7 2 12 2 12s0 3.3.4 4.8a2.5 2.5 0 0 0 1.7 1.8C5.6 19 12 19 12 19s6.4 0 7.9-.4a2.5 2.5 0 0 0 1.7-1.8C22 15.3 22 12 22 12s0-3.3-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg><span>Cultos</span></button>
+ <button id="b-mais" role="tab" aria-selected="false" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Mais</span></button>
 </nav>
 
 <div class="app noprint">
@@ -415,12 +415,12 @@ body.tf-on{overflow:hidden}
    <div class="sec2" id="s-ap"><div class="lb">Três aplicações para esta semana</div><ol class="apps" id="c-ap"></ol></div>
    <div id="s-vazio" class="mut hide">Esta semana ainda não foi preenchida.</div>
    <div class="shr">
-    <button class="btn" id="copy">📋 Copiar para WhatsApp</button>
-    <button class="btn g" id="send">💬 Enviar direto no WhatsApp</button>
+    <button class="btn" id="copy"><span aria-hidden="true">📋</span> Copiar para WhatsApp</button>
+    <button class="btn g" id="send"><span aria-hidden="true">💬</span> Enviar direto no WhatsApp</button>
    </div>
   </article>
   <section class="card" id="s-nota">
-   <button type="button" id="nb" class="nb" aria-expanded="false" aria-controls="nbox"><span>📝 Minhas Anotações desta Semana<span class="nbi hide" id="nbi">com anotação</span></span><span class="nbc" aria-hidden="true">▾</span></button>
+   <button type="button" id="nb" class="nb" aria-expanded="false" aria-controls="nbox"><span><span aria-hidden="true">📝</span> Minhas Anotações desta Semana<span class="nbi hide" id="nbi">com anotação</span></span><span class="nbc" aria-hidden="true">▾</span></button>
    <div id="nbox" class="hide">
     <textarea id="nta" rows="7" placeholder="Escreva aqui suas reflexões e orações desta semana…" aria-label="Minhas anotações desta semana"></textarea>
     <div class="nst" id="nst" role="status"></div>
@@ -429,13 +429,13 @@ body.tf-on{overflow:hidden}
     <div id="est-sv" class="est-sv hide"></div>
    </div>
   </section>
-  <div id="s-imp" style="margin:14px 0 4px"><button type="button" class="btn" id="imp-sem">🖨️ Imprimir / Salvar PDF desta semana</button></div>
+  <div id="s-imp" style="margin:14px 0 4px"><button type="button" class="btn" id="imp-sem"><span aria-hidden="true">🖨️</span> Imprimir / Salvar PDF desta semana</button></div>
  </main>
 
  <!-- ABA 2 — ESTUDO (V2) -->
  <main id="v-estudo" class="hide">
   <article class="card">
-   <div class="h3">💡 Estudo Bíblico</div>
+   <div class="h3"><span aria-hidden="true">💡</span> Estudo Bíblico</div>
    <label class="sw"><input type="checkbox" id="est-usar" checked><span>Usar o contexto da semana</span></label>
    <div id="est-ctxbox">
     <div class="est-ctx" id="est-ctx"></div>
@@ -450,7 +450,7 @@ body.tf-on{overflow:hidden}
     <button type="button" data-q="Como aplicar esta passagem na minha vida e na família da igreja esta semana?">Aplicação</button>
     <button type="button" data-q="Sugira 3 perguntas para conversar em grupo pequeno sobre esta passagem.">Para o grupo</button>
    </div>
-   <label class="sw" style="margin-top:12px"><input type="checkbox" id="est-ct"><span>📖 Comparar traduções da Bíblia</span></label>
+   <label class="sw" style="margin-top:12px"><input type="checkbox" id="est-ct"><span><span aria-hidden="true">📖</span> Comparar traduções da Bíblia</span></label>
    <div class="fld hide" id="est-v2box"><label for="est-vs2">Comparar com:</label><select id="est-vs2"></select></div>
    <button class="btn" id="est-go">Estudar com o assistente</button>
    <p class="nst" id="est-st" role="status"></p>
@@ -459,26 +459,26 @@ body.tf-on{overflow:hidden}
    <div id="est-out" class="md"></div>
    <p class="mut" id="est-aviso">Resposta gerada por inteligência artificial. Confira sempre nas Escrituras e converse com seus pastores.</p>
    <div class="shr">
-    <button class="btn" id="est-save">💾 Salvar nas Minhas Anotações desta Semana</button>
-    <button class="btn o" id="est-cp">📋 Copiar</button>
+    <button class="btn" id="est-save"><span aria-hidden="true">💾</span> Salvar nas Minhas Anotações desta Semana</button>
+    <button class="btn o" id="est-cp"><span aria-hidden="true">📋</span> Copiar</button>
    </div>
   </article>
  </main>
 
  <!-- ABA 3 — CULTOS -->
  <main id="v-cultos" class="hide">
-  <div class="sub2"><button id="s-live" class="on">🔴 Culto ao Vivo</button><button id="s-rec">🎬 Vídeos Gravados</button></div>
+  <div class="sub2"><button id="s-live" class="on"><span aria-hidden="true">🔴</span> Culto ao Vivo</button><button id="s-rec"><span aria-hidden="true">🎬</span> Vídeos Gravados</button></div>
   <div id="p-live">
    <div class="vid" id="live-box">
     <div class="live-pl" id="live-pl"></div>
     <div class="capa" id="capa">
      <div class="cs-slides" id="cs-slides"></div>
-     <div class="cs-cd hide" id="cs-cd"><div class="tt2">🔥 A Celebração começa em:</div><div class="t" id="cs-t">05:00</div></div>
+     <div class="cs-cd hide" id="cs-cd"><div class="tt2"><span aria-hidden="true">🔥</span> A Celebração começa em:</div><div class="t" id="cs-t">05:00</div></div>
      <div class="cs-dots" id="cs-dots"></div>
-     <button type="button" class="cs-nav l hide" id="cs-prev" aria-label="Aviso anterior">‹</button><button type="button" class="cs-nav r hide" id="cs-next" aria-label="Próximo aviso">›</button>
+     <button type="button" class="cs-nav l hide" id="cs-prev" aria-label="Banner anterior">‹</button><button type="button" class="cs-nav r hide" id="cs-next" aria-label="Próximo banner">›</button>
     </div>
    </div>
-   <button type="button" class="cs-go" id="capa-go">▶️ Abrir Player ao Vivo</button>
+   <button type="button" class="cs-go" id="capa-go"><span aria-hidden="true">▶️</span> Abrir Player ao Vivo</button>
    <button type="button" class="cs-back hide" id="capa-back">Voltar aos avisos</button>
    <button type="button" class="tf-btn hide" id="tf-live" aria-label="Ver o culto em tela cheia">⛶ Tela cheia</button>
    <div class="note">⏳ <b>Aguardando transmissão ao vivo:</b> Se a tela acima aparecer como 'vídeo indisponível', nenhum culto está acontecendo agora. A transmissão inicia automaticamente aqui nos horários: Celebração Quarta às 19h30 · Celebração Manhã às 09h00 · Celebração Noite às 18h00.</div>
@@ -497,10 +497,10 @@ body.tf-on{overflow:hidden}
  <!-- EDITOR (equipe) -->
  <main id="v-ed" class="hide">
   <button class="sm" id="vback" style="margin-bottom:10px">← Voltar</button>
-  <div class="box" style="border-color:#F5B800;background:#fffbea"><b>🧪 Versão 2.0 de testes</b>
+  <div class="box" style="border-color:#F5B800;background:#fffbea"><b><span aria-hidden="true">🧪</span> Versão 2.0 de testes</b>
    <p class="mut">Publicar aqui grava na ramificação (branch) definida em GH_REF no código, nunca no site oficial. Antes do lançamento, troque GH_REF para vazio.</p>
   </div>
-  <div class="box" id="v2box"><b>⚙️ Configurações da Versão 2.0</b>
+  <div class="box" id="v2box"><b><span aria-hidden="true">⚙️</span> Configurações da Versão 2.0</b>
    <p class="mut">Ficam neste aparelho até você tocar em “Publicar Alterações para Toda a Igreja”.</p>
    <label class="mut" for="cf-w">Endereço do Worker (https://…workers.dev, sem barra no final)</label>
    <input class="igi" id="cf-w" placeholder="https://disparador-devocional.SEU-USUARIO.workers.dev" inputmode="url" autocomplete="off">
@@ -508,7 +508,7 @@ body.tf-on{overflow:hidden}
    <input class="igi" id="cf-o" placeholder="https://script.google.com/macros/s/.../exec" inputmode="url" autocomplete="off">
    <p class="mut" id="cf-st" role="status" style="font-weight:600"></p>
   </div>
-  <div class="box" id="stbox"><b>📊 Resumo de acessos (anônimo)</b>
+  <div class="box" id="stbox"><b><span aria-hidden="true">📊</span> Resumo de acessos (anônimo)</b>
    <label class="mut" for="cf-tk">Token do Worker (o mesmo secret TEST_TOKEN ou STATS_TOKEN)</label>
    <input class="igi" type="password" id="cf-tk" autocomplete="off" placeholder="token">
    <div class="btns"><button id="st-go">Atualizar resumo</button></div>
@@ -517,22 +517,22 @@ body.tf-on{overflow:hidden}
   </div>
 
   <div class="box">
-  <b>🔐 Publicação online (GitHub)</b>
+  <b><span aria-hidden="true">🔐</span> Publicação online (GitHub)</b>
   <p class="mut">O token fica salvo só neste aparelho. Use um token fine-grained, só para este repositório, com a permissão Contents: Read and write.</p>
   <input type="password" id="ghtk" placeholder="github_pat_..." autocomplete="off" style="width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)">
   <div class="btns"><button id="gsv">Salvar token</button><button id="gdel">Apagar token</button></div>
   <p class="mut" id="gtk"></p>
-  <button class="big" id="pub" style="width:100%;margin-top:10px">🚀 Publicar Alterações para Toda a Igreja</button>
+  <button class="big" id="pub" style="width:100%;margin-top:10px"><span aria-hidden="true">🚀</span> Publicar Alterações para Toda a Igreja</button>
   <p class="mut" id="ghst" role="status" style="font-weight:600"></p>
   <div class="btns"><button id="sair">Sair do Modo Editor</button></div>
  </div>
-  <div class="box" id="slbox"><b>🖼️ Banners e Anúncios do Culto ao Vivo</b>
+  <div class="box" id="slbox"><b><span aria-hidden="true">🖼️</span> Banners e Anúncios do Culto ao Vivo</b>
    <p class="mut">Estas imagens aparecem em rotação aleatória na capa do “Culto ao Vivo”. Ao escolher fotos da galeria, elas são reduzidas automaticamente. Depois toque em “Publicar Alterações para Toda a Igreja”.</p>
    <label class="sm slb">+ Adicionar Imagens / Anúncios<input type="file" id="slf" accept="image/*" multiple hidden></label>
    <div class="thbox" id="slth"></div>
    <p class="mut" id="slst" role="status"></p>
   </div>
-  <div class="box" id="igbox"><b>📷 Posts do Instagram (@ibmonero)</b>
+  <div class="box" id="igbox"><b><span aria-hidden="true">📷</span> Posts do Instagram (@ibmonero)</b>
    <p class="mut">Cole o link de até 3 posts ou reels. Parâmetros extras (como ?igsh=…) são removidos automaticamente. Depois toque em “Publicar Alterações para Toda a Igreja”.</p>
    <input class="igi" id="ig0" placeholder="https://www.instagram.com/p/..." inputmode="url" autocomplete="off">
    <input class="igi" id="ig1" placeholder="https://www.instagram.com/p/..." inputmode="url" autocomplete="off">
@@ -567,7 +567,7 @@ body.tf-on{overflow:hidden}
 <div id="dr" class="dr hide noprint" role="dialog" aria-modal="true" aria-labelledby="dr-tt">
  <div class="dr-sheet">
   <div id="dr-drag"><div class="dr-grab" aria-hidden="true"></div>
-   <div class="dr-hd"><button type="button" id="dr-bk" class="hide" aria-label="Voltar ao menu">‹</button><h3 id="dr-tt">Mais</h3><button type="button" id="dr-x" aria-label="Fechar">✕</button></div></div>
+   <div class="dr-hd"><button type="button" id="dr-bk" class="hide" aria-label="Voltar ao menu">‹</button><h3 id="dr-tt">Mais</h3><button type="button" id="dr-x" aria-label="Fechar janela">✕</button></div></div>
   <div class="dr-body" id="dr-body">
    <div id="dr-menu">
     <button type="button" class="dr-it" data-p="oracao"><span class="ibd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span><span class="itx"><b>Pedidos de Oração</b><small>Envie seu pedido aos pastores e equipe</small></span><span class="ch" aria-hidden="true">›</span></button>
@@ -579,7 +579,7 @@ body.tf-on{overflow:hidden}
     <button type="button" class="dr-it hide" id="mode"><span class="ibd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="itx"><b>Modo Equipe / Editor</b><small>Somente para a equipe</small></span><span class="ch" aria-hidden="true">›</span></button>
    </div>
    <div class="pane hide" id="pane-oracao"><section class="card">
-    <div class="h3">🙏 Pedidos de Oração</div>
+    <div class="h3"><span aria-hidden="true">🙏</span> Pedidos de Oração</div>
     <p class="mut" style="margin-top:0">Seu pedido chega aos pastores e à equipe de oração. Nada é publicado.</p>
     <label class="sw"><input type="checkbox" id="po-an"><span>Enviar como anônimo</span></label>
     <div class="f" id="po-id">
@@ -587,7 +587,7 @@ body.tf-on{overflow:hidden}
      <label for="po-wa">WhatsApp (opcional)</label><input id="po-wa" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(21) 9...">
     </div>
     <div class="f"><label for="po-ped">Pedido de oração</label><textarea id="po-ped" maxlength="1000" placeholder="Escreva aqui o seu pedido…"></textarea><div class="nst" id="po-ct">0/1000</div></div>
-    <label class="sw"><input type="checkbox" id="po-ur"><span>🚨 Pedido urgente / pastoral</span></label>
+    <label class="sw"><input type="checkbox" id="po-ur"><span><span aria-hidden="true">🚨</span> Pedido urgente / pastoral</span></label>
     <input class="hp" id="po-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn" id="po-env">Enviar pedido de oração</button>
     <p class="mut" id="po-st" role="status" style="font-weight:600"></p>
@@ -603,7 +603,7 @@ body.tf-on{overflow:hidden}
    <p class="mut" id="ig-msg" style="text-align:center"></p>
   </section></div>
    <div class="pane hide" id="pane-notif"><section class="card">
-   <div class="h3">🔔 Lembretes e Notificações</div>
+   <div class="h3"><span aria-hidden="true">🔔</span> Lembretes e Notificações</div>
    <b style="font-size:.9rem">Devocional diário</b>
    <div class="fld"><label for="tm">Horário:</label><select id="tm"></select><button class="sm" id="nt">Ativar Notificações</button></div>
    <p class="mut" id="ns">Verificando notificações…</p>
@@ -614,32 +614,32 @@ body.tf-on{overflow:hidden}
    <p class="mut">Celebração Quarta 19:15 (às 19h30) · Celebração Manhã Domingo 08:45 (às 09h00) · Celebração Noite Domingo 17:45 (às 18h00)</p>
    <p class="mut" id="cs"></p>
    <hr style="border:none;border-top:1px solid var(--ln);margin:14px 0">
-   <p class="mut" id="tg" role="status">🏷️ Tags: verificando…</p>
-   <button class="sm" id="tst" style="margin-top:8px">🔔 Enviar Notificação de Teste Agora</button>
+   <p class="mut" id="tg" role="status"><span aria-hidden="true">🏷️</span> Tags: verificando…</p>
+   <button class="sm" id="tst" style="margin-top:8px"><span aria-hidden="true">🔔</span> Enviar Notificação de Teste Agora</button>
   </section></div>
    <div class="pane hide" id="pane-print"><section class="card">
-   <div class="h3">🖨️ Folha para Imprimir / Salvar PDF</div>
+   <div class="h3"><span aria-hidden="true">🖨️</span> Folha para Imprimir / Salvar PDF</div>
    <div class="fld"><label for="wk">Semana:</label><select id="wk"></select></div>
    <label class="sw"><input type="checkbox" id="wkn" checked><span>Incluir “Minhas Anotações” na folha</span></label>
-   <label class="sw"><input type="checkbox" id="wke" checked><span>Incluir os 💡 estudos salvos da semana</span></label>
+   <label class="sw"><input type="checkbox" id="wke" checked><span>Incluir os <span aria-hidden="true">💡</span> estudos salvos da semana</span></label>
    <button class="btn" id="pbtn" style="margin-top:12px">Imprimir / Salvar PDF</button>
    <p class="mut">A4 na horizontal: dobre ao meio. Esquerda: devocional da semana. Direita: anotações. O zoom “Aa” não altera a folha. Escolha “Ano Completo” para gerar um único PDF com as 52 folhas.</p>
   </section></div>
    <div class="pane hide" id="pane-igreja"><section class="card">
-    <div class="h3">⛪ Igreja Batista no Moneró</div>
+    <div class="h3"><span aria-hidden="true">⛪</span> Igreja Batista no Moneró</div>
     <a class="lk" href="tel:+552139751607"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Telefone: 21 3975-1607</span></a>
     <a class="lk" href="https://wa.me/5521985791147" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>WhatsApp: 21 98579-1147</span></a>
     <a class="lk" href="https://www.instagram.com/ibmonero/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram: @ibmonero</span></a>
     <a class="lk" href="https://www.youtube.com/@igrejabatistanomonero" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.7-1.8C18.4 5 12 5 12 5s-6.4 0-7.9.4a2.5 2.5 0 0 0-1.7 1.8C2 8.7 2 12 2 12s0 3.3.4 4.8a2.5 2.5 0 0 0 1.7 1.8C5.6 19 12 19 12 19s6.4 0 7.9-.4a2.5 2.5 0 0 0 1.7-1.8C22 15.3 22 12 22 12s0-3.3-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg><span>YouTube: @igrejabatistanomonero</span></a>
     <a class="lk" href="mailto:secretaria@ibmonero.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>secretaria@ibmonero.com</span></a>
-    <div class="pixc" id="pix-box"><b style="font-size:.95rem;color:var(--navy)">💰 Dízimos e Ofertas (Chave PIX E-mail)</b>
-     <div class="pixr"><span class="pk" id="pix-key">secretaria@ibmonero.com</span><button type="button" class="btn" id="pix-cp">📋 Copiar Chave PIX</button></div>
+    <div class="pixc" id="pix-box"><b style="font-size:.95rem;color:var(--navy)"><span aria-hidden="true">💰</span> Dízimos e Ofertas (Chave PIX E-mail)</b>
+     <div class="pixr"><span class="pk" id="pix-key">secretaria@ibmonero.com</span><button type="button" class="btn" id="pix-cp"><span aria-hidden="true">📋</span> Copiar Chave PIX</button></div>
      <p class="mut" style="margin:8px 0 0">Chave do tipo e-mail. No app do seu banco, escolha PIX, depois Pagar, e cole a chave.</p></div>
-    <div style="margin-top:12px"><b style="font-size:.9rem">🕒 Horários das celebrações</b>
+    <div style="margin-top:12px"><b style="font-size:.9rem"><span aria-hidden="true">🕒</span> Horários das celebrações</b>
      <p class="mut" style="margin-top:4px">Quarta às 19h30 · Domingo às 09h00 e às 18h00</p></div>
    </section></div>
    <div class="pane hide" id="pane-google"><section class="card">
-    <div class="h3">☁️ Conta Google (Opcional)</div>
+    <div class="h3"><span aria-hidden="true">☁️</span> Conta Google (Opcional)</div>
     <p class="mut" style="margin-top:0">Entre para guardar seu progresso, suas anotações e seus estudos na nuvem, usar em outros aparelhos e ter mais perguntas por dia no Estudo. O app continua funcionando normalmente sem login.</p>
     <div id="g-out"><button class="btn" id="g-in">Entrar com Google</button></div>
     <div id="g-on" class="hide">
@@ -655,15 +655,15 @@ body.tf-on{overflow:hidden}
 <footer id="foot" class="noprint"><div class="cr">© 2027 Pr. Fábio Zambaldi Filgueira<br>IBM — Todos os direitos reservados.</div></footer>
 
 <section id="sh"><div class="paper" id="paper"></div></section>
-<div id="toast" class="noprint" role="status"></div>
-<div id="lb" class="lbx hide noprint" role="dialog" aria-modal="true" aria-label="Aviso ampliado"><div class="lb-top"><button type="button" id="lb-x">✕ Fechar</button></div><div class="lb-body" id="lb-body"><img id="lb-img" class="lb-img" alt="Aviso ampliado"></div><p class="lb-h">Toque na imagem para aumentar ou reduzir. Arraste para mover.</p></div>
+<div id="toast" class="noprint" role="status" aria-live="polite"></div>
+<div id="lb" class="lbx hide noprint" role="dialog" aria-modal="true" aria-label="Aviso ampliado"><div class="lb-top"><button type="button" id="lb-x" aria-label="Fechar janela">✕ Fechar</button></div><div class="lb-body" id="lb-body"><img id="lb-img" class="lb-img" alt="Aviso ampliado"></div><p class="lb-h">Toque na imagem para aumentar ou reduzir. Arraste para mover.</p></div>
 <div id="vm" class="vm hide noprint" role="dialog" aria-modal="true" aria-labelledby="vmt"><div class="vmc"><h3 id="vmt"></h3><div id="vmb"></div><button type="button" id="vmx" class="vmcancel">Cancelar / Fechar</button></div></div>
-<div id="cm" class="vm hide noprint" role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="vmc"><h3 id="cmt">📅 Ir para o dia</h3>
+<div id="cm" class="vm hide noprint" role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="vmc"><h3 id="cmt"><span aria-hidden="true">📅</span> Ir para o dia</h3>
  <div><label>Dia (1 a 365): <input type="number" id="dj" min="1" max="365" inputmode="numeric"></label> <button class="sm" id="dgo">Ir</button></div>
  <p class="mut" id="dnx"></p>
  <button class="btn" id="dcont">Continuar de onde parei</button>
  <button type="button" id="cmx" class="vmcancel">Fechar</button></div></div>
-<div id="em" class="vm hide noprint" role="dialog" aria-modal="true" aria-labelledby="emt"><div class="vmc"><h3 id="emt">💡 Ir para estudo</h3>
+<div id="em" class="vm hide noprint" role="dialog" aria-modal="true" aria-labelledby="emt"><div class="vmc"><h3 id="emt"><span aria-hidden="true">💡</span> Ir para estudo</h3>
  <input type="search" id="eq" class="est-bq" placeholder="🔍 Buscar por data (09/12/2026) ou palavra-chave..." aria-label="Buscar estudo por data ou palavra-chave" autocomplete="off">
  <div id="eml" class="em-l"></div>
  <button type="button" id="emx" class="vmcancel">Fechar</button></div></div>
@@ -1285,7 +1285,7 @@ function renderList(){
 }
 function addRow(v){
  const r=el('div','rrow');const i=document.createElement('input');i.value=v||'';i.placeholder='Gênesis 1, 2';
- const x=el('button','','✕');x.type='button';x.onclick=()=>r.remove();
+ const x=el('button','','✕');x.type='button';x.setAttribute('aria-label','Remover leitura');x.onclick=()=>r.remove();
  r.append(i,x);$('e-r').append(r);
 }
 function openForm(i){
@@ -1558,8 +1558,8 @@ function renderEstSalvos(){
   const tt=el('span','est-tt',estTitulo(x)),ac=el('span','est-ac');
   const copia=async()=>{const ok=await copyText(mdPlain(x.t));toast(ok?'Estudo copiado! ✓':'Não foi possível copiar');return ok};
   const apaga=()=>{if(!confirm('Excluir este estudo salvo?'))return;excluiEstudo(n,x.id);renderEstSalvos();toast('Estudo excluído')};
-  const cpI=el('button','est-ic','📋');cpI.type='button';cpI.title='Copiar estudo';cpI.setAttribute('aria-label','Copiar estudo');
-  const exI=el('button','est-ic del','🗑️');exI.type='button';exI.title='Excluir estudo';exI.setAttribute('aria-label','Excluir estudo');
+  const cpI=el('button','est-ic','📋');cpI.type='button';cpI.title='Copiar estudo';cpI.setAttribute('aria-label','Copiar estudo salvo');
+  const exI=el('button','est-ic del','🗑️');exI.type='button';exI.title='Excluir estudo';exI.setAttribute('aria-label','Excluir estudo salvo');
   cpI.onclick=async e=>{e.preventDefault();e.stopPropagation();if(await copia()){cpI.textContent='✓';cpI.classList.add('ok');setTimeout(()=>{cpI.textContent='📋';cpI.classList.remove('ok')},1400)}};
   exI.onclick=e=>{e.preventDefault();e.stopPropagation();apaga()};
   ['keydown','keyup'].forEach(ev=>ac.addEventListener(ev,e=>e.stopPropagation()));
@@ -1983,7 +1983,7 @@ function setView(v){
  drFecha();
  VIEWS.forEach(k=>$('v-'+k).classList.toggle('hide',k!==v));
  const tab=v==='ed'?'mais':v;
- ['dev','estudo','cultos','mais'].forEach(k=>$('b-'+k).classList.toggle('on',k===tab));
+ ['dev','estudo','cultos','mais'].forEach(k=>$('b-'+k).classList.toggle('on',k===tab));['dev','estudo','cultos','mais'].forEach(k=>$('b-'+k).setAttribute('aria-selected',k===tab?'true':'false'));
  if(v==='ed'){renderList();igFill();slRender();cfgFill()}
  if(v==='cultos'){cultosInit();cultosShow()}
  if(v==='estudo')estCtxAtualiza();
