@@ -1479,6 +1479,17 @@ const estData=x=>new Date(x.d).toLocaleDateString('pt-BR');
 const estTitulo=x=>estData(x)+' · '+String(x.q||'Estudo').slice(0,70)+(x.c?' · comparação':'');
 const estBusca=x=>normT(estData(x)+' '+(x.q||'')+' '+(x.p||'')+' '+String(x.t||'').replace(/[*#|]/g,' '));
 function estTotalAno(){let t=0;for(let k=1;k<=52;k++)t+=lerEstudos(k).length;return t}
+// Registro de estudos excluídos (id -> momento): impede que a mescla com a nuvem traga o estudo de volta
+function normDel(o){
+ const lim=Date.now()-400*864e5,r={};
+ Object.keys(o&&typeof o==='object'?o:{}).sort().forEach(k=>{const t=+o[k];if(k&&t>lim)r[k]=t});
+ return r;
+}
+function excluiEstudo(n,id){
+ const t=normDel(get('dev_est_del',{}));t[id]=Date.now();put('dev_est_del',normDel(t));
+ gravaEstudos(n,lerEstudos(n).filter(y=>y.id!==id));
+ if(typeof fbUser!=='undefined'&&fbUser){clearTimeout(syncTimer);syncAgora()}
+}
 function renderEstSalvos(){
  const box=$('est-sv');if(!box)return;
  const n=wi+1,L=lerEstudos(n).slice().sort((a,b)=>(b.d||0)-(a.d||0));
@@ -1504,7 +1515,7 @@ function renderEstSalvos(){
   d.className='est-it';d.dataset.id=x.id;d.open=abertos.has(x.id);
   const tt=el('span','est-tt',estTitulo(x)),ac=el('span','est-ac');
   const copia=async()=>{const ok=await copyText(mdPlain(x.t));toast(ok?'Estudo copiado! ✓':'Não foi possível copiar');return ok};
-  const apaga=()=>{if(!confirm('Excluir este estudo salvo?'))return;gravaEstudos(n,lerEstudos(n).filter(y=>y.id!==x.id));renderEstSalvos();toast('Estudo excluído')};
+  const apaga=()=>{if(!confirm('Excluir este estudo salvo?'))return;excluiEstudo(n,x.id);renderEstSalvos();toast('Estudo excluído')};
   const cpI=el('button','est-ic','📋');cpI.type='button';cpI.title='Copiar estudo';cpI.setAttribute('aria-label','Copiar estudo');
   const exI=el('button','est-ic del','🗑️');exI.type='button';exI.title='Excluir estudo';exI.setAttribute('aria-label','Excluir estudo');
   cpI.onclick=async e=>{e.preventDefault();e.stopPropagation();if(await copia()){cpI.textContent='✓';cpI.classList.add('ok');setTimeout(()=>{cpI.textContent='📋';cpI.classList.remove('ok')},1400)}};
@@ -1744,7 +1755,7 @@ $('pix-cp').onclick=async()=>{
 };
 
 // ----- Conta Google (Firebase Auth + Firestore, opcional) -----
-let fbUser=null,fbDb=null,fbPronto=null,syncOcupado=false,syncTimer=null;
+let fbUser=null,fbDb=null,fbPronto=null,syncOcupado=false,syncTimer=null,syncPend=false;
 const fbOk=()=>!!(FIREBASE_CFG.apiKey&&FIREBASE_CFG.authDomain&&FIREBASE_CFG.projectId&&FIREBASE_CFG.appId);
 function carregaScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Falha ao carregar o login do Google (verifique a internet).'));document.head.append(s)})}
 function fbInit(){
@@ -1788,12 +1799,13 @@ $('g-sync').onclick=()=>syncAgora(true);
 function localSnap(){
  const notas={},estudos={};
  for(let n=1;n<=52;n++){const t=lerNota(n);if(t)notas[n]=t;const e=lerEstudos(n);if(e.length)estudos[n]=e}
- return {done:[...doneSet()],doneTs:get('dev_done_ts',0),notas,nts:get('dev_nts',{}),estudos};
+ return {done:[...doneSet()],doneTs:get('dev_done_ts',0),notas,nts:get('dev_nts',{}),estudos,estDel:normDel(get('dev_est_del',{}))};
 }
 function mescla(c,primeira){
  const L=localSnap();
  if(!c)return {out:L,mudou:false};
- const out={done:[],doneTs:0,notas:{},nts:{},estudos:{}};
+ const out={done:[],doneTs:0,notas:{},nts:{},estudos:{},estDel:{}};
+ {const a=c.estDel&&typeof c.estDel==='object'?c.estDel:{},b=L.estDel||{},u=Object.assign({},a);Object.keys(b).forEach(k=>{u[k]=Math.max(+u[k]||0,+b[k]||0)});out.estDel=normDel(u)}
  const cd=Array.isArray(c.done)?c.done:[];
  if(primeira||(!c.doneTs&&!L.doneTs)){out.done=[...new Set([...cd,...L.done])].sort((a,b)=>a-b);out.doneTs=Math.max(c.doneTs||0,L.doneTs||0,Date.now())}
  else if((c.doneTs||0)>(L.doneTs||0)){out.done=cd;out.doneTs=c.doneTs}
@@ -1808,15 +1820,15 @@ function mescla(c,primeira){
   else if(ta>tb){t=a;ts=ta}
   else{t=b;ts=tb}
   if(t)out.notas[n]=t;if(ts)out.nts[n]=ts;
-  const m=new Map();(Array.isArray(ce[n])?ce[n]:[]).concat(L.estudos[n]||[]).forEach(x=>{if(x&&x.id&&!m.has(x.id))m.set(x.id,x)});
+  const m=new Map();(Array.isArray(ce[n])?ce[n]:[]).concat(L.estudos[n]||[]).forEach(x=>{if(x&&x.id&&!out.estDel[x.id]&&!m.has(x.id))m.set(x.id,x)});
   if(m.size)out.estudos[n]=[...m.values()].sort((x,y)=>x.d-y.d);
  }
- const mudou=JSON.stringify(out.done)!==JSON.stringify(L.done)||JSON.stringify(out.notas)!==JSON.stringify(L.notas)||JSON.stringify(out.estudos)!==JSON.stringify(L.estudos);
+ const mudou=JSON.stringify(out.done)!==JSON.stringify(L.done)||JSON.stringify(out.notas)!==JSON.stringify(L.notas)||JSON.stringify(out.estudos)!==JSON.stringify(L.estudos)||JSON.stringify(out.estDel)!==JSON.stringify(L.estDel);
  return {out,mudou};
 }
 function aplicaLocal(o){
  try{
-  put('dev_done',o.done);put('dev_done_ts',o.doneTs||0);put('dev_nts',o.nts||{});
+  put('dev_done',o.done);put('dev_done_ts',o.doneTs||0);put('dev_nts',o.nts||{});put('dev_est_del',o.estDel||{});
   for(let n=1;n<=52;n++){
    const t=o.notas[n];if(t)localStorage.setItem(NK(n),t);else localStorage.removeItem(NK(n));
    const e=o.estudos[n];if(e&&e.length)localStorage.setItem(EK(n),JSON.stringify(e));else localStorage.removeItem(EK(n));
@@ -1826,7 +1838,8 @@ function aplicaLocal(o){
 }
 function syncSoon(){if(!fbUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncAgora(),3000)}
 async function syncAgora(manual){
- if(!fbUser||!fbDb||syncOcupado)return;
+ if(!fbUser||!fbDb)return;
+ if(syncOcupado){syncPend=true;return}
  syncOcupado=true;if(manual)gSt('⏳ Sincronizando…');
  try{
   const ref=fbDb.collection('usuarios').doc(fbUser.uid);
@@ -1839,6 +1852,7 @@ async function syncAgora(manual){
   gSt('✅ Sincronizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
  }catch(e){gSt('❌ Não foi possível sincronizar: '+((e&&e.message)||e))}
  syncOcupado=false;
+ if(syncPend){syncPend=false;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncAgora(),500)}
 }
 
 // ----- Editor: configurações e resumo de acessos -----
