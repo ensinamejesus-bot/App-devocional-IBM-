@@ -1,1 +1,10 @@
+name = "disparador-devocional"
+main = "worker.js"
+compatibility_date = "2026-12-01"
 
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[kv_namespaces]]
+binding = "IBM_KV"
+id = "2e03c31dd11a4b678b8a15abf5d97ee8"
