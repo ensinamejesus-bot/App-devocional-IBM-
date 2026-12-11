@@ -803,12 +803,12 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==u
 // ===== V2.1 · ACESSIBILIDADE (TalkBack / VoiceOver) =====
 // Avisos rápidos (toast): região "status" educada; o texto é limpo ao sumir para não ficar "preso" na leitura.
 var toastT1=null,toastT2=null;
-function toast(m){
+function toast(m,ms){
  const t=$('toast');
  clearTimeout(toastT1);clearTimeout(toastT2);
  t.textContent='';
  toastT2=setTimeout(()=>{t.textContent=m;t.classList.add('on')},30);
- toastT1=setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{if(!t.classList.contains('on'))t.textContent=''},400)},2230);
+ toastT1=setTimeout(()=>{t.classList.remove('on');setTimeout(()=>{if(!t.classList.contains('on'))t.textContent=''},400)},ms||2230);
 }
 // Anúncio discreto (só para leitores de tela), sem aparecer na tela
 function anuncia(m){const r=$('sr-live');if(!r)return;r.textContent='';setTimeout(()=>{r.textContent=m},60)}
@@ -902,11 +902,14 @@ function a11yFecha(m){
 });
 
 // ===== V2.1 · LEITURA EM VOZ ALTA (window.speechSynthesis, pt-BR) =====
+// Nunca bloqueia a fala por falta de voz: no Chrome do Android getVoices() costuma vir vazio no 1º toque,
+// mas speak() com lang='pt-BR' funciona com o motor padrão. Só avisa se o evento onerror realmente disparar.
 // Só dois botões diretos (Devocional e Estudo). Nenhum toque na tela é interceptado.
 const TTS={ok:('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window),sessao:0,ativo:null,wi:-1,cur:null,wd:null,est:{dev:false,est:false}};
 const TTS_ROT={dev:['Ouvir','Parar'],est:['Ouvir','Parar']};
 const TTS_ARIA={dev:['Ouvir devocional da semana','Parar a leitura do devocional'],est:['Ouvir resposta do estudo','Parar a leitura da resposta']};
 const TTS_BTN={dev:'tts-dev',est:'est-ouvir'};
+const TTS_ERRO="Não foi possível iniciar o áudio. Verifique se o volume de mídia está alto ou se o recurso 'Texto para voz' está ativo no celular.";
 function ttsBotao(k,fala){
  if(TTS.est[k]===fala&&$(TTS_BTN[k]).dataset.ok)return;
  TTS.est[k]=fala;
@@ -993,23 +996,25 @@ function ttsFalar(k,texto){
  const sessao=TTS.sessao,voz=ttsVoz();
  TTS.ativo=k;TTS.wi=wi;
  ttsBotao(k,true);
- let i=0,iniciou=false;
+ let i=0,iniciou=false,semVoz=false;
  const prox=()=>{
   if(sessao!==TTS.sessao)return;
   if(i>=partes.length){ttsFim(sessao);return}
-  const u=new SpeechSynthesisUtterance(partes[i++]);
-  u.lang='pt-BR';if(voz)u.voice=voz;u.rate=1;u.pitch=1;
-  u.onstart=()=>{iniciou=true;clearTimeout(TTS.wd)};
+  const idx=i++;
+  const u=new SpeechSynthesisUtterance(partes[idx]);
+  u.lang='pt-BR';if(voz&&!semVoz)u.voice=voz;u.rate=1;u.pitch=1;
+  u.onstart=()=>{iniciou=true};
   u.onend=()=>{prox()};
   u.onerror=ev=>{
    if(sessao!==TTS.sessao)return;
    const er=ev&&ev.error;if(er==='canceled'||er==='interrupted')return;
-   ttsParar();toast('Não foi possível ler em voz alta neste aparelho.');
+   // se a voz escolhida falhou antes de começar, tenta de novo com o motor padrão (só lang pt-BR)
+   if(voz&&!semVoz&&!iniciou){semVoz=true;i=idx;prox();return}
+   ttsParar();toast(TTS_ERRO,9000);
   };
   TTS.cur=u;
-  try{speechSynthesis.speak(u)}catch(e){ttsParar();toast('Não foi possível ler em voz alta neste aparelho.')}
+  try{speechSynthesis.speak(u)}catch(e){ttsParar();toast(TTS_ERRO,9000)}
  };
- TTS.wd=setTimeout(()=>{if(sessao===TTS.sessao&&!iniciou){ttsParar();toast('A leitura não iniciou. Confira o volume e a voz do aparelho.')}},8000);
  try{speechSynthesis.resume()}catch(e){}
  if(habia)setTimeout(prox,150);else prox();
 }
