@@ -15,7 +15,7 @@
     });
   });
 </script>
-<title>Devocional IBM 2.0 (teste) – Igreja Batista no Moneró</title>
+<title>Devocional IBM – Igreja Batista no Moneró</title>
 <style>
 :root{--z:1;--navy:#0B3B70;--gold:#F5B800;--bg:#F4F6F9;--card:#FFFFFF;--tx:#16202e;--mut:#64748b;--ln:#e3e8ef;--ok:#2e7d4f}
 *{box-sizing:border-box}
@@ -516,9 +516,6 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible,summary:focus
  <!-- EDITOR (equipe) -->
  <main id="v-ed" class="hide">
   <button class="sm" id="vback" style="margin-bottom:10px"><span aria-hidden="true">←</span> Voltar</button>
-  <div class="box" style="border-color:#F5B800;background:#fffbea"><b><span aria-hidden="true">🧪</span> Versão 2.0 de testes</b>
-   <p class="mut">Publicar aqui grava na ramificação (branch) definida em GH_REF no código, nunca no site oficial. Antes do lançamento, troque GH_REF para vazio.</p>
-  </div>
   <div class="box" id="v2box"><b><span aria-hidden="true">⚙️</span> Configurações da Versão 2.0</b>
    <p class="mut">Ficam neste aparelho até você tocar em “Publicar Alterações para Toda a Igreja”.</p>
    <label class="mut" for="cf-w">Endereço do Worker (https://…workers.dev, sem barra no final)</label>
@@ -706,7 +703,7 @@ const CANAL_UC="UCwxN_ZUDqSC4pIDGIMiyTDA";
 const IG_PADRAO = ["https://www.instagram.com/p/DgV8iKsDnlK/","https://www.instagram.com/reel/DgVGixdhvjy/","https://www.instagram.com/reel/DgRG67kuXCp/"]; // links padrão (usados se nenhum link novo tiver sido publicado)
 const INSTAGRAM_POSTS = ["https://www.instagram.com/p/DgV8iKsDnlK/","https://www.instagram.com/reel/DgVGixdhvjy/","https://www.instagram.com/reel/DgRG67kuXCp/"];
 // ===== V2.0: CONFIGURAÇÕES (o Modo Editor preenche e publica APP_CFG) =====
-const APP_CFG = {"workerUrl":"https://disparador-devocional.dufretv48.workers.dev","oracaoUrl":"https://script.google.com/macros/s/AKfycbwiFGEasqkJjdcIdTU13oUlvU5YS9-SHSPaQUyG-NbKNvh7oTtEFeaePSOmWoUzshG1/exec"};
+const APP_CFG = {"workerUrl":"https://disparador-devocional.dufretv48.workers.dev","oracaoUrl":"https://script.google.com/macros/s/AKfycbyVdvbNW9JevpkGCf1fnj40LFKhgTbgYz-Oy46TCIxxfW1XrkP7RLgdIh-cGSTYzWPWHA/exec"};
 // Login com Google (Firebase Auth + Firestore). Preencha com os dados do app Web do seu projeto Firebase. Vazio = login desativado.
 const FIREBASE_CFG = {
   apiKey: "AIzaSyC4FDlrRkiTN37Ncc6TgvnDY-9wlf1xNAk",
@@ -2341,8 +2338,8 @@ $('sair').onclick=()=>{put('dev_admin',false);$('mode').classList.add('hide');se
 
 // Publicação no GitHub
 const GH_API='https://api.github.com/repos/ensinamejesus-bot/App-devocional-IBM-/contents/index.html';
-// VERSÃO DE TESTES: publica só nesta ramificação (branch) do GitHub. Ao lançar a versão oficial, troque por '' (usa a ramificação padrão).
-const GH_REF='v2-teste';
+// VERSÃO OFICIAL: publica diretamente na branch main do GitHub.
+const GH_REF='main';
 const GH_URL=GH_API+(GH_REF?'?ref='+encodeURIComponent(GH_REF):'');
 function ghSt(t){$('ghst').textContent=t}
 function tkShow(){const t=get('dev_ghtoken','');$('gtk').textContent=t?'🔑 Token salvo neste aparelho (final …'+t.slice(-4)+').':'Nenhum token salvo.'}
