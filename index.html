@@ -381,7 +381,11 @@ body.tf-on{overflow:hidden}
 .cs-zoom.hide{display:none!important}
 .tag-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tts-pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;padding:6px 12px;font-size:.85rem;font-weight:700;border-radius:999px;line-height:1.2;flex:none}
-#est-ouvir.tts-pill{justify-self:start}
+.est-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.est-top #est-head{flex:1;min-width:0}
+.est-top #est-head:empty{display:none}
+.est-top .tts-pill{margin-left:auto}
+.est-top #est-head h4.mdh{margin:0}
 [tabindex="-1"]:focus{outline:none}
 button:focus-visible,a:focus-visible,[role="button"]:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #F5B800;outline-offset:2px}
 </style>
@@ -468,12 +472,13 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible,summary:focus
    <p class="nst" id="est-st" role="status"></p>
   </article>
   <article class="card hide" id="est-card">
+   <div class="est-top"><div id="est-head" class="md"></div>
+   <button type="button" class="btn o tts-pill" id="est-ouvir" aria-label="Ouvir resposta do estudo"><span aria-hidden="true">🔊</span> Ouvir</button></div>
    <div id="est-out" class="md"></div>
    <p class="mut" id="est-aviso">Resposta gerada por inteligência artificial. Confira sempre nas Escrituras e converse com seus pastores.</p>
    <div class="shr">
     <button class="btn" id="est-save"><span aria-hidden="true">💾</span> Salvar nas Minhas Anotações desta Semana</button>
     <button class="btn o" id="est-cp"><span aria-hidden="true">📋</span> Copiar</button>
-    <button type="button" class="btn o tts-pill" id="est-ouvir" aria-label="Ouvir resposta do estudo"><span aria-hidden="true">🔊</span> Ouvir</button>
    </div>
   </article>
  </main>
@@ -1023,6 +1028,8 @@ function ttsDevocional(){
  if(as.length){P.push('Aplicações para esta semana.');as.forEach((x,k)=>P.push('Aplicação '+(k+1)+'. '+ttsFim2(x)))}
  return (w.v||w.f||as.length)?P.join('\n'):'';
 }
+// move o 1º título da resposta (ex.: "Versículos-chave") para a linha do botão Ouvir
+function estCabec(){const o=$('est-out'),h=$('est-head');h.textContent='';const f=o.firstElementChild;if(f&&f.matches('h4.mdh'))h.append(f)}
 function ttsEstudo(){
  const u=EST.ult;if(!u||!u.texto)return '';
  const out=[];
@@ -1957,7 +1964,7 @@ async function estPergunta(){
   if(!r.ok||!j||!j.ok){estSt('⚠️ '+((j&&j.erro)||('Não foi possível obter a resposta (erro '+r.status+').')));return}
   const sem=usar?w.s:wi+1;
   EST.ult={id:'e'+Date.now().toString(36),sem,q:q||('Estudo de '+passagem),texto:j.texto,cmp,ref:passagem};
-  $('est-out').innerHTML=mdHtml(j.texto);$('est-card').classList.remove('hide');
+  $('est-out').innerHTML=mdHtml(j.texto);estCabec();$('est-card').classList.remove('hide');
   $('est-save').textContent='💾 Salvar nas Minhas Anotações desta Semana';$('est-save').disabled=false;
   let msg='';
   if(typeof j.restantes==='number')msg='Restam '+j.restantes+' de '+j.limiteDia+' perguntas hoje.'+(!j.logado&&j.restantes<=2&&fbOk()?' Entre com Google (Mais → Conta Google) para ter mais.':'');
