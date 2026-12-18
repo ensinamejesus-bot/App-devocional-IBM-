@@ -2464,6 +2464,7 @@ $('slf').onchange=async e=>{
 
 // ----- Editor: enviar notificação (só sai daqui, com confirmação e PIN em todo envio) -----
 const nt={tipo:'normal',imgFonte:'sem',banner:0,foto:'',publico:'teste',chave:'',enviando:false};
+function ntTituloFinal(t){if(nt.tipo!=='urgente')return t;const limpo=t.replace(/^🚨\s*URGENTE\s*:?\s*/i,'');return ('🚨 URGENTE: '+limpo.slice(0,68)).trimEnd()}
 function ntPasso(n){[1,2,3,4].forEach(i=>$('nt-p'+i).classList.toggle('hide',i!==n));[1,2,3].forEach(i=>$('nt-s'+i).classList.toggle('on',i===Math.min(n,3)))}
 function ntTipo(t){nt.tipo=t;const u=t==='urgente';$('nt-t-normal').classList.toggle('on',!u);$('nt-t-urgente').classList.toggle('on',u);$('nt-urg-desc').classList.toggle('hide',!u);$('nt-urg-desc3').classList.toggle('hide',!u);$('nt-enviar').textContent='Continuar para o PIN';const f=$('nt-enviar-urg');f.textContent=u?'🚨 Enviar urgente agora':'Enviar agora';f.classList.toggle('nt-urg',u)}
 $('nt-t-normal').onclick=()=>ntTipo('normal');
@@ -2551,7 +2552,7 @@ $('nt-ver').onclick=()=>{
  if(nt.imgFonte==='galeria'&&!nt.foto){$('nt-msg1').textContent='⚠️ Escolha a foto da galeria ou troque a imagem.';return}
  $('nt-msg1').textContent='';
  nt.chave=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'nt-'+Date.now()+'-'+Math.random().toString(36).slice(2,12);
- $('nt-pv-titulo').textContent=t;$('nt-pv-msg').textContent=m;
+ $('nt-pv-titulo').textContent=ntTituloFinal(t);$('nt-pv-msg').textContent=m;
  const im=ntImagemAtual(),pv=$('nt-pv-img');
  if(im&&im.previa){pv.src=im.previa;pv.classList.remove('hide')}else{pv.removeAttribute('src');pv.classList.add('hide')}
  $('nt-pv-extra').textContent=(nt.tipo==='urgente'?'🚨 Aviso urgente. ':'')+NT_PUB_TXT[nt.publico]+(link?' Ao tocar, abre: '+link:' Ao tocar, abre o app.');
