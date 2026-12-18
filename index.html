@@ -415,6 +415,7 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
 .nt-big{display:block;width:100%;margin-top:16px;padding:16px;border:none;border-radius:14px;background:var(--navy);color:#fff;font-weight:800;font-size:1.05rem;cursor:pointer;min-height:56px}
 .nt-big:disabled{opacity:.55}
 .nt-big.nt-urg{background:#b3261e}
+.nt-urg-desc{margin:10px 0 0;padding:12px 14px;border:2px solid #b3261e;border-radius:12px;background:#fdecea;color:#b3261e;font-weight:800;font-size:.95rem;line-height:1.4}
 .nt-voltar{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;font-size:1rem;cursor:pointer;min-height:52px}
 .nt-phone{border:1px solid var(--ln);border-radius:16px;padding:14px;background:#fff;box-shadow:0 4px 16px rgba(11,59,112,.10)}
 .nt-app{margin:0;color:var(--mut);font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:7px}
@@ -573,7 +574,7 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
 
   <div class="box" id="ntbox"><b><span aria-hidden="true">🔔</span> Enviar notificação</b>
    <p class="mut">Publicar alteração no app <b>não</b> envia notificação. Ela só sai daqui, quando você confirmar.</p>
-   <div class="nt-steps" aria-hidden="true"><span id="nt-s1" class="on">1 · Escrever</span><span id="nt-s2">2 · Prévia</span><span id="nt-s3">3 · PIN do urgente</span></div>
+   <div class="nt-steps" aria-hidden="true"><span id="nt-s1" class="on">1 · Escrever</span><span id="nt-s2">2 · Prévia</span><span id="nt-s3">3 · PIN</span></div>
 
    <div id="nt-p1">
     <p class="nt-lb">Tipo de aviso</p>
@@ -581,6 +582,7 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
      <button type="button" id="nt-t-normal" class="on">Normal</button>
      <button type="button" id="nt-t-urgente">🚨 Urgente</button>
     </div>
+    <p class="nt-urg-desc hide" id="nt-urg-desc" role="alert">⚠️ AVISO URGENTE: chega com prioridade máxima no celular das pessoas. Use só quando for realmente urgente.</p>
     <p class="nt-lb">Modelos rápidos (toque para preencher)</p>
     <div class="nt-mods">
      <button type="button" data-nt-mod="vivo">🔴 Culto ao vivo</button>
@@ -640,16 +642,17 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
      <p class="mut" id="nt-pv-extra"></p>
     </div>
     <p class="mut" id="nt-msg2" role="status" style="font-weight:600"></p>
-    <button type="button" class="nt-big" id="nt-enviar">Confirmar envio</button>
+    <button type="button" class="nt-big" id="nt-enviar">Continuar para o PIN</button>
     <button type="button" class="nt-voltar" id="nt-voltar1">Voltar e corrigir</button>
    </div>
 
    <div id="nt-p3" class="hide">
     <p class="nt-lb">Digite seu PIN</p>
-    <p class="mut">Proteção do aviso urgente: só quem sabe o PIN consegue disparar. Sem o PIN, nada é enviado.</p>
-    <input class="igi nt-in nt-pin" id="nt-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" aria-label="PIN do aviso urgente">
+    <p class="mut">Proteção de todo envio: só quem sabe o PIN consegue disparar, normal ou urgente, até no teste. Sem o PIN, nada é enviado.</p>
+    <p class="nt-urg-desc hide" id="nt-urg-desc3" role="alert">⚠️ AVISO URGENTE: chega com prioridade máxima no celular das pessoas. Use só quando for realmente urgente.</p>
+    <input class="igi nt-in nt-pin" id="nt-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" aria-label="PIN para enviar a notificação">
     <p class="mut" id="nt-msg3" role="status" style="font-weight:600"></p>
-    <button type="button" class="nt-big nt-urg" id="nt-enviar-urg">🚨 Enviar urgente agora</button>
+    <button type="button" class="nt-big" id="nt-enviar-urg">Enviar agora</button>
     <button type="button" class="nt-voltar" id="nt-voltar2">Voltar para a prévia</button>
    </div>
 
@@ -2459,10 +2462,10 @@ $('slf').onchange=async e=>{
 };
 
 
-// ----- Editor: enviar notificação (só sai daqui, com confirmação; urgente pede PIN) -----
+// ----- Editor: enviar notificação (só sai daqui, com confirmação e PIN em todo envio) -----
 const nt={tipo:'normal',imgFonte:'sem',banner:0,foto:'',publico:'teste',chave:'',enviando:false};
 function ntPasso(n){[1,2,3,4].forEach(i=>$('nt-p'+i).classList.toggle('hide',i!==n));[1,2,3].forEach(i=>$('nt-s'+i).classList.toggle('on',i===Math.min(n,3)))}
-function ntTipo(t){nt.tipo=t;$('nt-t-normal').classList.toggle('on',t==='normal');$('nt-t-urgente').classList.toggle('on',t==='urgente');$('nt-enviar').textContent=t==='urgente'?'Continuar para o PIN':'Confirmar envio'}
+function ntTipo(t){nt.tipo=t;const u=t==='urgente';$('nt-t-normal').classList.toggle('on',!u);$('nt-t-urgente').classList.toggle('on',u);$('nt-urg-desc').classList.toggle('hide',!u);$('nt-urg-desc3').classList.toggle('hide',!u);$('nt-enviar').textContent='Continuar para o PIN';const f=$('nt-enviar-urg');f.textContent=u?'🚨 Enviar urgente agora':'Enviar agora';f.classList.toggle('nt-urg',u)}
 $('nt-t-normal').onclick=()=>ntTipo('normal');
 $('nt-t-urgente').onclick=()=>ntTipo('urgente');
 function ntThumbs(){
@@ -2602,8 +2605,7 @@ async function ntEnviar(pin){
  }
 }
 $('nt-enviar').onclick=()=>{
- if(nt.tipo==='urgente'){$('nt-pin').value='';$('nt-msg3').textContent='';ntPasso(3);setTimeout(()=>$('nt-pin').focus(),50)}
- else ntEnviar();
+ $('nt-pin').value='';$('nt-msg3').textContent='';ntPasso(3);setTimeout(()=>$('nt-pin').focus(),50);
 };
 $('nt-enviar-urg').onclick=()=>{
  const pin=$('nt-pin').value.trim();
