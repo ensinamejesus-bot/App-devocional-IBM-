@@ -388,6 +388,41 @@ body.tf-on{overflow:hidden}
 .est-top #est-head h4.mdh{margin:0}
 [tabindex="-1"]:focus{outline:none}
 button:focus-visible,a:focus-visible,[role="button"]:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #F5B800;outline-offset:2px}
+/* Enviar notificação (Modo Editor) */
+.nt-steps{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.nt-steps span{flex:1;text-align:center;padding:8px 4px;border:1px solid var(--ln);border-radius:999px;color:var(--mut);font-weight:700;font-size:.8rem;min-width:100px}
+.nt-steps span.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.nt-lb{display:block;font-weight:700;color:var(--navy);margin:16px 0 8px;font-size:.95rem}
+.nt-seg{display:flex;gap:8px}
+.nt-seg button{flex:1;padding:14px 8px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:1rem;cursor:pointer;min-height:52px}
+.nt-seg button.on{background:var(--navy);color:#fff}
+.nt-seg button#nt-t-urgente.on{background:#b3261e;border-color:#b3261e}
+.nt-mods{display:flex;gap:8px;flex-wrap:wrap}
+.nt-mods button{padding:12px 14px;border-radius:999px;border:2px solid var(--gold);background:#fffbea;color:var(--navy);font-weight:700;font-size:.92rem;cursor:pointer;min-height:48px}
+.nt-mods button.on{background:var(--gold);color:#3a2c00}
+.nt-in{font-size:1rem!important;padding:14px!important;border-radius:12px!important}
+textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:inherit}
+.nt-imgprev{width:100%;border-radius:12px;margin-top:10px}
+#nt-th .th{cursor:pointer;border:3px solid transparent;border-radius:12px;overflow:hidden}
+#nt-th .th.on{border-color:var(--gold)}
+#nt-th img{width:100%;display:block}
+.nt-pub{display:flex;flex-direction:column;gap:8px}
+.nt-pub button{text-align:left;padding:14px;border-radius:12px;border:2px solid var(--ln);background:#fff;color:var(--tx);cursor:pointer;min-height:56px}
+.nt-pub button b{display:block;font-size:1rem;color:var(--navy)}
+.nt-pub button small{color:var(--mut);font-size:.85rem}
+.nt-pub button.on{border-color:var(--navy);background:#eef4fb}
+.nt-big{display:block;width:100%;margin-top:16px;padding:16px;border:none;border-radius:14px;background:var(--navy);color:#fff;font-weight:800;font-size:1.05rem;cursor:pointer;min-height:56px}
+.nt-big:disabled{opacity:.55}
+.nt-big.nt-urg{background:#b3261e}
+.nt-voltar{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;font-size:1rem;cursor:pointer;min-height:52px}
+.nt-phone{border:1px solid var(--ln);border-radius:16px;padding:14px;background:#fff;box-shadow:0 4px 16px rgba(11,59,112,.10)}
+.nt-app{margin:0;color:var(--mut);font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:7px}
+.nt-app img{width:22px;height:22px;border-radius:50%;flex:none}
+.nt-pt{margin:6px 0 0;font-weight:800;font-size:1.05rem;color:var(--tx)}
+.nt-pm{margin:4px 0 0;font-size:.95rem;color:var(--tx)}
+.nt-pvimg{width:100%;border-radius:12px;margin-top:10px}
+.nt-pin{text-align:center;font-size:1.6rem!important;letter-spacing:.4em}
+.nt-ok{font-size:1.2rem;font-weight:800;color:var(--ok);margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -532,6 +567,94 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible,summary:focus
    <p class="mut" id="st-msg" role="status"></p>
   </div>
 
+  <div class="box" id="ntbox"><b><span aria-hidden="true">🔔</span> Enviar notificação</b>
+   <p class="mut">Publicar alteração no app <b>não</b> envia notificação. Ela só sai daqui, quando você confirmar.</p>
+   <div class="nt-steps" aria-hidden="true"><span id="nt-s1" class="on">1 · Escrever</span><span id="nt-s2">2 · Prévia</span><span id="nt-s3">3 · PIN do urgente</span></div>
+
+   <div id="nt-p1">
+    <p class="nt-lb">Tipo de aviso</p>
+    <div class="nt-seg" role="group" aria-label="Tipo de aviso">
+     <button type="button" id="nt-t-normal" class="on">Normal</button>
+     <button type="button" id="nt-t-urgente">🚨 Urgente</button>
+    </div>
+    <p class="nt-lb">Modelos rápidos (toque para preencher)</p>
+    <div class="nt-mods">
+     <button type="button" data-nt-mod="vivo">🔴 Culto ao vivo</button>
+     <button type="button" data-nt-mod="cancelado">Culto cancelado</button>
+     <button type="button" data-nt-mod="hoje">Culto hoje</button>
+     <button type="button" data-nt-mod="aviso">Aviso importante</button>
+    </div>
+    <label class="nt-lb" for="nt-titulo">Título</label>
+    <input class="igi nt-in" id="nt-titulo" maxlength="80" placeholder="Ex.: Culto ao vivo agora">
+    <label class="nt-lb" for="nt-msg">Mensagem</label>
+    <textarea class="igi nt-in" id="nt-msg" maxlength="240" rows="3" placeholder="Escreva a mensagem que a igreja vai ler"></textarea>
+
+    <p class="nt-lb">Imagem da notificação <span class="mut">(opcional, chama mais atenção)</span></p>
+    <div class="nt-mods" role="group" aria-label="Imagem da notificação">
+     <button type="button" data-nt-img="anuncios">🖼️ Dos anúncios do app</button>
+     <button type="button" data-nt-img="galeria">Foto da galeria</button>
+     <button type="button" data-nt-img="link">Link da imagem</button>
+     <button type="button" data-nt-img="capa">Capa do vídeo</button>
+     <button type="button" data-nt-img="sem" class="on">Sem imagem</button>
+    </div>
+    <div id="nt-img-anuncios" class="hide">
+     <p class="mut">Toque num anúncio para usar como imagem. O primeiro, “Uma família para Pertencer”, é a capa padrão do culto ao vivo.</p>
+     <div class="thbox" id="nt-th"></div>
+    </div>
+    <div id="nt-img-galeria" class="hide">
+     <label class="sm slb" role="button" tabindex="0">Escolher foto do celular<input type="file" id="nt-file" accept="image/*" hidden></label>
+     <p class="mut" id="nt-file-st"></p>
+    </div>
+    <div id="nt-img-link" class="hide">
+     <input class="igi nt-in" id="nt-img-url" inputmode="url" placeholder="https://… (link direto da imagem)">
+    </div>
+    <p class="mut hide" id="nt-img-capa-st">A capa vem do link do vídeo aqui embaixo. Cole o link do YouTube para ver a capa.</p>
+    <img id="nt-img-prev" class="nt-imgprev hide" alt="Imagem escolhida para a notificação">
+
+    <label class="nt-lb" for="nt-link">Vídeo ou link ao tocar <span class="mut">(opcional)</span></label>
+    <input class="igi nt-in" id="nt-link" inputmode="url" placeholder="Cole o link da live do YouTube">
+    <p class="mut">O vídeo não toca dentro da notificação: ao tocar nela, abre o YouTube/live.</p>
+
+    <p class="nt-lb">Para quem vai?</p>
+    <div class="nt-pub" role="group" aria-label="Para quem vai">
+     <button type="button" data-nt-pub="todos"><b>Todos</b><small>Todo mundo que permitiu notificações</small></button>
+     <button type="button" data-nt-pub="cultos"><b>Só avisos de culto</b><small>Quem marcou essa opção no app</small></button>
+     <button type="button" data-nt-pub="teste" class="on"><b>Só um teste pra mim</b><small>Chega só no seu celular, para conferir</small></button>
+    </div>
+    <p class="mut" id="nt-msg1" role="status" style="font-weight:600"></p>
+    <button type="button" class="nt-big" id="nt-ver">Ver prévia</button>
+   </div>
+
+   <div id="nt-p2" class="hide">
+    <p class="nt-lb">É assim que vai chegar</p>
+    <p class="mut">Confira texto e imagem antes de enviar. Ainda não foi enviado nada.</p>
+    <div class="nt-phone">
+     <p class="nt-app"><img src="icons/icon-192.png" alt="">Devocional IBM · agora</p>
+     <p class="nt-pt" id="nt-pv-titulo"></p>
+     <p class="nt-pm" id="nt-pv-msg"></p>
+     <img id="nt-pv-img" class="nt-pvimg hide" alt="Imagem da notificação">
+     <p class="mut" id="nt-pv-extra"></p>
+    </div>
+    <p class="mut" id="nt-msg2" role="status" style="font-weight:600"></p>
+    <button type="button" class="nt-big" id="nt-enviar">Confirmar envio</button>
+    <button type="button" class="nt-voltar" id="nt-voltar1">Voltar e corrigir</button>
+   </div>
+
+   <div id="nt-p3" class="hide">
+    <p class="nt-lb">Digite seu PIN</p>
+    <p class="mut">Proteção do aviso urgente: só quem sabe o PIN consegue disparar. Sem o PIN, nada é enviado.</p>
+    <input class="igi nt-in nt-pin" id="nt-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" aria-label="PIN do aviso urgente">
+    <p class="mut" id="nt-msg3" role="status" style="font-weight:600"></p>
+    <button type="button" class="nt-big nt-urg" id="nt-enviar-urg">🚨 Enviar urgente agora</button>
+    <button type="button" class="nt-voltar" id="nt-voltar2">Voltar para a prévia</button>
+   </div>
+
+   <div id="nt-p4" class="hide">
+    <p class="nt-ok">✅ Notificação enviada</p>
+    <p class="mut" id="nt-ok-st"></p>
+    <button type="button" class="nt-big" id="nt-nova">Nova notificação</button>
+   </div>
+  </div>
   <div class="box">
   <b><span aria-hidden="true">🔐</span> Publicação online (GitHub)</b>
   <p class="mut">O token fica salvo só neste aparelho. Use um token fine-grained, só para este repositório, com a permissão Contents: Read and write.</p>
@@ -2335,6 +2458,159 @@ $('slf').onchange=async e=>{
   const kb=Math.round(slidesRasc.reduce((t,x)=>t+x.length,0)*0.75/1024);
   $('slst').textContent=(n?'✓ '+n+' imagem(ns) adicionada(s) ('+kb+' KB no total). ':'')+(er?'⚠️ '+er+' não pôde(ram) ser lida(s). ':'')+(ok?'Toque em “Publicar Alterações para Toda a Igreja” para enviar a todos.':'⚠️ Sem espaço neste aparelho para guardar; publique agora para não perder.');
 };
+
+// ----- Editor: enviar notificação (só sai daqui, com confirmação; urgente pede PIN) -----
+const nt={tipo:'normal',imgFonte:'sem',banner:0,foto:'',publico:'teste',chave:'',enviando:false};
+function ntPasso(n){[1,2,3,4].forEach(i=>$('nt-p'+i).classList.toggle('hide',i!==n));[1,2,3].forEach(i=>$('nt-s'+i).classList.toggle('on',i===Math.min(n,3)))}
+function ntTipo(t){nt.tipo=t;$('nt-t-normal').classList.toggle('on',t==='normal');$('nt-t-urgente').classList.toggle('on',t==='urgente');$('nt-enviar').textContent=t==='urgente'?'Continuar para o PIN':'Confirmar envio'}
+$('nt-t-normal').onclick=()=>ntTipo('normal');
+$('nt-t-urgente').onclick=()=>ntTipo('urgente');
+function ntThumbs(){
+ const L=slidesLista(),box=$('nt-th');box.textContent='';
+ L.forEach((src,i)=>{
+  const w=el('div','th'+(i===nt.banner?' on':''),'');w.setAttribute('role','button');w.setAttribute('tabindex','0');
+  w.setAttribute('aria-label','Usar anúncio '+(i+1)+(i===0?' (capa padrão do culto ao vivo)':''));
+  const im=document.createElement('img');im.src=src;im.alt='Anúncio '+(i+1);w.append(im);
+  const usa=()=>{nt.banner=i;ntThumbs();ntImgPrev()};
+  w.onclick=usa;w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();usa()}};
+  box.append(w);
+ });
+ if(!L.length)box.append(el('p','mut','Nenhum anúncio no app ainda.'));
+}
+function ntYoutubeId(u){
+ try{const x=new URL(u);const h=x.hostname.replace(/^www\.|^m\./,'');
+  if(h==='youtu.be')return x.pathname.slice(1).split('/')[0]||'';
+  if(h==='youtube.com'||h==='youtube-nocookie.com'){
+   if(x.searchParams.get('v'))return x.searchParams.get('v');
+   const p=x.pathname.split('/').filter(Boolean);
+   if(['live','shorts','embed'].includes(p[0]))return p[1]||'';
+  }
+ }catch(e){}
+ return '';
+}
+function ntImagemAtual(){
+ if(nt.imgFonte==='anuncios'){const L=slidesLista();return L[nt.banner]?{tipo:'data',dataUrl:L[nt.banner],previa:L[nt.banner]}:null}
+ if(nt.imgFonte==='galeria')return nt.foto?{tipo:'data',dataUrl:nt.foto,previa:nt.foto}:null;
+ if(nt.imgFonte==='link'){const u=$('nt-img-url').value.trim();return u?{tipo:'url',url:u,previa:u}:null}
+ if(nt.imgFonte==='capa'){const id=ntYoutubeId($('nt-link').value.trim());if(!id)return null;const u='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';return{tipo:'url',url:u,previa:u}}
+ return null;
+}
+function ntImgPrev(){
+ const im=ntImagemAtual(),p=$('nt-img-prev');
+ if(im&&im.previa){p.src=im.previa;p.classList.remove('hide')}else{p.removeAttribute('src');p.classList.add('hide')}
+ $('nt-img-capa-st').textContent=nt.imgFonte==='capa'
+  ?(ntYoutubeId($('nt-link').value.trim())?'Capa do vídeo reconhecida. Ela aparece na prévia.':'Cole o link do YouTube aqui embaixo para usar a capa do vídeo.')
+  :'';
+}
+function ntImgFonte(f){
+ nt.imgFonte=f;
+ document.querySelectorAll('[data-nt-img]').forEach(b=>b.classList.toggle('on',b.dataset.ntImg===f));
+ $('nt-img-anuncios').classList.toggle('hide',f!=='anuncios');
+ $('nt-img-galeria').classList.toggle('hide',f!=='galeria');
+ $('nt-img-link').classList.toggle('hide',f!=='link');
+ $('nt-img-capa-st').classList.toggle('hide',f!=='capa');
+ if(f==='anuncios')ntThumbs();
+ ntImgPrev();
+}
+document.querySelectorAll('[data-nt-img]').forEach(b=>b.onclick=()=>ntImgFonte(b.dataset.ntImg));
+$('nt-file').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ $('nt-file-st').textContent='⏳ Processando a foto…';
+ try{nt.foto=await reduzImg(f);$('nt-file-st').textContent='✓ Foto escolhida.'}
+ catch(x){nt.foto='';$('nt-file-st').textContent='⚠️ Não consegui ler essa foto. Escolha outra.'}
+ ntImgPrev();
+};
+['nt-img-url','nt-link'].forEach(id=>$(id).addEventListener('input',ntImgPrev));
+const NT_MODS={
+ vivo:{t:'🔴 Culto ao vivo agora',m:'Estamos ao vivo! Toque para assistir ao culto.',img:'anuncios',banner:0},
+ cancelado:{t:'Culto cancelado',m:'O culto de hoje foi cancelado. Deus abençoe você e sua família.'},
+ hoje:{t:'Culto hoje',m:'Hoje tem culto! Esperamos você e sua família.'},
+ aviso:{t:'Aviso importante',m:''}
+};
+document.querySelectorAll('[data-nt-mod]').forEach(b=>b.onclick=()=>{
+ const mod=NT_MODS[b.dataset.ntMod];if(!mod)return;
+ $('nt-titulo').value=mod.t;$('nt-msg').value=mod.m;
+ if(mod.img){nt.banner=mod.banner||0;ntImgFonte(mod.img)}
+ $('nt-msg1').textContent='Modelo preenchido. Confira, cole o link se tiver, e toque em “Ver prévia”.';
+});
+document.querySelectorAll('[data-nt-pub]').forEach(b=>b.onclick=()=>{
+ nt.publico=b.dataset.ntPub;
+ document.querySelectorAll('[data-nt-pub]').forEach(x=>x.classList.toggle('on',x===b));
+});
+const NT_PUB_TXT={todos:'Vai para: todos que permitiram notificações.',cultos:'Vai para: só quem marcou avisos de culto.',teste:'Vai para: só este celular (teste).'};
+$('nt-ver').onclick=()=>{
+ const t=$('nt-titulo').value.trim(),m=$('nt-msg').value.trim(),link=$('nt-link').value.trim();
+ if(!t){$('nt-msg1').textContent='⚠️ Escreva o título.';return}
+ if(!m){$('nt-msg1').textContent='⚠️ Escreva a mensagem.';return}
+ if(link&&!/^https:\/\//i.test(link)){$('nt-msg1').textContent='⚠️ O link precisa começar com https://';return}
+ if(nt.imgFonte==='link'&&!/^https:\/\//i.test($('nt-img-url').value.trim())){$('nt-msg1').textContent='⚠️ O link da imagem precisa começar com https://';return}
+ if(nt.imgFonte==='capa'&&!ntYoutubeId(link)){$('nt-msg1').textContent='⚠️ Para usar a capa do vídeo, cole um link do YouTube válido.';return}
+ if(nt.imgFonte==='galeria'&&!nt.foto){$('nt-msg1').textContent='⚠️ Escolha a foto da galeria ou troque a imagem.';return}
+ $('nt-msg1').textContent='';
+ nt.chave=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'nt-'+Date.now()+'-'+Math.random().toString(36).slice(2,12);
+ $('nt-pv-titulo').textContent=t;$('nt-pv-msg').textContent=m;
+ const im=ntImagemAtual(),pv=$('nt-pv-img');
+ if(im&&im.previa){pv.src=im.previa;pv.classList.remove('hide')}else{pv.removeAttribute('src');pv.classList.add('hide')}
+ $('nt-pv-extra').textContent=(nt.tipo==='urgente'?'🚨 Aviso urgente. ':'')+NT_PUB_TXT[nt.publico]+(link?' Ao tocar, abre: '+link:' Ao tocar, abre o app.');
+ $('nt-msg2').textContent='';
+ ntPasso(2);$('ntbox').scrollIntoView({behavior:'smooth',block:'start'});
+};
+$('nt-voltar1').onclick=()=>ntPasso(1);
+$('nt-voltar2').onclick=()=>ntPasso(2);
+function ntSubscriptionId(){
+ return new Promise(res=>{
+  let feito=false;const fim=v=>{if(!feito){feito=true;res(v||'')}};
+  setTimeout(()=>fim(''),6000);
+  OSq(async function(OneSignal){
+   try{fim(OneSignal.User&&OneSignal.User.PushSubscription?OneSignal.User.PushSubscription.id:'')}
+   catch(e){fim('')}
+  });
+ });
+}
+async function ntEnviar(pin){
+ if(nt.enviando)return;
+ const msgEl=$(pin!==undefined?'nt-msg3':'nt-msg2');
+ const b=wBase(),tk=($('cf-tk').value||get('dev_wtoken','')).trim();
+ if(!b){msgEl.textContent='⚠️ Preencha o Endereço do Worker nas Configurações acima.';return}
+ if(!tk){msgEl.textContent='⚠️ Informe o Token do Worker na caixa “Resumo de acessos” acima.';return}
+ nt.enviando=true;
+ const botoes=[$('nt-enviar'),$('nt-enviar-urg')];botoes.forEach(x=>x.disabled=true);
+ msgEl.textContent='⏳ Enviando… não toque de novo.';
+ try{
+  const corpo={tipo:nt.tipo,titulo:$('nt-titulo').value.trim(),mensagem:$('nt-msg').value.trim(),
+   publico:nt.publico,link:$('nt-link').value.trim(),chave:nt.chave};
+  const im=ntImagemAtual();
+  if(im)corpo.imagem=im.tipo==='data'?{tipo:'data',dataUrl:im.dataUrl}:{tipo:'url',url:im.url};
+  if(nt.publico==='teste')corpo.subscriptionId=await ntSubscriptionId();
+  if(pin!==undefined)corpo.pin=pin;
+  const r=await fetch(b+'/notificar',{method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},
+   body:JSON.stringify(corpo)});
+  let s={};try{s=await r.json()}catch(e){}
+  if(!r.ok||!s.ok)throw new Error(s.erro||('erro '+r.status));
+  const hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  $('nt-ok-st').textContent=(s.duplicado?'Este envio já tinha sido feito; nada foi enviado de novo. ':'Enviado às '+hora+'. ')
+   +NT_PUB_TXT[nt.publico]+(s.destinatarios!=null?' Destinatários: '+s.destinatarios+'.':'');
+  $('nt-titulo').value='';$('nt-msg').value='';$('nt-link').value='';$('nt-img-url').value='';$('nt-pin').value='';
+  nt.foto='';nt.chave='';ntImgFonte('sem');ntTipo('normal');
+  document.querySelectorAll('[data-nt-pub]').forEach(x=>x.classList.toggle('on',x.dataset.ntPub==='teste'));nt.publico='teste';
+  ntPasso(4);
+ }catch(e){
+  msgEl.textContent='❌ '+((e&&e.message)||e);
+ }finally{
+  nt.enviando=false;botoes.forEach(x=>x.disabled=false);
+ }
+}
+$('nt-enviar').onclick=()=>{
+ if(nt.tipo==='urgente'){$('nt-pin').value='';$('nt-msg3').textContent='';ntPasso(3);setTimeout(()=>$('nt-pin').focus(),50)}
+ else ntEnviar();
+};
+$('nt-enviar-urg').onclick=()=>{
+ const pin=$('nt-pin').value.trim();
+ if(!/^\d{4,8}$/.test(pin)){$('nt-msg3').textContent='⚠️ Digite o PIN (só números).';return}
+ ntEnviar(pin);
+};
+$('nt-nova').onclick=()=>{ntPasso(1);$('ntbox').scrollIntoView({behavior:'smooth',block:'start'})};
 
 // Modo administrador (editor oculto para membros)
 try{if(new URLSearchParams(location.search).get('admin')==='ibm2027'){put('dev_admin',true);history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
