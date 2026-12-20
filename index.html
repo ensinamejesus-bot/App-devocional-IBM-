@@ -2723,7 +2723,7 @@ if('serviceWorker' in navigator){
     aviso=document.createElement('div');
     aviso.setAttribute('role','status');
     aviso.textContent='📴 Sem internet — mostrando o conteúdo guardado no aparelho.';
-    aviso.style.cssText='background:#0B3B70;color:#fff;border:2px solid #F5B800;border-radius:12px;padding:10px 14px;margin:0 0 12px;font:600 16px/1.35 Inter,system-ui,sans-serif;text-align:center';
+    aviso.style.cssText='background:#0B3B70;color:#fff;border:4px solid #E53935;box-shadow:0 0 0 2px rgba(229,57,53,.35),0 0 18px rgba(229,57,53,.75);border-radius:12px;padding:10px 14px;margin:0 0 12px;font:600 16px/1.35 Inter,system-ui,sans-serif;text-align:center';
     var app=document.querySelector('.app');
     if(app){ app.insertBefore(aviso,app.firstChild); }
     else{ document.body.insertBefore(aviso,document.body.firstChild); }
