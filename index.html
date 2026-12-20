@@ -2252,7 +2252,8 @@ $('pix-cp').onclick=async()=>{
 };
 
 // ----- Conta Google (Firebase Auth + Firestore, opcional) -----
-let fbUser=null,fbDb=null,fbPronto=null,syncOcupado=false,syncTimer=null,syncPend=false;
+let fbUser=null,fbDb=null,fbPronto=null,syncOcupado=false,syncTimer=null,syncPend=false,syncUltimo=0;
+const syncCanon=o=>Array.isArray(o)?o.map(syncCanon):(o&&typeof o==='object'?Object.keys(o).sort().reduce((a,k)=>(a[k]=syncCanon(o[k]),a),{}):o);
 const fbOk=()=>!!(FIREBASE_CFG.apiKey&&FIREBASE_CFG.authDomain&&FIREBASE_CFG.projectId&&FIREBASE_CFG.appId);
 function carregaScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Falha ao carregar o login do Google (verifique a internet).'));document.head.append(s)})}
 function fbInit(){
@@ -2336,18 +2337,27 @@ function aplicaLocal(o){
 function syncSoon(){if(!fbUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncAgora(),3000)}
 async function syncAgora(manual){
  if(!fbUser||!fbDb)return;
+ if(Date.now()<get('dev_sync_pausa',0)){if(manual)gSt('⏸️ Sincronização pausada: a cota gratuita de hoje acabou. Seus dados estão salvos neste aparelho e sincronizam sozinhos depois.');return}
+ if(!manual&&Date.now()-syncUltimo<60000){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncAgora(),60000-(Date.now()-syncUltimo));return}
  if(syncOcupado){syncPend=true;return}
  syncOcupado=true;if(manual)gSt('⏳ Sincronizando…');
  try{
   const ref=fbDb.collection('usuarios').doc(fbUser.uid);
   const snap=await ref.get();
   const primeira=get('dev_sync_uid','')!==fbUser.uid;
-  const {out,mudou}=mescla(snap.exists?snap.data():null,primeira);
+  const nuvem=snap.exists?snap.data():null;
+  const {out,mudou}=mescla(nuvem,primeira);
   if(mudou)aplicaLocal(out);
-  await ref.set(Object.assign({},out,{v:1,atualizado:firebase.firestore.FieldValue.serverTimestamp()}));
+  const nuvemCmp=nuvem?{done:nuvem.done||[],doneTs:nuvem.doneTs||0,notas:nuvem.notas||{},nts:nuvem.nts||{},estudos:nuvem.estudos||{},estDel:nuvem.estDel||{}}:null;
+  if(!nuvemCmp||JSON.stringify(syncCanon(out))!==JSON.stringify(syncCanon(nuvemCmp)))
+   await ref.set(Object.assign({},out,{v:1,atualizado:firebase.firestore.FieldValue.serverTimestamp()}));
+  syncUltimo=Date.now();put('dev_sync_pausa',0);
   put('dev_sync_uid',fbUser.uid);
   gSt('✅ Sincronizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
- }catch(e){gSt('❌ Não foi possível sincronizar: '+((e&&e.message)||e))}
+ }catch(e){
+  if(e&&((e.code||'').includes('resource-exhausted')||/quota/i.test(e.message||''))){put('dev_sync_pausa',Date.now()+6*3600*1000);syncPend=false;gSt('⏸️ A cota gratuita de sincronização de hoje acabou. O app continua normal e seus dados estão salvos neste aparelho; sincroniza sozinho depois.')}
+  else gSt('❌ Não foi possível sincronizar: '+((e&&e.message)||e));
+ }
  syncOcupado=false;
  if(syncPend){syncPend=false;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncAgora(),500)}
 }
