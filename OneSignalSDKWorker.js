@@ -1,24 +1,46 @@
 // Devocional IBM — service worker único: notificações (OneSignal) + cache offline.
 // O OneSignal continua dono das notificações; abaixo só acrescentamos o cache
 // do app para ele abrir sem internet depois da primeira visita.
-importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
+//
+// Correção 2026-12-20 (v2 do cache), depois do teste em modo avião no aparelho:
+// 1) importScripts dentro de try/catch: se o CDN do OneSignal falhar ao
+//    instalar/atualizar o SW (ex.: sem internet), o cache offline NÃO cai junto.
+//    Quando online o import funciona igual a antes e as notificações não mudam;
+//    se ele falhar, sem o try/catch o SW inteiro seria descartado (push e
+//    offline quebrados) — com ele, pelo menos o offline se instala, e a
+//    próxima verificação de atualização com internet traz o OneSignal de volta.
+// 2) A página guardada é só "./" (nunca "./index.html", que no Pages responde
+//    com redirecionamento 308 — devolver resposta redirecionada para uma
+//    navegação faz o Chrome mostrar ERR_FAILED).
+// 3) Cada item do shell é guardado separadamente: se um ícone/manifest falhar,
+//    os outros (principalmente a página) continuam guardados. Antes o
+//    cache.addAll era tudo-ou-nada: uma falha = cache vazio = tela de erro.
+try {
+  importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
+} catch (e) {
+  // Sem OneSignal nesta instalação; o offline abaixo segue funcionando.
+}
 
-const CACHE_OFFLINE = "ibm-offline-v1";
+const CACHE_OFFLINE = "ibm-offline-v2";
+const PAGINA = "./";
 const APP_SHELL = [
   "./",
-  "./index.html",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
 ];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_OFFLINE)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
+async function guardarShell() {
+  const cache = await caches.open(CACHE_OFFLINE);
+  await Promise.allSettled(
+    APP_SHELL.map((url) =>
+      cache.add(new Request(url, { cache: "reload" })).catch(() => {})
+    )
   );
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(guardarShell().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -29,9 +51,36 @@ self.addEventListener("activate", (event) => {
           .filter((n) => n.startsWith("ibm-offline-") && n !== CACHE_OFFLINE)
           .map((n) => caches.delete(n))
       ))
+      .then(async () => {
+        // Se a página ainda não estiver guardada (instalação interrompida),
+        // tenta guardar agora, já ativado.
+        const cache = await caches.open(CACHE_OFFLINE);
+        if (!(await cache.match(PAGINA, { ignoreSearch: true }))) {
+          await guardarShell().catch(() => {});
+        }
+      })
       .then(() => self.clients.claim())
   );
 });
+
+// A página pede para guardar o shell quando abre com internet — garante a
+// cópia mesmo se a instalação do SW tiver sido interrompida no meio.
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.tipo === "ibm-guardar-offline") {
+    event.waitUntil(guardarShell().catch(() => {}));
+  }
+});
+
+// Resposta guardada pode vir marcada como redirecionada; para navegação o
+// Chrome recusa (ERR_FAILED). Reconstruir limpa essa marca.
+async function semRedirecionamento(resp) {
+  if (!resp || !resp.redirected) return resp;
+  const corpo = await resp.clone().arrayBuffer();
+  return new Response(corpo, {
+    status: 200,
+    headers: { "Content-Type": resp.headers.get("Content-Type") || "text/html; charset=utf-8" }
+  });
+}
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
@@ -58,22 +107,24 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Página do app: tenta a rede primeiro (atualização chega na hora) e,
-  // sem internet, abre a última versão guardada.
+  // sem internet, abre a última versão guardada — ignorando a query
+  // (?admin=... etc. abre a mesma cópia guardada).
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
         .then((resp) => {
-          const copia = resp.clone();
-          caches.open(CACHE_OFFLINE).then((cache) => {
-            cache.put("./index.html", copia);
-          });
+          if (resp && resp.ok) {
+            const copia = resp.clone();
+            caches.open(CACHE_OFFLINE).then((cache) => cache.put(PAGINA, copia)).catch(() => {});
+          }
           return resp;
         })
         .catch(async () => {
           const cache = await caches.open(CACHE_OFFLINE);
-          return (await cache.match("./index.html")) ||
-                 (await cache.match("./")) ||
-                 Response.error();
+          const guardado =
+            (await cache.match(PAGINA, { ignoreSearch: true })) ||
+            (await cache.match(req, { ignoreSearch: true }));
+          return guardado ? semRedirecionamento(guardado) : Response.error();
         })
     );
     return;

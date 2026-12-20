@@ -2688,17 +2688,35 @@ if(fbOk()&&get('dev_gl',false))fbInit().catch(()=>{});
 <script>
 // Offline: garante o service worker (mesmo do OneSignal) instalado mesmo sem
 // permissão de notificação, para o app abrir sem internet depois da 1ª visita.
+// Correção 2026-12-20: além de registrar, a própria página confere/garante a
+// cópia guardada (se a instalação do SW for interrompida, a cópia existe do
+// mesmo jeito) e o aviso de "sem internet" virou faixa no fluxo da página,
+// no topo do conteúdo — empurra o conteúdo, não cobre botão nenhum.
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('OneSignalSDKWorker.js',{scope:'/'}).catch(function(){});
+  navigator.serviceWorker.register('OneSignalSDKWorker.js',{scope:'/'}).then(function(reg){
+    var pedir=function(w){ if(w){ try{ w.postMessage({tipo:'ibm-guardar-offline'}); }catch(e){} } };
+    pedir(reg.active); pedir(reg.waiting); pedir(reg.installing);
+    reg.addEventListener('updatefound',function(){ pedir(reg.installing); });
+  }).catch(function(){});
+  if(navigator.onLine && 'caches' in window){
+    caches.open('ibm-offline-v2').then(function(cache){
+      return cache.match('./',{ignoreSearch:true}).then(function(tem){
+        if(!tem) return cache.add(new Request('./',{cache:'reload'}));
+      });
+    }).catch(function(){});
+  }
 }
 (function(){
   var aviso=null;
   function mostrar(){
     if(aviso)return;
     aviso=document.createElement('div');
+    aviso.setAttribute('role','status');
     aviso.textContent='📴 Sem internet — mostrando o conteúdo guardado no aparelho.';
-    aviso.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9999;background:#0B3B70;color:#fff;border:2px solid #F5B800;border-radius:14px;padding:12px 16px;font:600 15px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)';
-    document.body.appendChild(aviso);
+    aviso.style.cssText='background:#0B3B70;color:#fff;border:2px solid #F5B800;border-radius:12px;padding:10px 14px;margin:0 0 12px;font:600 16px/1.35 Inter,system-ui,sans-serif;text-align:center';
+    var app=document.querySelector('.app');
+    if(app){ app.insertBefore(aviso,app.firstChild); }
+    else{ document.body.insertBefore(aviso,document.body.firstChild); }
   }
   function esconder(){ if(aviso){aviso.remove();aviso=null;} }
   window.addEventListener('offline',mostrar);
