@@ -154,7 +154,7 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
 .box input.igi{width:100%;padding:10px;border:1px solid var(--ln);border-radius:8px;margin-top:8px;font-size:.9rem}
 .link{background:none;border:none;color:var(--mut);font-size:.8rem;text-decoration:underline;cursor:pointer}
 /* Abas no topo */
-#bar{position:fixed;left:0;right:0;top:calc(64px + env(safe-area-inset-top,0px));z-index:49;background:var(--navy);display:grid;grid-template-columns:repeat(4,1fr);padding:10px 4px 8px 4px;min-height:58px;max-height:60px}
+#bar{position:fixed;left:0;right:0;top:calc(64px + env(safe-area-inset-top,0px));z-index:49;background:var(--navy);display:grid;grid-template-columns:repeat(5,1fr);padding:10px 4px 8px 4px;min-height:58px;max-height:60px}
 #bar button{background:none;border:none;border-bottom:3px solid transparent;color:#cbd5e1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;line-height:1.1;padding:0 0 4px;margin:0;cursor:pointer;min-height:0}
 #bar button svg{width:22px;height:22px;flex:none}
 #bar button.on{color:#F5B800;border-bottom:3px solid #F5B800}
@@ -173,6 +173,77 @@ h2.tt{margin:6px 0 12px;font-size:1.75rem;line-height:1.15;font-weight:800;color
 .vmcancel{width:100%;padding:12px;border:none;background:transparent;color:var(--mut);font-size:.9rem;cursor:pointer;text-decoration:underline}
 .vmc input[type=number]{width:90px;text-align:center;padding:8px;border:1px solid var(--ln);border-radius:8px}
 .vmc .btn{margin-top:10px}
+/* Bíblia Livre no app (5ª opção; offline é a única ativa) */
+.vb.off{opacity:.42;filter:grayscale(1);cursor:not-allowed;pointer-events:none}
+button.vb{display:block;cursor:pointer;font-family:inherit;text-align:center}
+.vb.blvbtn{background:#FFF8E1;border:2px solid var(--gold);color:var(--navy)}
+.vb.blvbtn.pri{background:var(--navy);border-color:var(--gold);color:#fff}
+.vmaviso{background:#FFF8E1;border:2px solid #E53935;border-radius:12px;color:#5b3a00;font-size:.92rem;font-weight:600;line-height:1.45;padding:10px 12px;margin-bottom:12px;text-align:left}
+.vmaviso.erro{background:#FDECEA;color:#7a1f1f}
+.blv{position:fixed;inset:0;z-index:1400;background:#fff;display:flex;flex-direction:column}
+.blv.hide{display:none}
+.blv-top{flex:none;background:#fff;color:var(--navy);display:flex;align-items:center;gap:2px;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px}
+.blv-top .blv-esp{flex:1}
+.blv-icone{flex:none;background:transparent;color:var(--navy);border:none;border-radius:999px;width:46px;height:46px;font-size:1.25rem;line-height:1;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.blv-icone svg{width:25px;height:25px}
+.blv-aa{font-size:17px;font-weight:800;white-space:nowrap}
+.blv-top{position:relative}
+#blv-zpop{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));right:10px;background:#fff;border:1px solid var(--ln);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:10px;display:flex;gap:8px;align-items:center;z-index:60}
+#blv-zpop.hide{display:none}
+#blv-zpop button{min-width:52px;padding:8px 10px;border:1px solid var(--navy);border-radius:8px;background:#fff;color:var(--navy);font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+#blv-zpop button:disabled{opacity:.35}
+.blv-selo{flex:none;display:flex;align-items:center;gap:5px;background:#EEF2F7;color:var(--navy);border:1.5px solid var(--gold);border-radius:999px;min-height:38px;padding:4px 12px;font-size:14px;white-space:nowrap;font-weight:800;font-family:inherit;cursor:default}
+.blv-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;width:100%;max-width:680px;margin:0 auto;padding:8px 22px 30px;box-sizing:border-box;background:#fff}
+.blv-aviso{background:#FFF8E1;border:2px solid #E53935;border-radius:12px;color:#5b3a00;font-size:.92rem;font-weight:600;line-height:1.45;padding:10px 12px;margin:6px 0 14px}
+.blv-livro-tit{text-align:center;color:#101820;font-size:2.55rem;font-weight:900;letter-spacing:-.02em;line-height:1.12;margin:14px 0 10px}
+.blv-regua{width:54px;margin:0 auto 26px;border-top:3px solid #d8dee7;border-bottom:3px solid #d8dee7;height:3px}
+.blv-titulo{font-style:italic;font-weight:800;color:#101820;margin:0 0 16px;font-size:1.32rem;line-height:1.4}
+.blv-p{font-size:1.22rem;line-height:1.68;margin:0 0 1em;color:#141c26}
+.blv-capnum{float:left;font-size:4.4rem;line-height:.92;font-weight:300;color:#b9c4d4;margin:2px 14px 0 0}
+.blv-v sup{color:#8a97a8;font-weight:600;font-size:.6em;margin:0 .32em 0 .18em;vertical-align:super}
+.blv-v.hl{background:#FFF3BF;border-radius:6px;padding:1px 3px}
+.blv-v{cursor:pointer;border-radius:6px}
+.blv-v.marcado{background:#FFE082;box-shadow:0 0 0 2px #FFE082}
+.blv-v.sel{outline:2.5px solid var(--navy);outline-offset:1px}
+.blv-nota-sinal{font-size:.72em;margin-left:.15em}
+.blv-folha{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:3px solid var(--gold);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(11,59,112,.25);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));max-width:680px;margin:0 auto;box-sizing:border-box}
+.blv-folha.hide{display:none}
+.blv-folha h4{margin:0 0 4px;color:var(--navy);font-size:1.05rem}
+.blv-folha .blv-folha-txt{color:var(--tx);font-size:.98rem;line-height:1.5;margin:0 0 10px;max-height:4.5em;overflow:hidden}
+.blv-folha textarea{width:100%;box-sizing:border-box;min-height:84px;border:2px solid var(--navy);border-radius:12px;padding:10px 12px;font-size:1.05rem;font-family:inherit;margin-bottom:10px}
+.blv-folha-botoes{display:flex;gap:8px;flex-wrap:wrap}
+.blv-folha-botoes button{flex:1;min-width:118px;min-height:54px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;font-size:1rem;cursor:pointer;font-family:inherit}
+.blv-folha-botoes button.pri{background:var(--navy);color:#fff}
+.blv-folha-botoes button.grifo{background:#FFE082;border-color:#d9a400;color:#4a3500}
+.blv-folha-botoes button.perigo{border-color:#c62828;color:#c62828}
+.blv-credito{clear:both;margin-top:30px;padding-top:12px;border-top:1px solid var(--ln);color:var(--mut);font-size:.78rem;line-height:1.5}
+.blv-nav{flex:none;display:flex;align-items:center;gap:10px;width:100%;max-width:680px;margin:0 auto;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:#fff;border-top:1px solid var(--ln)}
+.blv-play{flex:none;width:56px;height:56px;border:none;border-radius:50%;background:#EEF2F7;color:var(--navy);font-size:1.25rem;cursor:pointer;font-family:inherit}
+.blv-pilula{flex:1;display:flex;align-items:stretch;background:#EEF2F7;border-radius:16px;overflow:hidden;min-height:56px}
+.blv-pilula button{border:none;background:transparent;color:var(--navy);cursor:pointer;font-family:inherit}
+.blv-pilula .blv-seta{flex:none;width:52px;font-size:1.5rem}
+.blv-pilula .blv-seta:disabled{opacity:.3;cursor:not-allowed}
+.blv-pilula .blv-ref{flex:1;font-size:1.05rem;font-weight:700;color:#141c26;border-left:2px solid #fff;border-right:2px solid #fff;padding:6px}
+.blv-picker{position:absolute;inset:0;z-index:5;background:#fff;display:flex;flex-direction:column}
+.blv-picker.hide{display:none}
+.blv-picker-top{flex:none;background:var(--navy);color:#fff;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;border-bottom:3px solid var(--gold)}
+.blv-picker-top button{flex:none;background:transparent;color:#fff;border:none;border-radius:999px;width:44px;height:44px;font-size:1.4rem;cursor:pointer;font-family:inherit}
+.blv-picker-top h3{margin:0;font-size:1.08rem}
+.blv-picker-body{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:680px;margin:0 auto;padding:14px 16px 24px;box-sizing:border-box}
+.blv-picker h4{color:var(--navy);font-size:.85rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:18px 0 8px}
+.blv-picker h4:first-child{margin-top:2px}
+.blv-livros{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.blv-livros button{min-height:52px;border:1.5px solid var(--ln);border-radius:12px;background:#fff;color:var(--tx);font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;text-align:left;padding:8px 14px}
+.blv-livros button.atual{border-color:var(--gold);background:#FFF8E1;color:var(--navy);font-weight:800}
+.blv-caps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.blv-caps button{min-height:52px;border:1.5px solid var(--ln);border-radius:12px;background:#fff;color:var(--tx);font-size:1.05rem;font-weight:700;cursor:pointer;font-family:inherit}
+.blv-caps button.atual{border-color:var(--gold);background:var(--navy);color:#fff}
+.blv-busca{display:flex;gap:8px;margin-bottom:12px}
+.blv-busca input{flex:1;min-width:0;min-height:52px;border:2px solid var(--navy);border-radius:12px;padding:8px 14px;font-size:1.05rem;font-family:inherit}
+.blv-busca button{flex:none;min-height:52px;border:none;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;font-size:1rem;padding:8px 18px;cursor:pointer;font-family:inherit}
+.blv-resultado{display:block;width:100%;text-align:left;border:1.5px solid var(--ln);border-radius:12px;background:#fff;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-family:inherit}
+.blv-resultado b{color:var(--navy);display:block;margin-bottom:3px}
+.blv-resultado span{color:var(--tx);font-size:.98rem;line-height:1.5}
 /* Folha A4 (impressão) */
 #sh{display:none}
 @page{size:A4 landscape;margin:8mm}
@@ -438,6 +509,7 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
 
 <nav id="bar" class="noprint" role="tablist" aria-label="Navegação principal">
  <button id="b-dev" class="on" role="tab" aria-controls="v-dev" aria-selected="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12a2 2 0 0 1 2 2v13H7a2 2 0 0 0-2 2V3zm2 0v13h10V5H7zM5 20a1 1 0 0 0 1 1h13v-1.5H6.5A1.5 1.5 0 0 0 5 21z"/></svg><span>Devocional</span></button>
+ <button id="b-biblia" aria-label="Ler a Bíblia (abre onde você parou)"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.5-1.6-3.8-2.5-8-2.5v15c4.2 0 6.5.9 8 2.5 1.5-1.6 3.8-2.5 8-2.5v-15c-4.2 0-6.5.9-8 2.5z"/><path d="M12 6v15"/></svg><span>Bíblia</span></button>
  <button id="b-estudo" role="tab" aria-controls="v-estudo" aria-selected="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Estudo</span></button>
  <button id="b-cultos" role="tab" aria-controls="v-cultos" aria-selected="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.7-1.8C18.4 5 12 5 12 5s-6.4 0-7.9.4a2.5 2.5 0 0 0-1.7 1.8C2 8.7 2 12 2 12s0 3.3.4 4.8a2.5 2.5 0 0 0 1.7 1.8C5.6 19 12 19 12 19s6.4 0 7.9-.4a2.5 2.5 0 0 0 1.7-1.8C22 15.3 22 12 22 12s0-3.3-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg><span>Cultos</span></button>
  <button id="b-mais" role="tab" aria-controls="dr" aria-selected="false" aria-haspopup="dialog" aria-expanded="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Mais</span></button>
@@ -800,6 +872,7 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
 <div id="toast" class="noprint" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="sr-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="lb" class="lbx hide noprint" role="dialog" aria-modal="true" aria-label="Aviso ampliado"><div class="lb-top"><button type="button" id="lb-x" aria-label="Fechar janela"><span aria-hidden="true">✕</span> Fechar</button></div><div class="lb-body" id="lb-body"><img id="lb-img" class="lb-img" alt="Aviso da Igreja Batista no Moneró ampliado" role="button" tabindex="0" aria-label="Aviso ampliado. Toque duas vezes para aumentar ou reduzir"></div><p class="lb-h">Toque na imagem para aumentar ou reduzir. Arraste para mover.</p></div>
+<div id="blv" class="blv hide noprint" role="dialog" aria-modal="true" aria-labelledby="blvt"><div class="blv-top"><button type="button" id="blvx" class="blv-icone" aria-label="Voltar para o devocional">‹</button><span class="blv-esp"></span><button type="button" id="blv-audio" class="blv-icone" aria-label="Ouvir este capítulo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button><button type="button" id="blv-buscar" class="blv-icone" aria-label="Buscar na Bíblia"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button type="button" id="blv-aa" class="blv-icone blv-aa" aria-label="Tamanho da letra" aria-expanded="false">Aa</button><span class="blv-selo">🌐 Bíblia Livre</span><div id="blv-zpop" class="hide"><button type="button" id="blv-zm" aria-label="Diminuir tamanho da letra">A-</button><button type="button" id="blv-zr" aria-label="Voltar para 100%">100%</button><button type="button" id="blv-zp" aria-label="Aumentar tamanho da letra">A+</button></div></div><div id="blv-body" class="blv-body"></div><div class="blv-nav"><button type="button" id="blv-play" class="blv-play" aria-label="Ouvir este capítulo">▶</button><div class="blv-pilula"><button type="button" id="blv-prev" class="blv-seta" aria-label="Capítulo anterior">‹</button><button type="button" id="blv-ref" class="blv-ref" aria-label="Escolher livro e capítulo"><span id="blvt" tabindex="-1">Bíblia Livre</span></button><button type="button" id="blv-next" class="blv-seta" aria-label="Próximo capítulo">›</button></div></div><div id="blv-folha" class="blv-folha hide"><h4 id="blv-folha-ref"></h4><p class="blv-folha-txt" id="blv-folha-txt"></p><textarea id="blv-folha-nota" class="hide" placeholder="Escreva seu comentário deste versículo…" aria-label="Comentário do versículo"></textarea><div class="blv-folha-botoes"><button type="button" id="blv-folha-marcar" class="grifo">🖍 Marcar</button><button type="button" id="blv-folha-comentar">💬 Comentar</button><button type="button" id="blv-folha-salvar" class="pri hide">Salvar</button><button type="button" id="blv-folha-remover" class="perigo hide">Remover</button><button type="button" id="blv-folha-fechar">Fechar</button></div></div><div id="blv-picker" class="blv-picker hide"><div class="blv-picker-top"><button type="button" id="blv-picker-x" aria-label="Voltar">‹</button><h3 id="blv-picker-titulo">Escolher livro</h3></div><div id="blv-picker-body" class="blv-picker-body"></div></div></div>
 <div id="vm" class="vm hide noprint" role="dialog" aria-modal="true" aria-labelledby="vmt"><div class="vmc"><h3 id="vmt" tabindex="-1"></h3><div id="vmb"></div><button type="button" id="vmx" class="vmcancel">Cancelar / Fechar</button></div></div>
 <div id="cm" class="vm hide noprint" role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="vmc"><h3 id="cmt" tabindex="-1"><span aria-hidden="true">📅</span> Ir para o dia</h3>
  <div><label>Dia (1 a 365): <input type="number" id="dj" min="1" max="365" inputmode="numeric"></label> <button class="sm" id="dgo" aria-label="Ir para o dia digitado">Ir</button></div>
@@ -1263,19 +1336,396 @@ $('dgo').onclick=()=>{const n=parseInt($('dj').value,10);if(!n){toast('Digite o 
 $('dj').onkeydown=e=>{if(e.key==='Enter')$('dgo').onclick()};
 $('dcont').onclick=()=>{const n=proximoDia();fechaCM();if(n)irDia(n);else toast('Você concluiu todos os dias! 🙌')};
 
-// Janela de escolha da versão da Bíblia
+// Janela de escolha da versão da Bíblia.
+// Bíblia Livre (BLIVRE, CC BY) é a 5ª opção, na última linha, e abre o leitor
+// dentro do próprio app (texto guardado no aparelho). Sem internet, as 4
+// traduções do Bible.com/YouVersion ficam apagadas e só a Bíblia Livre ativa.
 function fechaVM(){$('vm').classList.add('hide')}
 function abrirVersoes(txt,r){
+ const online=navigator.onLine;
  $('vmt').textContent='Ler '+txt+' em qual versão?';
  const b=$('vmb');b.textContent='';
+ if(!online){
+  b.append(el('div','vmaviso','📴 Sem internet: as traduções ARA, NAA, NVI e ARC só abrem com internet ou com o app Bíblia YouVersion instalado. A Bíblia Livre está guardada no aparelho e abre agora.'));
+ }
  VERSOES.forEach((v,i)=>{
-  const a=el('a','vb'+(i===0?' pri':''));a.append(v[2]);
+  const a=el('a','vb'+(i===0?' pri':'')+(online?'':' off'));a.append(v[2]);
   if(i===0)a.append(el('small','','Padrão do devocional'));
-  a.href=bibleUrl(r,v);a.target='_blank';a.rel='noopener';a.onclick=()=>setTimeout(fechaVM,0);b.append(a);
+  if(online){
+   a.href=bibleUrl(r,v);a.target='_blank';a.rel='noopener';a.onclick=()=>setTimeout(fechaVM,0);
+  }else{
+   a.setAttribute('aria-disabled','true');a.tabIndex=-1;
+   a.onclick=ev=>ev.preventDefault();
+  }
+  b.append(a);
  });
+ const blBtn=el('button','vb blvbtn'+(online?'':' pri'));
+ blBtn.type='button';
+ blBtn.append('Bíblia Livre — ler no app');
+ blBtn.append(el('small','','Guardada no aparelho · funciona sem internet'));
+ blBtn.onclick=()=>{
+  blBtn.disabled=true;
+  blAbrir(txt,r).then(()=>{blBtn.disabled=false;fechaVM()}).catch(()=>{
+   blBtn.disabled=false;
+   let erro=b.querySelector('.vmaviso.erro');
+   if(!erro){erro=el('div','vmaviso erro');b.prepend(erro)}
+   erro.textContent='A Bíblia Livre ainda não foi guardada neste aparelho. Abra o app uma vez com internet para ela ser guardada; depois ela abre sem internet.';
+  });
+ };
+ b.append(blBtn);
  $('vm').classList.remove('hide');
- if(b.firstChild)b.firstChild.focus();
+ (online?b.querySelector('a.vb'):blBtn).focus();
 }
+// Leitor da Bíblia Livre dentro do app
+let blDados=null,blAtual=null;
+const blNome=sig=>{const l=LIVROS.find(x=>x[0]===sig);return l?l[1]:sig};
+function blCarregar(){
+ if(blDados)return Promise.resolve(blDados);
+ return fetch('./biblia-livre.json').then(resp=>{
+  if(!resp.ok)throw new Error('biblia-livre.json '+resp.status);
+  return resp.json();
+ }).then(d=>{blDados=d;return d});
+}
+// "Gênesis 1, 2" -> capítulos [1,2]; "Marcos 10.35" -> cap. 10, versículo 35
+function blCaps(txt,r){
+ const m=String(txt||'').match(/(\d+(?:\s*[:.,]\s*\d+)*(?:\s*(?:-|a)\s*\d+(?:\s*[:.]\s*\d+)?)?(?:\s*,\s*\d+(?:\s*[:.]\s*\d+)?(?:\s*-\s*\d+)?)*)\s*$/);
+ const caps=[];let vIni=null,vFim=null;
+ const junta=(a,b)=>{for(let c=a;c<=b;c++)if(!caps.includes(c))caps.push(c)};
+ if(m){
+  m[1].split(',').forEach(seg=>{
+   seg=seg.trim();let x;
+   if(x=seg.match(/^(\d+)\s*[:.]\s*(\d+)\s*-\s*(\d+)\s*[:.]\s*(\d+)$/)){junta(+x[1],+x[3]);vIni=+x[2]}
+   else if(x=seg.match(/^(\d+)\s*(?:-|a)\s*(\d+)(?:\s*[:.]\s*(\d+))?$/)){junta(+x[1],+x[2])}
+   else if(x=seg.match(/^(\d+)\s*[:.]\s*(\d+)(?:\s*-\s*(\d+))?$/)){junta(+x[1],+x[1]);if(caps.length===1){vIni=+x[2];vFim=x[3]?+x[3]:+x[2]}}
+   else if(x=seg.match(/^(\d+)$/)){junta(+x[1],+x[1])}
+  });
+ }
+ if(!caps.length)caps.push(parseInt(r.cap,10)||1);
+ caps.sort((a,b)=>a-b);
+ return {caps:caps,vIni:vIni,vFim:vFim};
+}
+function blRender(sig,caps,destaque){
+ blPararAudio();blFolhaFechar();
+ const d=blDados,livro=d.livros[sig]||[];
+ blAtual={sig:sig,ini:caps[0],fim:caps[caps.length-1]};
+ $('blvt').textContent=blNome(sig)+(caps.length>1?' '+caps[0]+'–'+caps[caps.length-1]:' '+caps[0]);
+ const corpo=$('blv-body');corpo.textContent='';
+ if(!navigator.onLine){
+  corpo.append(el('div','blv-aviso','📴 Sem internet — lendo a Bíblia Livre, guardada no aparelho. As outras traduções (ARA, NAA, NVI e ARC) só abrem com internet ou com o app Bíblia YouVersion instalado.'));
+ }
+ corpo.append(el('h3','blv-livro-tit',blNome(sig)));
+ corpo.append(el('div','blv-regua'));
+ let alvo=null;
+ caps.forEach(cap=>{
+  const tit=d.titulos&&d.titulos[sig]&&d.titulos[sig][String(cap)];
+  if(tit)corpo.append(el('p','blv-titulo',tit.replace(/:$/,'')));
+  const versos=(livro[cap-1]||[]).map((t,i)=>[i+1,t]).filter(v=>v[1]);
+  // texto corrido em parágrafos (estilo leitura contínua)
+  const porParagrafo=versos.length<=8?3:5;
+  for(let k=0;k<versos.length;k+=porParagrafo){
+   const par=el('p','blv-p');
+   if(k===0)par.append(el('span','blv-capnum',String(cap)));
+   versos.slice(k,k+porParagrafo).forEach(([n,texto])=>{
+    const v=el('span','blv-v');
+    v.dataset.sig=sig;v.dataset.cap=cap;v.dataset.v=n;
+    const mk=blMarca(sig,cap,n);
+    if(mk&&mk.cor)v.classList.add('marcado');
+    if(n>1)v.append(el('sup','',String(n)));
+    v.append(texto);
+    if(mk&&mk.nota)v.append(el('span','blv-nota-sinal',' 💬'));
+    v.append(' ');
+    v.onclick=()=>blVersiculoTocado(v,sig,cap,n,texto);
+    if(destaque&&cap===destaque.cap&&n>=destaque.vIni&&n<=destaque.vFim){v.classList.add('hl');if(!alvo)alvo=v}
+    par.append(v);
+   });
+   corpo.append(par);
+  }
+ });
+ corpo.append(el('p','blv-credito',d.credito||''));
+ const ordem=d.ordem,idx=ordem.indexOf(sig);
+ $('blv-prev').disabled=(idx===0&&caps[0]<=1);
+ $('blv-next').disabled=(idx===ordem.length-1&&caps[caps.length-1]>=livro.length);
+ corpo.scrollTop=0;
+ blSalvarPos(false);
+ if(alvo)setTimeout(()=>alvo.scrollIntoView({block:'center'}),30);
+}
+function blAbrir(txt,r){
+ return blCarregar().then(d=>{
+  const p=blCaps(txt,r);
+  const total=(d.livros[r.sig]||[]).length;
+  const caps=p.caps.filter(c=>c>=1&&c<=total);
+  if(!caps.length)throw new Error('capítulo fora da Bíblia Livre');
+  const destaque=(p.vIni&&caps.length===1)?{cap:caps[0],vIni:p.vIni,vFim:p.vFim||p.vIni}:null;
+  blRender(r.sig,caps,destaque);
+  $('blv').classList.remove('hide');
+  document.body.style.overflow='hidden';
+  $('blvt').focus();
+ });
+}
+function blSalvarPos(comRolagem){
+ if(!blAtual)return;
+ let rolagem=comRolagem===false?0:$('blv-body').scrollTop;
+ if(comRolagem===false){
+  try{const ant=JSON.parse(localStorage.getItem('ibm_biblia_pos')||'null');
+   if(ant&&ant.sig===blAtual.sig&&ant.cap===blAtual.ini)rolagem=ant.rolagem||0;}catch(e){}
+ }
+ try{localStorage.setItem('ibm_biblia_pos',JSON.stringify({sig:blAtual.sig,cap:blAtual.ini,rolagem:rolagem}))}catch(e){}
+}
+function blFechar(){blPararAudio();blFolhaFechar();blPickerFechar();blSalvarPos();$('blv').classList.add('hide');document.body.style.overflow=''}
+// Marcar (grifar) e comentar versículos — no aparelho e, com conta Google,
+// sincronizado no mesmo documento (só grava se mudou, máx. 1/min, pausa se a
+// cota acabar: regras do syncAgora). Remoção vira registro com data
+// (tombstone) para sincronizar sem apagar marca de outro aparelho por engano.
+function blMarcas(){
+ try{return JSON.parse(localStorage.getItem('ibm_biblia_marcas')||'{}')}catch(e){return{}}
+}
+function blMarca(sig,cap,v){return blMarcas()[sig+':'+cap+':'+v]||null}
+function blMarcasSync(){
+ const todas=blMarcas(),r={};
+ Object.keys(todas).sort().forEach(k=>{const m=todas[k]||{};const cor=m.cor?String(m.cor):null,nota=m.nota?String(m.nota):null;
+  if(cor||nota)r[k]={cor:cor,nota:nota,ts:+m.ts||0}});
+ return r;
+}
+function blMarcaSalvar(sig,cap,v,dados){
+ const todas=blMarcas(),chave=sig+':'+cap+':'+v;
+ let del={};try{del=JSON.parse(localStorage.getItem('ibm_biblia_marcas_del')||'{}')}catch(e){}
+ if(dados&&(dados.cor||dados.nota)){todas[chave]={cor:dados.cor||null,nota:dados.nota||null,ts:Date.now()};delete del[chave]}
+ else{delete todas[chave];del[chave]=Date.now()}
+ try{localStorage.setItem('ibm_biblia_marcas',JSON.stringify(todas));localStorage.setItem('ibm_biblia_marcas_del',JSON.stringify(del))}catch(e){}
+ if(typeof syncSoon==='function')syncSoon();
+}
+function blAplicaMarcasSync(marcas,del){
+ try{localStorage.setItem('ibm_biblia_marcas',JSON.stringify(marcas||{}));localStorage.setItem('ibm_biblia_marcas_del',JSON.stringify(del||{}))}catch(e){}
+ if(blDados&&blAtual&&!$('blv').classList.contains('hide')){
+  const rol=$('blv-body').scrollTop,caps=[];
+  for(let c=blAtual.ini;c<=blAtual.fim;c++)caps.push(c);
+  blRender(blAtual.sig,caps,null);$('blv-body').scrollTop=rol;
+ }
+}
+let blSel=null;
+function blFolhaFechar(){
+ $('blv-folha').classList.add('hide');
+ document.querySelectorAll('.blv-v.sel').forEach(e=>e.classList.remove('sel'));
+ blSel=null;
+}
+function blVersiculoTocado(elm,sig,cap,n,texto){
+ document.querySelectorAll('.blv-v.sel').forEach(e=>e.classList.remove('sel'));
+ elm.classList.add('sel');
+ blSel={elm:elm,sig:sig,cap:cap,v:n,texto:texto};
+ const mk=blMarca(sig,cap,n)||{};
+ $('blv-folha-ref').textContent=blNome(sig)+' '+cap+':'+n;
+ $('blv-folha-txt').textContent=texto;
+ const nota=$('blv-folha-nota');
+ nota.value=mk.nota||'';
+ nota.classList.toggle('hide',!mk.nota);
+ $('blv-folha-salvar').classList.toggle('hide',!mk.nota);
+ $('blv-folha-marcar').textContent=mk.cor?'🖍 Desmarcar':'🖍 Marcar';
+ $('blv-folha-comentar').textContent=mk.nota?'💬 Editar comentário':'💬 Comentar';
+ $('blv-folha-remover').classList.toggle('hide',!(mk.cor||mk.nota));
+ $('blv-folha').classList.remove('hide');
+}
+function blSelAtualizar(){
+ if(!blSel)return;
+ const mk=blMarca(blSel.sig,blSel.cap,blSel.v)||{};
+ blSel.elm.classList.toggle('marcado',!!mk.cor);
+ let sinal=blSel.elm.querySelector('.blv-nota-sinal');
+ if(mk.nota&&!sinal){sinal=el('span','blv-nota-sinal',' 💬');blSel.elm.append(sinal)}
+ if(!mk.nota&&sinal)sinal.remove();
+ blVersiculoTocado(blSel.elm,blSel.sig,blSel.cap,blSel.v,blSel.texto);
+}
+$('blv-folha-marcar').onclick=()=>{
+ if(!blSel)return;
+ const mk=blMarca(blSel.sig,blSel.cap,blSel.v)||{};
+ mk.cor=mk.cor?null:'amarelo';
+ blMarcaSalvar(blSel.sig,blSel.cap,blSel.v,mk);
+ blSelAtualizar();
+ toast(mk.cor?'Versículo marcado.':'Marca removida.',1800);
+};
+$('blv-folha-comentar').onclick=()=>{
+ $('blv-folha-nota').classList.remove('hide');
+ $('blv-folha-salvar').classList.remove('hide');
+ $('blv-folha-nota').focus();
+};
+$('blv-folha-salvar').onclick=()=>{
+ if(!blSel)return;
+ const mk=blMarca(blSel.sig,blSel.cap,blSel.v)||{};
+ mk.nota=$('blv-folha-nota').value.trim()||null;
+ blMarcaSalvar(blSel.sig,blSel.cap,blSel.v,mk);
+ blSelAtualizar();
+ toast(mk.nota?'Comentário guardado.':'Comentário removido.',2200);
+};
+$('blv-folha-remover').onclick=()=>{
+ if(!blSel)return;
+ blMarcaSalvar(blSel.sig,blSel.cap,blSel.v,null);
+ blSelAtualizar();
+ toast('Marca e comentário removidos.',2000);
+};
+$('blv-folha-fechar').onclick=blFolhaFechar;
+// Escolher livro/capítulo (tocando na pílula inferior)
+function blPickerFechar(){$('blv-picker').classList.add('hide')}
+function blPickerAbrir(){
+ if(!blDados)return;
+ $('blv-picker').classList.remove('hide');
+ blPickerLivros();
+}
+function blPickerLivros(){
+ $('blv-picker-titulo').textContent='Escolher livro';$('blv-picker').dataset.modo='livros';
+ const corpo=$('blv-picker-body');corpo.textContent='';
+ [['Antigo Testamento',blDados.ordem.slice(0,39)],['Novo Testamento',blDados.ordem.slice(39)]].forEach(([nome,sigs])=>{
+  corpo.append(el('h4','',nome));
+  const grade=el('div','blv-livros');
+  sigs.forEach(sig=>{
+   const b=el('button',sig===blAtual.sig?'atual':'',blNome(sig));b.type='button';
+   b.onclick=()=>blPickerCaps(sig);
+   grade.append(b);
+  });
+  corpo.append(grade);
+ });
+ corpo.scrollTop=0;
+}
+function blPickerCaps(sig){
+ $('blv-picker-titulo').textContent=blNome(sig)+' — capítulo';$('blv-picker').dataset.modo='caps';
+ const corpo=$('blv-picker-body');corpo.textContent='';
+ const grade=el('div','blv-caps');
+ const total=(blDados.livros[sig]||[]).length;
+ for(let c=1;c<=total;c++){
+  const b=el('button',(sig===blAtual.sig&&c===blAtual.ini)?'atual':'',String(c));b.type='button';
+  b.onclick=()=>{blPickerFechar();blRender(sig,[c],null)};
+  grade.append(b);
+ }
+ corpo.append(grade);
+ corpo.scrollTop=0;
+}
+$('blv-ref').onclick=blPickerAbrir;
+$('blv-picker-x').onclick=()=>{
+ if($('blv-picker').dataset.modo==='caps')blPickerLivros();
+ else blPickerFechar();
+};
+// Busca simples no texto guardado no aparelho (funciona offline)
+const blNorm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function blBuscaAbrir(){
+ if(!blDados)return;
+ $('blv-picker').classList.remove('hide');
+ $('blv-picker-titulo').textContent='Buscar na Bíblia';$('blv-picker').dataset.modo='busca';
+ const corpo=$('blv-picker-body');corpo.textContent='';
+ const linha=el('div','blv-busca');
+ const campo=document.createElement('input');
+ campo.type='search';campo.placeholder='Ex.: pastor, fé, amor…';campo.setAttribute('aria-label','Palavra para buscar na Bíblia');
+ const ir=el('button','','Buscar');ir.type='button';
+ linha.append(campo,ir);corpo.append(linha);
+ const res=el('div','');corpo.append(res);
+ const buscar=()=>{
+  const termo=blNorm(campo.value.trim());
+  res.textContent='';
+  if(termo.length<3){res.append(el('p','','Digite pelo menos 3 letras.'));return}
+  let achados=0;
+  for(const sig of blDados.ordem){
+   const caps=blDados.livros[sig]||[];
+   for(let c=0;c<caps.length&&achados<50;c++){
+    (caps[c]||[]).forEach((texto,i)=>{
+     if(achados>=50||!texto||!blNorm(texto).includes(termo))return;
+     achados++;
+     const b=el('button','blv-resultado');b.type='button';
+     b.append(el('b','',blNome(sig)+' '+(c+1)+':'+(i+1)));
+     b.append(el('span','',texto));
+     b.onclick=()=>{blPickerFechar();blRender(sig,[c+1],{cap:c+1,vIni:i+1,vFim:i+1})};
+     res.append(b);
+    });
+   }
+   if(achados>=50)break;
+  }
+  if(!achados)res.append(el('p','','Nada encontrado para “'+campo.value.trim()+'”.'));
+  else if(achados>=50)res.append(el('p','','Mostrando os primeiros 50 resultados.'));
+ };
+ ir.onclick=buscar;
+ campo.onkeydown=e=>{if(e.key==='Enter')buscar()};
+ setTimeout(()=>campo.focus(),50);
+}
+$('blv-buscar').onclick=blBuscaAbrir;
+// Áudio do capítulo: reaproveita a leitura em voz alta do app (voz do aparelho)
+let blAudio={falando:false,sessao:0};
+function blAudioBotoes(){
+ const rot=blAudio.falando?'⏸':'▶';
+ $('blv-play').textContent=rot;
+ $('blv-audio').setAttribute('aria-label',blAudio.falando?'Pausar a leitura do capítulo':'Ouvir este capítulo');
+ $('blv-play').setAttribute('aria-label',blAudio.falando?'Pausar a leitura do capítulo':'Ouvir este capítulo');
+}
+function blPararAudio(){
+ blAudio.sessao++;blAudio.falando=false;
+ try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}
+ if($('blv-play'))blAudioBotoes();
+}
+function blOuvir(){
+ if(blAudio.falando){blPararAudio();return}
+ if(!blDados||!blAtual)return;
+ if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('Seu aparelho não oferece leitura em voz alta.');return}
+ const caps=[];for(let c=blAtual.ini;c<=blAtual.fim;c++)caps.push(c);
+ const partes=[blNome(blAtual.sig)+', capítulo '+blAtual.ini+'.'];
+ caps.forEach(cap=>{
+  if(caps.length>1)partes.push('Capítulo '+cap+'.');
+  (blDados.livros[blAtual.sig][cap-1]||[]).forEach(t=>{if(t)partes.push(t)});
+ });
+ const texto=partes.join(' ');
+ const trechos=(typeof ttsPartes==='function'&&typeof ttsLimpa==='function')?ttsPartes(ttsLimpa(texto)):[texto];
+ const voz=(typeof ttsVoz==='function')?ttsVoz():null;
+ blAudio.falando=true;blAudioBotoes();
+ const sessao=++blAudio.sessao;let i=0;
+ const prox=()=>{
+  if(sessao!==blAudio.sessao)return;
+  if(i>=trechos.length){blAudio.falando=false;blAudioBotoes();return}
+  const u=new SpeechSynthesisUtterance(trechos[i++]);
+  u.lang='pt-BR';if(voz)u.voice=voz;u.rate=1;u.pitch=1;
+  u.onend=prox;
+  u.onerror=ev=>{if(sessao!==blAudio.sessao)return;const er=ev&&ev.error;if(er==='canceled'||er==='interrupted')return;blAudio.falando=false;blAudioBotoes();toast('Não foi possível iniciar o áudio. Verifique o volume de mídia do celular.',7000)};
+  try{speechSynthesis.speak(u)}catch(e){blAudio.falando=false;blAudioBotoes()}
+ };
+ try{speechSynthesis.resume()}catch(e){}
+ prox();
+}
+$('blv-play').onclick=blOuvir;
+$('blv-audio').onclick=blOuvir;
+// Aa: mesma caixinha de zoom do app (A- / % / A+), mesmo tamanho guardado
+function blZoomAtualiza(){$('blv-zr').textContent=zoom+'%';$('blv-zm').disabled=zoom<=90;$('blv-zp').disabled=zoom>=150}
+function blZoomFecha(){$('blv-zpop').classList.add('hide');$('blv-aa').setAttribute('aria-expanded','false')}
+$('blv-aa').onclick=e=>{e.stopPropagation();blZoomAtualiza();const fechado=$('blv-zpop').classList.toggle('hide');$('blv-aa').setAttribute('aria-expanded',String(!fechado))};
+$('blv-zm').onclick=e=>{e.stopPropagation();zoom=Math.max(90,zoom-10);applyZoom();blZoomAtualiza()};
+$('blv-zp').onclick=e=>{e.stopPropagation();zoom=Math.min(150,zoom+10);applyZoom();blZoomAtualiza()};
+$('blv-zr').onclick=e=>{e.stopPropagation();zoom=100;applyZoom();blZoomAtualiza()};
+document.addEventListener('click',e=>{if(!$('blv-zpop').contains(e.target)&&e.target!==$('blv-aa'))blZoomFecha()});
+// Botão "Bíblia" na barra de abas: abre onde a pessoa deixou da última vez
+// (livro/capítulo/rolagem guardados no aparelho). Primeira vez: Gênesis 1.
+function blAbrirBotao(){
+ blCarregar().then(d=>{
+  let pos=null;
+  try{pos=JSON.parse(localStorage.getItem('ibm_biblia_pos')||'null')}catch(e){}
+  const sig=(pos&&d.livros[pos.sig])?pos.sig:'GEN';
+  const total=(d.livros[sig]||[]).length;
+  const cap=Math.min(Math.max(parseInt(pos&&pos.cap,10)||1,1),total);
+  blRender(sig,[cap],null);
+  $('blv').classList.remove('hide');
+  document.body.style.overflow='hidden';
+  if(pos&&pos.sig===sig&&pos.cap===cap&&pos.rolagem)$('blv-body').scrollTop=pos.rolagem;
+  $('blvt').focus();
+ }).catch(()=>toast('A Bíblia Livre ainda não foi guardada neste aparelho. Abra o app uma vez com internet para ela ser guardada; depois ela abre sem internet.',6000));
+}
+$('b-biblia').onclick=blAbrirBotao;
+function blNav(delta){
+ if(!blDados||!blAtual)return;
+ const ordem=blDados.ordem;let idx=ordem.indexOf(blAtual.sig);
+ let cap=(delta>0?blAtual.fim:blAtual.ini)+delta;
+ while(cap<1||cap>(blDados.livros[ordem[idx]]||[]).length){
+  idx+=delta;
+  if(idx<0||idx>=ordem.length)return;
+  cap=delta>0?1:(blDados.livros[ordem[idx]]||[]).length;
+ }
+ blRender(ordem[idx],[cap],null);
+}
+$('blvx').onclick=blFechar;
+let blRolTimer=null;
+$('blv-body').addEventListener('scroll',()=>{clearTimeout(blRolTimer);blRolTimer=setTimeout(blSalvarPos,400)});
+$('blv-prev').onclick=()=>blNav(-1);
+$('blv-next').onclick=()=>blNav(1);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('blv').classList.contains('hide'))return;if(!$('blv-picker').classList.contains('hide'))blPickerFechar();else blFechar()});
 $('vmx').onclick=fechaVM;
 $('vm').onclick=e=>{if(e.target===$('vm'))fechaVM()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaVM()});
@@ -2298,12 +2748,12 @@ $('g-sync').onclick=()=>syncAgora(true);
 function localSnap(){
  const notas={},estudos={};
  for(let n=1;n<=52;n++){const t=lerNota(n);if(t)notas[n]=t;const e=lerEstudos(n);if(e.length)estudos[n]=e}
- return {done:[...doneSet()],doneTs:get('dev_done_ts',0),notas,nts:get('dev_nts',{}),estudos,estDel:normDel(get('dev_est_del',{}))};
+ return {done:[...doneSet()],doneTs:get('dev_done_ts',0),notas,nts:get('dev_nts',{}),estudos,estDel:normDel(get('dev_est_del',{})),biblia:blMarcasSync(),bibliaDel:normDel(get('ibm_biblia_marcas_del',{}))};
 }
 function mescla(c,primeira){
  const L=localSnap();
  if(!c)return {out:L,mudou:false};
- const out={done:[],doneTs:0,notas:{},nts:{},estudos:{},estDel:{}};
+ const out={done:[],doneTs:0,notas:{},nts:{},estudos:{},estDel:{},biblia:{},bibliaDel:{}};
  {const a=c.estDel&&typeof c.estDel==='object'?c.estDel:{},b=L.estDel||{},u=Object.assign({},a);Object.keys(b).forEach(k=>{u[k]=Math.max(+u[k]||0,+b[k]||0)});out.estDel=normDel(u)}
  const cd=Array.isArray(c.done)?c.done:[];
  if(primeira||(!c.doneTs&&!L.doneTs)){out.done=[...new Set([...cd,...L.done])].sort((a,b)=>a-b);out.doneTs=Math.max(c.doneTs||0,L.doneTs||0,Date.now())}
@@ -2322,7 +2772,20 @@ function mescla(c,primeira){
   const m=new Map();(Array.isArray(ce[n])?ce[n]:[]).concat(L.estudos[n]||[]).forEach(x=>{if(x&&x.id&&!out.estDel[x.id]&&!m.has(x.id))m.set(x.id,x)});
   if(m.size)out.estudos[n]=[...m.values()].sort((x,y)=>x.d-y.d);
  }
- const mudou=JSON.stringify(out.done)!==JSON.stringify(L.done)||JSON.stringify(out.notas)!==JSON.stringify(L.notas)||JSON.stringify(out.estudos)!==JSON.stringify(L.estudos)||JSON.stringify(out.estDel)!==JSON.stringify(L.estDel);
+ {const a=c.bibliaDel&&typeof c.bibliaDel==='object'?c.bibliaDel:{},b=L.bibliaDel||{},u=Object.assign({},a);Object.keys(b).forEach(k=>{u[k]=Math.max(+u[k]||0,+b[k]||0)});out.bibliaDel=normDel(u)}
+ {const cb=c.biblia&&typeof c.biblia==='object'?c.biblia:{},lb=L.biblia||{};
+  const norm=m=>m&&typeof m==='object'&&(m.cor||m.nota)?{cor:m.cor?String(m.cor):null,nota:m.nota?String(m.nota):null,ts:+m.ts||0}:null;
+  [...new Set([...Object.keys(cb),...Object.keys(lb)])].sort().forEach(k=>{
+   const a=norm(cb[k]),b=norm(lb[k]),td=out.bibliaDel[k]||0;
+   let m=null;
+   if(a&&b){
+    if(a.cor===b.cor&&a.nota===b.nota)m={cor:a.cor,nota:a.nota,ts:Math.max(a.ts,b.ts)};
+    else if(a.ts!==b.ts)m=a.ts>b.ts?a:b;
+    else m={cor:a.cor||b.cor,nota:a.nota&&b.nota&&a.nota!==b.nota?b.nota+'\n\n— (de outro aparelho) —\n'+a.nota:(b.nota||a.nota),ts:Date.now()};
+   }else m=a||b;
+   if(m&&m.ts>=td)out.biblia[k]=m;
+  });}
+ const mudou=JSON.stringify(out.done)!==JSON.stringify(L.done)||JSON.stringify(out.notas)!==JSON.stringify(L.notas)||JSON.stringify(out.estudos)!==JSON.stringify(L.estudos)||JSON.stringify(out.estDel)!==JSON.stringify(L.estDel)||JSON.stringify(out.biblia)!==JSON.stringify(L.biblia)||JSON.stringify(out.bibliaDel)!==JSON.stringify(L.bibliaDel);
  return {out,mudou};
 }
 function aplicaLocal(o){
@@ -2333,6 +2796,7 @@ function aplicaLocal(o){
    const e=o.estudos[n];if(e&&e.length)localStorage.setItem(EK(n),JSON.stringify(e));else localStorage.removeItem(EK(n));
   }
  }catch(e){}
+ if(typeof blAplicaMarcasSync==='function')blAplicaMarcasSync(o.biblia||{},o.bibliaDel||{});
  carregaNota();show();
 }
 function syncSoon(){if(!fbUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncAgora(),3000)}
@@ -2349,7 +2813,7 @@ async function syncAgora(manual){
   const nuvem=snap.exists?snap.data():null;
   const {out,mudou}=mescla(nuvem,primeira);
   if(mudou)aplicaLocal(out);
-  const nuvemCmp=nuvem?{done:nuvem.done||[],doneTs:nuvem.doneTs||0,notas:nuvem.notas||{},nts:nuvem.nts||{},estudos:nuvem.estudos||{},estDel:nuvem.estDel||{}}:null;
+  const nuvemCmp=nuvem?{done:nuvem.done||[],doneTs:nuvem.doneTs||0,notas:nuvem.notas||{},nts:nuvem.nts||{},estudos:nuvem.estudos||{},estDel:nuvem.estDel||{},biblia:nuvem.biblia||(Object.keys(out.biblia).length?{}:out.biblia),bibliaDel:nuvem.bibliaDel||(Object.keys(out.bibliaDel).length?{}:out.bibliaDel)}:null;
   if(!nuvemCmp||JSON.stringify(syncCanon(out))!==JSON.stringify(syncCanon(nuvemCmp)))
    await ref.set(Object.assign({},out,{v:1,atualizado:firebase.firestore.FieldValue.serverTimestamp()}));
   syncUltimo=Date.now();put('dev_sync_pausa',0);
@@ -2709,10 +3173,15 @@ if('serviceWorker' in navigator){
     reg.addEventListener('updatefound',function(){ pedir(reg.installing); });
   }).catch(function(){});
   if(navigator.onLine && 'caches' in window){
-    caches.open('ibm-offline-v2').then(function(cache){
-      return cache.match('./',{ignoreSearch:true}).then(function(tem){
-        if(!tem) return cache.add(new Request('./',{cache:'reload'}));
-      });
+    caches.open('ibm-offline-v3').then(function(cache){
+      return Promise.allSettled([
+        cache.match('./',{ignoreSearch:true}).then(function(tem){
+          if(!tem) return cache.add(new Request('./',{cache:'reload'}));
+        }),
+        cache.match('./biblia-livre.json',{ignoreSearch:true}).then(function(tem){
+          if(!tem) return cache.add(new Request('./biblia-livre.json',{cache:'reload'}));
+        })
+      ]);
     }).catch(function(){});
   }
 }
