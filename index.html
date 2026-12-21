@@ -1987,16 +1987,19 @@ $('b-biblia').onclick=blAbrirBotao;
 // na primeira abertura após esta atualização. Fechar (Entendi, fora do
 // cartão ou Esc) não mostra de novo. Não aparece no Modo Editor nem por
 // cima de outra janela aberta; se estiver ocupado, espera um pouco.
-const AVISO_BIBLIA_CHAVE='ibm_aviso_biblia_v1';
+const AVISO_BIBLIA_CHAVE='ibm_aviso_biblia_v2';
 function avisoBibliaVisto(){try{return localStorage.getItem(AVISO_BIBLIA_CHAVE)==='1'}catch(e){return true}}
 function avisoBibliaMarcar(){try{localStorage.setItem(AVISO_BIBLIA_CHAVE,'1')}catch(e){}}
 function avisoBibliaFechar(){avisoBibliaMarcar();$('aviso-biblia').classList.add('hide')}
 function avisoBibliaMostrar(tentativas){
  if(avisoBibliaVisto())return;
- try{if(get('dev_admin',false))return}catch(e){}
- const ocupado=['voz-modal','blv','vm','cm','em','dr','lb'].some(id=>{const e=$(id);return e&&!e.classList.contains('hide')});
+ // Só espera se a pessoa estiver DENTRO do Modo Editor agora. Ter o acesso
+ // de editor guardado no aparelho (dev_admin) NÃO esconde o aviso: foi isso
+ // que fez o aviso não aparecer para o Eliézer na bancada em 2026-12-20.
+ const noEditor=(()=>{const e=$('v-ed');return e&&!e.classList.contains('hide')})();
+ const ocupado=noEditor||['voz-modal','blv','vm','cm','em','dr','lb'].some(id=>{const e=$(id);return e&&!e.classList.contains('hide')});
  if(ocupado){if(tentativas<30)setTimeout(()=>avisoBibliaMostrar(tentativas+1),1000);return}
- avisoBibliaMarcar();
+ // Marca como visto só ao fechar: se recarregar antes, mostra de novo.
  $('aviso-biblia').classList.remove('hide');
  try{$('aviso-biblia-titulo').focus()}catch(e){}
 }
