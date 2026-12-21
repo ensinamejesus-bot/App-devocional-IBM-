@@ -2,7 +2,8 @@
 // O OneSignal continua dono das notificações; abaixo só acrescentamos o cache
 // do app para ele abrir sem internet depois da primeira visita.
 //
-// Bíblia Livre offline 2026-12-20 (v3 do cache): biblia-livre.json entra
+// Bíblia Livre + English (WEB) offline 2026-12-20 (v4 do cache): os dois
+// arquivos da Bíblia entram
 // no shell item a item — se ele falhar, página/ícones continuam guardados.
 // Correção 2026-12-20 (v2 do cache), depois do teste em modo avião no aparelho:
 // 1) importScripts dentro de try/catch: se o CDN do OneSignal falhar ao
@@ -23,11 +24,12 @@ try {
   // Sem OneSignal nesta instalação; o offline abaixo segue funcionando.
 }
 
-const CACHE_OFFLINE = "ibm-offline-v3";
+const CACHE_OFFLINE = "ibm-offline-v4";
 const PAGINA = "./";
 const APP_SHELL = [
   "./",
   "./biblia-livre.json",
+  "./bible-english.json",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
