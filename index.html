@@ -1471,15 +1471,35 @@ function blSalvarPos(comRolagem){
  try{localStorage.setItem('ibm_biblia_pos',JSON.stringify({sig:blAtual.sig,cap:blAtual.ini,rolagem:rolagem}))}catch(e){}
 }
 function blFechar(){blPararAudio();blFolhaFechar();blPickerFechar();blSalvarPos();$('blv').classList.add('hide');document.body.style.overflow=''}
-// Marcar (grifar) e comentar versículos — guardado no aparelho, funciona offline
+// Marcar (grifar) e comentar versículos — no aparelho e, com conta Google,
+// sincronizado no mesmo documento (só grava se mudou, máx. 1/min, pausa se a
+// cota acabar: regras do syncAgora). Remoção vira registro com data
+// (tombstone) para sincronizar sem apagar marca de outro aparelho por engano.
 function blMarcas(){
  try{return JSON.parse(localStorage.getItem('ibm_biblia_marcas')||'{}')}catch(e){return{}}
 }
 function blMarca(sig,cap,v){return blMarcas()[sig+':'+cap+':'+v]||null}
+function blMarcasSync(){
+ const todas=blMarcas(),r={};
+ Object.keys(todas).sort().forEach(k=>{const m=todas[k]||{};const cor=m.cor?String(m.cor):null,nota=m.nota?String(m.nota):null;
+  if(cor||nota)r[k]={cor:cor,nota:nota,ts:+m.ts||0}});
+ return r;
+}
 function blMarcaSalvar(sig,cap,v,dados){
  const todas=blMarcas(),chave=sig+':'+cap+':'+v;
- if(dados&&(dados.cor||dados.nota))todas[chave]=dados;else delete todas[chave];
- try{localStorage.setItem('ibm_biblia_marcas',JSON.stringify(todas))}catch(e){}
+ let del={};try{del=JSON.parse(localStorage.getItem('ibm_biblia_marcas_del')||'{}')}catch(e){}
+ if(dados&&(dados.cor||dados.nota)){todas[chave]={cor:dados.cor||null,nota:dados.nota||null,ts:Date.now()};delete del[chave]}
+ else{delete todas[chave];del[chave]=Date.now()}
+ try{localStorage.setItem('ibm_biblia_marcas',JSON.stringify(todas));localStorage.setItem('ibm_biblia_marcas_del',JSON.stringify(del))}catch(e){}
+ if(typeof syncSoon==='function')syncSoon();
+}
+function blAplicaMarcasSync(marcas,del){
+ try{localStorage.setItem('ibm_biblia_marcas',JSON.stringify(marcas||{}));localStorage.setItem('ibm_biblia_marcas_del',JSON.stringify(del||{}))}catch(e){}
+ if(blDados&&blAtual&&!$('blv').classList.contains('hide')){
+  const rol=$('blv-body').scrollTop,caps=[];
+  for(let c=blAtual.ini;c<=blAtual.fim;c++)caps.push(c);
+  blRender(blAtual.sig,caps,null);$('blv-body').scrollTop=rol;
+ }
 }
 let blSel=null;
 function blFolhaFechar(){
@@ -1531,7 +1551,7 @@ $('blv-folha-salvar').onclick=()=>{
  mk.nota=$('blv-folha-nota').value.trim()||null;
  blMarcaSalvar(blSel.sig,blSel.cap,blSel.v,mk);
  blSelAtualizar();
- toast(mk.nota?'Comentário guardado neste aparelho.':'Comentário removido.',2200);
+ toast(mk.nota?'Comentário guardado.':'Comentário removido.',2200);
 };
 $('blv-folha-remover').onclick=()=>{
  if(!blSel)return;
@@ -2727,12 +2747,12 @@ $('g-sync').onclick=()=>syncAgora(true);
 function localSnap(){
  const notas={},estudos={};
  for(let n=1;n<=52;n++){const t=lerNota(n);if(t)notas[n]=t;const e=lerEstudos(n);if(e.length)estudos[n]=e}
- return {done:[...doneSet()],doneTs:get('dev_done_ts',0),notas,nts:get('dev_nts',{}),estudos,estDel:normDel(get('dev_est_del',{}))};
+ return {done:[...doneSet()],doneTs:get('dev_done_ts',0),notas,nts:get('dev_nts',{}),estudos,estDel:normDel(get('dev_est_del',{})),biblia:blMarcasSync(),bibliaDel:normDel(get('ibm_biblia_marcas_del',{}))};
 }
 function mescla(c,primeira){
  const L=localSnap();
  if(!c)return {out:L,mudou:false};
- const out={done:[],doneTs:0,notas:{},nts:{},estudos:{},estDel:{}};
+ const out={done:[],doneTs:0,notas:{},nts:{},estudos:{},estDel:{},biblia:{},bibliaDel:{}};
  {const a=c.estDel&&typeof c.estDel==='object'?c.estDel:{},b=L.estDel||{},u=Object.assign({},a);Object.keys(b).forEach(k=>{u[k]=Math.max(+u[k]||0,+b[k]||0)});out.estDel=normDel(u)}
  const cd=Array.isArray(c.done)?c.done:[];
  if(primeira||(!c.doneTs&&!L.doneTs)){out.done=[...new Set([...cd,...L.done])].sort((a,b)=>a-b);out.doneTs=Math.max(c.doneTs||0,L.doneTs||0,Date.now())}
@@ -2751,7 +2771,20 @@ function mescla(c,primeira){
   const m=new Map();(Array.isArray(ce[n])?ce[n]:[]).concat(L.estudos[n]||[]).forEach(x=>{if(x&&x.id&&!out.estDel[x.id]&&!m.has(x.id))m.set(x.id,x)});
   if(m.size)out.estudos[n]=[...m.values()].sort((x,y)=>x.d-y.d);
  }
- const mudou=JSON.stringify(out.done)!==JSON.stringify(L.done)||JSON.stringify(out.notas)!==JSON.stringify(L.notas)||JSON.stringify(out.estudos)!==JSON.stringify(L.estudos)||JSON.stringify(out.estDel)!==JSON.stringify(L.estDel);
+ {const a=c.bibliaDel&&typeof c.bibliaDel==='object'?c.bibliaDel:{},b=L.bibliaDel||{},u=Object.assign({},a);Object.keys(b).forEach(k=>{u[k]=Math.max(+u[k]||0,+b[k]||0)});out.bibliaDel=normDel(u)}
+ {const cb=c.biblia&&typeof c.biblia==='object'?c.biblia:{},lb=L.biblia||{};
+  const norm=m=>m&&typeof m==='object'&&(m.cor||m.nota)?{cor:m.cor?String(m.cor):null,nota:m.nota?String(m.nota):null,ts:+m.ts||0}:null;
+  [...new Set([...Object.keys(cb),...Object.keys(lb)])].sort().forEach(k=>{
+   const a=norm(cb[k]),b=norm(lb[k]),td=out.bibliaDel[k]||0;
+   let m=null;
+   if(a&&b){
+    if(a.cor===b.cor&&a.nota===b.nota)m={cor:a.cor,nota:a.nota,ts:Math.max(a.ts,b.ts)};
+    else if(a.ts!==b.ts)m=a.ts>b.ts?a:b;
+    else m={cor:a.cor||b.cor,nota:a.nota&&b.nota&&a.nota!==b.nota?b.nota+'\n\n— (de outro aparelho) —\n'+a.nota:(b.nota||a.nota),ts:Date.now()};
+   }else m=a||b;
+   if(m&&m.ts>=td)out.biblia[k]=m;
+  });}
+ const mudou=JSON.stringify(out.done)!==JSON.stringify(L.done)||JSON.stringify(out.notas)!==JSON.stringify(L.notas)||JSON.stringify(out.estudos)!==JSON.stringify(L.estudos)||JSON.stringify(out.estDel)!==JSON.stringify(L.estDel)||JSON.stringify(out.biblia)!==JSON.stringify(L.biblia)||JSON.stringify(out.bibliaDel)!==JSON.stringify(L.bibliaDel);
  return {out,mudou};
 }
 function aplicaLocal(o){
@@ -2762,6 +2795,7 @@ function aplicaLocal(o){
    const e=o.estudos[n];if(e&&e.length)localStorage.setItem(EK(n),JSON.stringify(e));else localStorage.removeItem(EK(n));
   }
  }catch(e){}
+ if(typeof blAplicaMarcasSync==='function')blAplicaMarcasSync(o.biblia||{},o.bibliaDel||{});
  carregaNota();show();
 }
 function syncSoon(){if(!fbUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncAgora(),3000)}
@@ -2778,7 +2812,7 @@ async function syncAgora(manual){
   const nuvem=snap.exists?snap.data():null;
   const {out,mudou}=mescla(nuvem,primeira);
   if(mudou)aplicaLocal(out);
-  const nuvemCmp=nuvem?{done:nuvem.done||[],doneTs:nuvem.doneTs||0,notas:nuvem.notas||{},nts:nuvem.nts||{},estudos:nuvem.estudos||{},estDel:nuvem.estDel||{}}:null;
+  const nuvemCmp=nuvem?{done:nuvem.done||[],doneTs:nuvem.doneTs||0,notas:nuvem.notas||{},nts:nuvem.nts||{},estudos:nuvem.estudos||{},estDel:nuvem.estDel||{},biblia:nuvem.biblia||(Object.keys(out.biblia).length?{}:out.biblia),bibliaDel:nuvem.bibliaDel||(Object.keys(out.bibliaDel).length?{}:out.bibliaDel)}:null;
   if(!nuvemCmp||JSON.stringify(syncCanon(out))!==JSON.stringify(syncCanon(nuvemCmp)))
    await ref.set(Object.assign({},out,{v:1,atualizado:firebase.firestore.FieldValue.serverTimestamp()}));
   syncUltimo=Date.now();put('dev_sync_pausa',0);
