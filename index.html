@@ -205,7 +205,7 @@ button.vb{display:block;cursor:pointer;font-family:inherit;text-align:center}
 .blv-titulo{font-style:italic;font-weight:800;color:#101820;margin:0 0 16px;font-size:1.32rem;line-height:1.4}
 .blv-p{font-size:1.22rem;line-height:1.68;margin:0 0 1em;color:#141c26}
 .blv-capnum{float:left;font-size:4.4rem;line-height:.92;font-weight:300;color:#b9c4d4;margin:2px 14px 0 0}
-.blv-v sup{color:#8a97a8;font-weight:600;font-size:.6em;margin:0 .32em 0 .18em;vertical-align:super}
+.blv-v sup{color:var(--navy);font-weight:800;font-size:.62em;margin:0 .32em 0 .18em;vertical-align:super}
 .blv-v.hl{background:#FFF3BF;border-radius:6px;padding:1px 3px}
 .blv-v{cursor:pointer;border-radius:6px}
 .blv-v.marcado{background:#FFE082;box-shadow:0 0 0 2px #FFE082}
@@ -243,6 +243,7 @@ button.vb{display:block;cursor:pointer;font-family:inherit;text-align:center}
 .blv-caps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .blv-caps button{min-height:52px;border:1.5px solid var(--ln);border-radius:12px;background:#fff;color:var(--tx);font-size:1.05rem;font-weight:700;cursor:pointer;font-family:inherit}
 .blv-caps button.atual{border-color:var(--gold);background:var(--navy);color:#fff}
+.blv-inteiro{display:block;width:100%;min-height:54px;margin-bottom:10px;border:2px solid var(--navy);border-radius:12px;background:#EEF2F7;color:var(--navy);font-size:1.02rem;font-weight:800;cursor:pointer;font-family:inherit}
 .blv-busca{display:flex;gap:8px;margin-bottom:12px}
 .blv-busca input{flex:1;min-width:0;min-height:52px;border:2px solid var(--navy);border-radius:12px;padding:8px 14px;font-size:1.05rem;font-family:inherit}
 .blv-busca button{flex:none;min-height:52px;border:none;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;font-size:1rem;padding:8px 18px;cursor:pointer;font-family:inherit}
@@ -1861,15 +1862,36 @@ function blPickerCaps(sig){
  const total=(blDados.livros[sig]||[]).length;
  for(let c=1;c<=total;c++){
   const b=el('button',(sig===blAtual.sig&&c===blAtual.ini)?'atual':'',String(c));b.type='button';
-  b.onclick=()=>{blPickerFechar();blRender(sig,[c],null)};
+  b.onclick=()=>blPickerVersos(sig,c);
   grade.append(b);
  }
  corpo.append(grade);
  corpo.scrollTop=0;
 }
+function blPickerVersos(sig,cap){
+ $('blv-picker-titulo').textContent=blNome(sig)+' '+cap+(blVersao==='en'?' — verse':' — versículo');$('blv-picker').dataset.modo='versos';$('blv-picker').dataset.sig=sig;
+ const corpo=$('blv-picker-body');corpo.textContent='';
+ const inteiro=el('button','blv-inteiro',blVersao==='en'?'📖 Read the whole chapter':'📖 Ler o capítulo inteiro');inteiro.type='button';
+ inteiro.onclick=()=>{blPickerFechar();blRender(sig,[cap],null)};
+ corpo.append(inteiro);
+ const versos=(blDados.livros[sig][cap-1]||[]);
+ const grade=el('div','blv-caps');
+ versos.forEach((texto,i)=>{
+  if(!texto)return;
+  const n=i+1;
+  const b=el('button','',String(n));b.type='button';
+  b.setAttribute('aria-label',(blVersao==='en'?'Verse ':'Versículo ')+n);
+  b.onclick=()=>{blPickerFechar();blRender(sig,[cap],{cap:cap,vIni:n,vFim:n})};
+  grade.append(b);
+ });
+ corpo.append(grade);
+ corpo.scrollTop=0;
+}
 $('blv-ref').onclick=blPickerAbrir;
 $('blv-picker-x').onclick=()=>{
- if($('blv-picker').dataset.modo==='caps')blPickerLivros();
+ const modo=$('blv-picker').dataset.modo;
+ if(modo==='versos')blPickerCaps($('blv-picker').dataset.sig);
+ else if(modo==='caps')blPickerLivros();
  else blPickerFechar();
 };
 // Busca simples no texto guardado no aparelho (funciona offline)
@@ -1881,13 +1903,32 @@ function blBuscaAbrir(){
  const corpo=$('blv-picker-body');corpo.textContent='';
  const linha=el('div','blv-busca');
  const campo=document.createElement('input');
- campo.type='search';campo.placeholder=blVersao==='en'?'E.g.: shepherd, faith, love…':'Ex.: pastor, fé, amor…';campo.setAttribute('aria-label','Palavra para buscar na Bíblia');
+ campo.type='search';campo.placeholder=blVersao==='en'?'E.g.: Exodus 2:24, shepherd, faith…':'Ex.: Êxodo 2:24, pastor, fé…';campo.setAttribute('aria-label','Palavra ou referência para buscar na Bíblia');
  const ir=el('button','',blVersao==='en'?'Search':'Buscar');ir.type='button';
  linha.append(campo,ir);corpo.append(linha);
  const res=el('div','');corpo.append(res);
  const buscar=()=>{
   const termo=blNorm(campo.value.trim());
   res.textContent='';
+  // Referência direta: "Êxodo 2:24", "Exodo 2 24", "Exodus 2:24", "Salmos 23"
+  const ref=termo.match(/^(.+?)\s+(\d+)(?:\s*[:.]\s*(\d+)|\s+(\d+))?$/);
+  if(ref){
+   const nomeBusca=ref[1].trim(),capRef=+ref[2],vRef=+(ref[3]||ref[4]||0);
+   const sigRef=blDados.ordem.find(s=>{
+    const nomes=[blNome(s)];
+    const l=LIVROS.find(x=>x[0]===s);if(l)nomes.push(l[1],...(l.slice(2)||[]));
+    if(blDados.nomes&&blDados.nomes[s])nomes.push(blDados.nomes[s]);
+    return nomes.some(n=>blNorm(n)===nomeBusca);
+   });
+   const capsRef=sigRef?(blDados.livros[sigRef]||[]):[];
+   if(sigRef&&capRef>=1&&capRef<=capsRef.length&&(!vRef||((capsRef[capRef-1]||[])[vRef-1]))){
+    const b=el('button','blv-resultado');b.type='button';
+    b.append(el('b','',blNome(sigRef)+' '+capRef+(vRef?':'+vRef:'')));
+    b.append(el('span','',vRef?capsRef[capRef-1][vRef-1]:(blVersao==='en'?'Open this chapter':'Abrir este capítulo')));
+    b.onclick=()=>{blPickerFechar();blRender(sigRef,[capRef],vRef?{cap:capRef,vIni:vRef,vFim:vRef}:null)};
+    res.append(b);return;
+   }
+  }
   if(termo.length<3){res.append(el('p','',blVersao==='en'?'Type at least 3 letters.':'Digite pelo menos 3 letras.'));return}
   let achados=0;
   for(const sig of blDados.ordem){
