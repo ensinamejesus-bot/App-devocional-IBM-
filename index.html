@@ -3617,13 +3617,19 @@ function vbRender(){
   area.append(nota);
  }
  const lista=document.createElement('div');lista.className='voz-lista';lista.style.marginTop='10px';
+ let separouPiper=false;
  VB.VOZES.forEach(v=>{
+  if(v.motor==='piper'&&!separouPiper){separouPiper=true;
+   const sep=document.createElement('p');sep.className='vb-nota';
+   sep.textContent='Outras vozes (Piper) — baixe só se quiser comparar:';
+   lista.append(sep);
+  }
   const baixada=VB.estaBaixada(v),usando=VB.escolhidaId()===v.id&&baixada;
   const item=document.createElement('div');item.className='vb-item'+(usando?' atual':'');
   const nome=document.createElement('div');nome.className='vb-nome';
   nome.textContent=v.nome+(usando?'  ✓ usando esta':'');
   const det=document.createElement('div');det.className='vb-det';
-  det.textContent='Voz '+v.genero+(v.motor==='kokoro'?' · Kokoro (Dora, Alex e Santa vêm juntas num download só de 92 MB)':' · Piper · português');
+  det.textContent='Voz '+v.genero+(v.motor==='kokoro'?' · ⭐ Recomendada · Kokoro (as 3 vêm juntas num download só de 92 MB)':' · Piper · português');
   const botoes=document.createElement('div');botoes.className='vb-botoes';
   const teste=document.createElement('button');teste.type='button';teste.className='vb-teste';
   teste.textContent='▶ Ouvir teste';teste.setAttribute('aria-label','Ouvir teste da voz '+v.nome);

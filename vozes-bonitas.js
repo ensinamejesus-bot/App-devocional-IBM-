@@ -5,13 +5,13 @@
 (function(){
 'use strict';
 const VOZES=[
+ {id:'kokoro-dora',motor:'kokoro',voiceId:'pf_dora',nome:'Dora',genero:'feminina',mb:92,amostra:'kokoro-dora'},
+ {id:'kokoro-alex',motor:'kokoro',voiceId:'pm_alex',nome:'Alex',genero:'masculina',mb:92,amostra:'kokoro-alex'},
+ {id:'kokoro-santa',motor:'kokoro',voiceId:'pm_santa',nome:'Santa',genero:'masculina',mb:92,amostra:'kokoro-santa'},
  {id:'piper-faber',motor:'piper',voiceId:'pt_BR-faber-medium',nome:'Faber',genero:'masculina',mb:63,amostra:'piper-faber'},
  {id:'piper-cadu',motor:'piper',voiceId:'pt_BR-cadu-medium',nome:'Cadu',genero:'masculina',mb:63,amostra:'piper-cadu'},
  {id:'piper-jeff',motor:'piper',voiceId:'pt_BR-jeff-medium',nome:'Jeff',genero:'masculina',mb:63,amostra:'piper-jeff'},
- {id:'piper-edresson',motor:'piper',voiceId:'pt_BR-edresson-low',nome:'Edresson',genero:'masculina, mais lenta',mb:63,amostra:'piper-edresson'},
- {id:'kokoro-dora',motor:'kokoro',voiceId:'pf_dora',nome:'Dora',genero:'feminina',mb:92,amostra:'kokoro-dora'},
- {id:'kokoro-alex',motor:'kokoro',voiceId:'pm_alex',nome:'Alex',genero:'masculina',mb:92,amostra:'kokoro-alex'},
- {id:'kokoro-santa',motor:'kokoro',voiceId:'pm_santa',nome:'Santa',genero:'masculina',mb:92,amostra:'kokoro-santa'}
+ {id:'piper-edresson',motor:'piper',voiceId:'pt_BR-edresson-low',nome:'Edresson',genero:'masculina, mais lenta',mb:63,amostra:'piper-edresson'}
 ];
 const CHAVE='ibm_voz_bonita',CHAVE_KOKORO='ibm_kokoro_baixado';
 let piperLib=null,piperCarregando=null,kokoroLib=null,kokoroCarregando=null;
