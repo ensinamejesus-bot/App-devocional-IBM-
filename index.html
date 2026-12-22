@@ -587,11 +587,12 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
 .ah-caixa .voz-rot{margin-top:12px}
 .ah-espaco{font-size:1rem;color:var(--tx)}
 
-/* Cartão devocional (foto Poco 22/12): selo discreto em linha própria e
-   Ouvir/Normal/Dormir numa fileira só, 3 colunas iguais, sem cortar no zoom */
-.tag-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:stretch}
-.tag-row .tag{grid-column:1/-1;justify-self:start;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:min(.82rem,15px);padding:4px 12px}
-.tag-row .tts-pill{width:100%;min-width:0;margin-left:0;padding:9px 2px;font-size:min(.88rem,15.5px);white-space:nowrap}
+/* Cartão devocional (pedido Eliézer 22/12): selo da semana à esquerda e
+   Ouvir + velocidade à direita, na mesma linha, sem cortar no zoom.
+   Dormir só na Bíblia (leitura do devocional é rápida). */
+.tag-row{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center}
+.tag-row .tag{justify-self:start;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:min(.8rem,13.5px);padding:4px 9px}
+.tag-row .tts-pill{width:100%;min-width:0;margin-left:0;padding:9px 1px;font-size:min(.85rem,14px);white-space:nowrap;overflow:hidden}
 #bar{max-height:none}
 .app{padding-top:calc(64px + 62px*var(--z) + env(safe-area-inset-top,0px))}
 .banner button span:first-child{min-width:0;overflow-wrap:normal}
@@ -630,7 +631,7 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
   </div>
   <article class="card">
    <div class="tag-row"><span class="tag" id="c-sem"></span>
-   <button type="button" class="btn o tts-pill" id="tts-dev" aria-label="Ouvir devocional da semana"><span aria-hidden="true">🔊</span> Ouvir</button><button type="button" class="btn o tts-pill ah-pill" id="ah-vel-dev">⏩ Normal</button><button type="button" class="btn o tts-pill ah-pill" id="ah-timer-dev">🌙 Dormir</button></div>
+   <button type="button" class="btn o tts-pill" id="tts-dev" aria-label="Ouvir devocional da semana"><span aria-hidden="true">🔊</span> Ouvir</button><button type="button" class="btn o tts-pill ah-pill" id="ah-vel-dev">⏩ Normal</button></div>
    <span class="pill" id="c-mes"></span>
    <h2 class="tt" id="c-tit"></h2>
    <div id="s-plano"><div class="prog" id="prog"></div><div id="c-plano"></div></div>
@@ -4003,9 +4004,6 @@ function ahUIAtualiza(){
  const bv=$('ah-vel-dev');
  if(bv){bv.textContent='⏩ '+(AH_VEL_ROT[vel]||'Normal');
   bv.setAttribute('aria-label','Velocidade da leitura: '+(AH_VEL_ROT[vel]||'Normal')+'. Toque para trocar.')}
- const bt=$('ah-timer-dev');
- if(bt){bt.textContent=min>0?'🌙 '+min+' min':'🌙 Dormir';
-  bt.setAttribute('aria-label',min>0?'Temporizador para dormir ligado: '+min+' minutos. Toque para trocar.':'Temporizador para dormir desligado. Toque para ligar.')}
 }
 function ahDefinirVelocidade(v){
  try{localStorage.setItem(VOZ_VEL_CHAVE,String(v))}catch(e){}
@@ -4032,10 +4030,6 @@ document.addEventListener('click',e=>{
  const ordem=[0.85,1,1.15],i=ordem.indexOf(vozVelocidade());
  ahDefinirVelocidade(ordem[(i+1)%ordem.length]);
  toast('Velocidade: '+AH_VEL_ROT[String(vozVelocidade())]+'.',3500);
-}}
-{const bt=$('ah-timer-dev');if(bt)bt.onclick=()=>{
- const ordem=[0,15,30],i=ordem.indexOf(window.AH?AH.timerMinutos():0);
- ahDefinirTimer(ordem[(i+1)%ordem.length]);
 }}
 if(window.AH)AH.aoTimerVencer(()=>{
  ahUIAtualiza();
