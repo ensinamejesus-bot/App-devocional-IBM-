@@ -24,7 +24,7 @@ try {
   // Sem OneSignal nesta instalação; o offline abaixo segue funcionando.
 }
 
-const CACHE_OFFLINE = "ibm-offline-v4";
+const CACHE_OFFLINE = "ibm-offline-v5";
 const PAGINA = "./";
 const APP_SHELL = [
   "./",
@@ -131,6 +131,30 @@ self.addEventListener("fetch", (event) => {
             (await cache.match(req, { ignoreSearch: true }));
           return guardado ? semRedirecionamento(guardado) : Response.error();
         })
+    );
+    return;
+  }
+
+  // Código (.js) e áudios: rede primeiro — correção publicada chega na
+  // hora, sem ficar presa no cache; e MP3 que ainda não existe volta
+  // como página HTML do Pages, que NUNCA pode ser guardada como áudio.
+  if (url.pathname.endsWith(".js") || url.pathname.includes("/audios/")) {
+    event.respondWith(
+      fetch(req).then((resp) => {
+        const ct = (resp.headers.get("Content-Type") || "").toLowerCase();
+        const podeGuardar = resp.ok && (!url.pathname.endsWith(".mp3") || ct.startsWith("audio/"));
+        if (podeGuardar) {
+          const copia = resp.clone();
+          caches.open(CACHE_OFFLINE).then((cache) => cache.put(req, copia)).catch(() => {});
+        }
+        return resp;
+      }).catch(async () => {
+        const cache = await caches.open(CACHE_OFFLINE);
+        const guardado = await cache.match(req);
+        const ct = guardado ? (guardado.headers.get("Content-Type") || "").toLowerCase() : "";
+        if (guardado && url.pathname.endsWith(".mp3") && !ct.startsWith("audio/")) return Response.error();
+        return guardado || Response.error();
+      })
     );
     return;
   }
