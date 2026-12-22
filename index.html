@@ -2158,13 +2158,24 @@ function blLendoProgresso(item,tempo,duracao){
  let pesos=blLendoPesos[chave];
  if(!pesos){
   const versos=(blDados.livros[item.sig][item.cap-1]||[]);
-  // abertura falada ("Salmos 23.") + cada versículo, com pausa de frase
-  pesos=[(blNome(item.sig)+' '+item.cap+'.').length+6];
-  versos.forEach(t=>pesos.push(t?(t.length+8):0));
+  // abertura falada ("Salmos 23.") + cada versículo. Peso calibrado no
+  // MP3 real de Gênesis 1 (pausas medidas): pontuação pesa como pausa
+  // falada e cada versículo tem pausa própria — sem isso o destaque
+  // adiantava ~2-3s em relação à voz.
+  const pesoTxt=t=>t.length+12
+   +((t.match(/[,;:]/g)||[]).length*6)
+   +((t.match(/[.?!]/g)||[]).length*10);
+  pesos=[pesoTxt(blNome(item.sig)+' '+item.cap+'.')+10];
+  versos.forEach(t=>pesos.push(t?pesoTxt(t):0));
   blLendoPesos[chave]=pesos;
  }
  const total=pesos.reduce((a,b)=>a+b,0);if(!total)return;
- let alvo=Math.min(1,Math.max(0,tempo/duracao))*total,acc=0,v=1;
+ // atraso de segurança de 1,4s do relógio do MP3: o destaque só entra
+ // no versículo quando a voz já entrou nele. Como tempo é o
+ // currentTime do áudio, vale igual em Lenta/Normal/Rápida e ao
+ // trocar de velocidade no meio (playbackRate não dessincroniza).
+ const t=Math.max(0,tempo-1.4);
+ let alvo=Math.min(1,Math.max(0,t/duracao))*total,acc=0,v=1;
  for(let i=0;i<pesos.length;i++){acc+=pesos[i];if(alvo<=acc){v=Math.max(1,i);break}v=pesos.length-1}
  if(blLendoAtual===chave+':'+v)return;
  const elm=document.querySelector('.blv-v[data-sig="'+item.sig+'"][data-cap="'+item.cap+'"][data-v="'+v+'"]');
