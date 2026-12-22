@@ -586,6 +586,14 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
 .ah-caixa{border:2px solid var(--ln);border-radius:16px;padding:2px 13px 13px;margin-top:16px}
 .ah-caixa .voz-rot{margin-top:12px}
 .ah-espaco{font-size:1rem;color:var(--tx)}
+
+/* Correção zoom alto/navegador (foto Poco 22/12): fileira quebra, selo não parte, tema não corta */
+.tag-row{flex-wrap:wrap;justify-content:flex-start}
+.tag-row .tag{flex:none;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.tag-row .tts-pill{margin-left:0}
+#bar{max-height:none}
+.app{padding-top:calc(64px + 62px*var(--z) + env(safe-area-inset-top,0px))}
+.banner button span:first-child{min-width:0;overflow-wrap:normal}
 </style>
 </head>
 <body>
