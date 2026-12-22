@@ -574,6 +574,13 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
 .ah-seg button{flex:1;min-height:44px;border:none;border-radius:9px;background:transparent;color:var(--navy);font-size:.92rem;font-weight:800;cursor:pointer;font-family:inherit;padding:0 2px;white-space:nowrap}
 .ah-seg button.atual{background:var(--navy);color:#fff}
 .ah-pill{margin-left:6px}
+#fim-dev{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;background:var(--navy);color:#fff;border-radius:18px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.35);z-index:1100;box-sizing:border-box}
+#fim-dev p{margin:0 0 4px;font-size:1.12rem;font-weight:800;line-height:1.35}
+#fim-dev small{display:block;margin:0 0 12px;font-size:.98rem;opacity:.92}
+#fim-dev .fim-botoes{display:flex;gap:10px}
+#fim-dev button{min-height:56px;border-radius:14px;font-size:1.05rem;font-weight:900;cursor:pointer;font-family:inherit;padding:0 14px}
+#fim-dev-leitura{flex:1;border:none;background:#fff;color:var(--navy)}
+#fim-dev-parar{border:2px solid #fff;background:transparent;color:#fff}
 .voz-opcoes{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .voz-opcao{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;text-align:left;border:2.5px solid var(--ln);border-radius:16px;background:#fff;color:var(--tx);padding:13px 14px;cursor:pointer;font-family:inherit;box-sizing:border-box}
 .voz-opcao.atual{border-color:var(--gold);background:#FFF8E1}
@@ -1469,6 +1476,7 @@ function ttsPartes(txt,max){
  return r;
 }
 function ttsParar(){
+ fecharFimDevocional();
  try{if(window.AH)AH.parar()}catch(e){}
  TTS.sessao++;clearTimeout(TTS.wd);TTS.ativo=null;TTS.cur=null;
  if(TTS.ok){try{const s=window.speechSynthesis;if(s.speaking||s.pending||s.paused)s.cancel()}catch(e){}}
@@ -1487,24 +1495,78 @@ function ttsBotaoHelio(est){
  b.append(sp,' '+(est==='pausado'?'Continuar':'Pausar'));
  b.setAttribute('aria-label',est==='pausado'?'Continuar a leitura do devocional':'Pausar a leitura do devocional');
 }
+// Fim do devocional: NÃO avança sozinho para a próxima semana. Toca a
+// frase de aviso (Helio) e mostra os botões para ir à leitura da Bíblia
+// do dia ou parar. Playlist automática continua só na Bíblia.
+function leituraDoDia(semana){
+ const w=data.find(x=>x.s===semana)||data[wi];
+ if(!w||!w.r||!w.r.length)return null;
+ let idx=0;
+ if(w.s===semanaAtual()){
+  const hoje=new Date();hoje.setHours(0,0,0,0);
+  const inicioSemana=new Date(INICIO.getTime()+(w.s-1)*604800000);
+  idx=Math.floor((hoje-inicioSemana)/86400000);
+  idx=Math.min(w.r.length-1,Math.max(0,idx));
+ }
+ const parte=bibPartes(w.r[idx]).find(x=>x.r);
+ return parte?{txt:parte.t,r:parte.r,dia:w.d+idx,semana:w.s}:null;
+}
+function fecharFimDevocional(){const c=$('fim-dev');if(c)c.classList.add('hide')}
+function mostrarFimDevocional(semana){
+ const leitura=leituraDoDia(semana);
+ let cartao=$('fim-dev');
+ if(!cartao){
+  cartao=el('div','hide noprint');cartao.id='fim-dev';
+  cartao.setAttribute('role','group');cartao.setAttribute('aria-label','Fim do devocional');
+  const frase=el('p','','Se desejar, vá para a leitura da Bíblia do dia.');
+  const ref=el('small','');ref.id='fim-dev-ref';
+  const botoes=el('div','fim-botoes');
+  const bLeitura=el('button','','📖 Leitura da Bíblia do dia');
+  bLeitura.type='button';bLeitura.id='fim-dev-leitura';
+  const bParar=el('button','','Parar');
+  bParar.type='button';bParar.id='fim-dev-parar';
+  bParar.onclick=()=>{fecharFimDevocional();ttsParar()};
+  botoes.append(bLeitura,bParar);
+  cartao.append(frase,ref,botoes);
+  document.body.append(cartao);
+ }
+ const ref=$('fim-dev-ref');
+ ref.textContent=leitura?('Dia '+leitura.dia+' · '+leitura.txt):'';
+ const bLeitura=$('fim-dev-leitura');
+ bLeitura.disabled=!leitura;
+ bLeitura.onclick=()=>{
+  if(!leitura)return;
+  fecharFimDevocional();ttsParar();
+  blAbrir(leitura.txt,leitura.r,'pt').catch(()=>toast('Esta leitura ainda não foi guardada neste aparelho. Abra o app uma vez com internet para ela ser guardada; depois ela abre sem internet.',6000));
+ };
+ cartao.classList.remove('hide');
+ anuncia('Fim do devocional. Se desejar, vá para a leitura da Bíblia do dia.');
+}
 function ttsFalar(k,texto){
  const partes=ttsPartes(ttsLimpa(texto));
  if(!partes.length){toast('Não há texto para ler.');return}
+ const semDev=(data[wi]&&data[wi].s)||(wi+1);
  if(k==='dev'&&window.AH&&AH.ligada()){
-  const sem=(data[wi]&&data[wi].s)||(wi+1);
+  const sem=semDev;
   const itemDev=s=>{const w=data.find(x=>x.s===s);
    return {url:AH.urlDevocional(s),chave:'dev-'+s,semana:s,
     titulo:'Devocional semana '+s+(w&&w.t?' — '+w.t:''),subtitulo:'Devocional IBM'}};
+  const itemFim={url:AH.urlFimDevocional?AH.urlFimDevocional():AH.BASE+'devocionais/fim-devocional.mp3',
+   chave:'fim-devocional',avisoFim:true,semana:sem,
+   titulo:'Leitura da Bíblia do dia',subtitulo:'Devocional IBM'};
   ttsParar();const sessaoAH=TTS.sessao;TTS.ativo=k;TTS.wi=wi;ttsBotao(k,true);ttsBotaoHelio('tocando');
-  AH.tocarLista([itemDev(sem)],{
+  // terminou o devocional, toca só a frase de aviso e mostra os botões;
+  // NÃO continua sozinho para a próxima semana
+  AH.tocarLista([itemDev(sem),itemFim],{
    velocidade:vozVelocidade(),
-   // playlist: terminou a semana, continua sozinho para a próxima (até a 52)
-   proximo:item=>item.semana<52?itemDev(item.semana+1):null,
    aoAvancar:item=>{
-    if(sessaoAH!==TTS.sessao||TTS.wi===item.semana-1)return;
-    TTS.wi=item.semana-1;wi=item.semana-1;show();ttsBotaoHelio(AH.estado()||'tocando');
+    if(sessaoAH!==TTS.sessao)return;
+    if(item.avisoFim){mostrarFimDevocional(sem);return}
    },
-   aoSemProximo:item=>{if(sessaoAH===TTS.sessao)
+   aoSemProximo:item=>{
+    if(sessaoAH!==TTS.sessao)return;
+    // frase ainda sem arquivo: fica só o aviso visual com os botões
+    if(item.avisoFim){mostrarFimDevocional(sem);return}
     toast('O áudio da semana '+item.semana+' ainda não está disponível. A leitura parou aqui.')},
    aoMudar:est=>{
     if(sessaoAH!==TTS.sessao)return;
@@ -1513,14 +1575,14 @@ function ttsFalar(k,texto){
   }).then(()=>ttsFim(sessaoAH)).catch(()=>{
    if(sessaoAH!==TTS.sessao)return;
    toast(navigator.onLine?'Áudio da voz Helio ainda não disponível. Lendo com a voz do aparelho.':'Sem internet e sem o áudio guardado. Lendo com a voz do aparelho.',6000);
-   ttsFalarAparelho(k,partes);
+   ttsFalarAparelho(k,partes,()=>mostrarFimDevocional(sem));
   });
   return;
  }
  if(!TTS.ok){toast('Seu aparelho não oferece leitura em voz alta.');return}
- ttsFalarAparelho(k,partes);
+ ttsFalarAparelho(k,partes,k==='dev'?()=>mostrarFimDevocional(semDev):null);
 }
-function ttsFalarAparelho(k,partes){
+function ttsFalarAparelho(k,partes,aoTerminar){
  let habia=false;
  try{habia=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
  ttsParar();
@@ -1530,7 +1592,7 @@ function ttsFalarAparelho(k,partes){
  let i=0,iniciou=false;
  const prox=()=>{
   if(sessao!==TTS.sessao)return;
-  if(i>=partes.length){ttsFim(sessao);return}
+  if(i>=partes.length){ttsFim(sessao);if(aoTerminar)aoTerminar();return}
   const u=new SpeechSynthesisUtterance(partes[i++]);
   u.lang='pt-BR';if(voz)u.voice=voz;u.rate=vozVelocidade();u.pitch=1;
   u.onstart=()=>{iniciou=true;clearTimeout(TTS.wd)};

@@ -2,16 +2,16 @@
 // MP3 pronto por devocional/capítulo, baixado só quando a pessoa toca
 // em Ouvir (começa em streaming, sem esperar baixar tudo), guardado no
 // aparelho (Cache API, teto ~50 MB apagando os mais antigos sem uso) e
-// com o próximo capítulo/semana pré-baixado enquanto toca.
+// com o próximo capítulo pré-baixado enquanto toca (na Bíblia; no
+// devocional, pré-baixa a frase de aviso do fim, sem avançar de semana).
 // Sem arquivo/sem internet e sem cópia guardada: quem chama cai para a
 // voz do aparelho. Substitui as vozes geradas no aparelho (Kokoro/Piper),
 // que falharam por memória no celular.
 (function(){
 'use strict';
-// Hospedagem dos MP3. Bancada: pasta audios/ do próprio Pages v2-teste.
-// Depois do R2: trocar SÓ esta linha, ex.:
-//   const BASE='https://audios-devocional.dufretv48.workers.dev/';
-const BASE='audios/';
+// Hospedagem dos MP3: bucket R2 devocional-ibm-audios servido pelo
+// Worker audios-devocional (confirmado 200 audio/mpeg em 2026-12-22).
+const BASE='https://audios-devocional.dufretv48.workers.dev/';
 const CACHE='ibm-audios-helio-v1';
 const CHAVE_LIGADA='ibm_voz_helio';       // '0' = desligada; padrão ligada
 const CHAVE_META='ibm_audios_helio_meta'; // {urlAbsoluta:{bytes,uso}}
@@ -34,6 +34,9 @@ const SLUGS={GEN:'genesis',EXO:'exodo',LEV:'levitico',NUM:'numeros',DEU:'deutero
 function urlDevocional(semana){
  const n=Math.min(52,Math.max(1,parseInt(semana,10)||1));
  return BASE+'devocionais/semana-'+String(n).padStart(2,'0')+'.mp3';
+}
+function urlFimDevocional(){
+ return BASE+'devocionais/fim-devocional.mp3';
 }
 function urlBiblia(sigla,capitulo){
  const slug=SLUGS[sigla];if(!slug)return null;
@@ -423,7 +426,7 @@ function tocarLista(itens,opts){
 }
 function itemAtual(){return fila?fila.atual:null}
 
-window.AH={BASE,SLUGS,LIMITE,urlDevocional,urlBiblia,ligada,definirLigada,
+window.AH={BASE,SLUGS,LIMITE,urlDevocional,urlFimDevocional,urlBiblia,ligada,definirLigada,
  tocarLista,parar,alternar,estado,definirVelocidade,velocidade,prebaixar,
  espacoBytes,apagarTudo,itemAtual,pular,irPara,
  definirTimerMinutos,timerMinutos,timerRestanteSeg,aoTimerVencer,
