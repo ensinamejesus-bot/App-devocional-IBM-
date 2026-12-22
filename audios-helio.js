@@ -150,7 +150,7 @@ async function apagarTudo(){
 // Temporizador para dormir: pausa suave (volume abaixando) ao vencer.
 let audio=null,sessao=0,estadoAtual=null,velocidadeAtual=1;
 let urlTocando=null,urlProxima=null;
-let fila=null; // {restantes,proximo,aoMudar,aoAvancar,historico,atual,pendente,jaTocou,resolver,rejeitar}
+let fila=null; // {restantes,proximo,aoMudar,aoAvancar,aoProgresso,historico,atual,pendente,jaTocou,resolver,rejeitar}
 function protegidos(){
  const s=new Set();
  if(urlTocando)s.add(absoluta(urlTocando));
@@ -194,6 +194,7 @@ function definirVelocidade(v){
  if(audio)try{audio.playbackRate=velocidadeAtual}catch(e){}
 }
 function velocidade(){return velocidadeAtual}
+function irPara(segundos){if(audio&&isFinite(segundos))try{audio.currentTime=Math.max(0,segundos)}catch(e){}}
 
 // ---------- Media Session (tela bloqueada / fone) ----------
 const msHandlers={};
@@ -302,6 +303,10 @@ function tocarUm(item,minha){
    }else if(estadoAtual==='pausado')mudar('tocando');
   };
   a.onpause=()=>{if(minha===sessao&&comecou&&!a.ended&&estadoAtual==='tocando')mudar('pausado')};
+  // Progresso p/ acompanhar a leitura (destacar o versículo atual).
+  const progresso=()=>{if(minha===sessao&&fila&&fila.aoProgresso){
+   try{fila.aoProgresso(item,a.currentTime||0,a.duration||0)}catch(e){}}};
+  a.ontimeupdate=progresso;a.onseeked=progresso;a.onloadedmetadata=progresso;
   a.onended=()=>{limpar();resolve(true)};
   a.onerror=()=>{
    limpar();
@@ -391,7 +396,8 @@ function pular(delta){
 // opts: {velocidade, proximo(item)->item|null (playlist contínua),
 //        proximaUrl (só pré-baixar, legado), aoAvancar(item),
 //        aoSemProximo(item) (próximo sem MP3: parou, avisar discreto),
-//        aoMudar('tocando'|'pausado'|null)}
+//        aoMudar('tocando'|'pausado'|null),
+//        aoProgresso(item,currentTime,duration)}
 // Rejeita com e.semAudio se o 1º arquivo não existir/não tocar —
 // é o sinal para o chamador usar a voz do aparelho.
 function tocarLista(itens,opts){
@@ -404,6 +410,7 @@ function tocarLista(itens,opts){
   fila={restantes:lista.slice(1),proximo:opts.proximo||null,
    proximaUrl:opts.proximaUrl||null,aoMudar:opts.aoMudar||null,
    aoAvancar:opts.aoAvancar||null,aoSemProximo:opts.aoSemProximo||null,
+   aoProgresso:opts.aoProgresso||null,
    historico:[],atual:null,
    pendente:undefined,jaTocou:false,resolver:resolve,rejeitar:reject};
   tocarSequencia(lista[0],++sessao).catch(e=>{
@@ -418,7 +425,7 @@ function itemAtual(){return fila?fila.atual:null}
 
 window.AH={BASE,SLUGS,LIMITE,urlDevocional,urlBiblia,ligada,definirLigada,
  tocarLista,parar,alternar,estado,definirVelocidade,velocidade,prebaixar,
- espacoBytes,apagarTudo,itemAtual,pular,
+ espacoBytes,apagarTudo,itemAtual,pular,irPara,
  definirTimerMinutos,timerMinutos,timerRestanteSeg,aoTimerVencer,
  mediaSessionInfo,acionarMediaSession,
  _audio:()=>audio};
