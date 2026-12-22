@@ -1,0 +1,7 @@
+# Áudios Helio servidos temporariamente pelo próprio Pages v2-teste.
+# Arquivo pronto não muda: cache longo. Se um MP3 for regerado, trocar o
+# caminho (ex.: audios/v2/...) no BASE de audios-helio.js, senão o aparelho
+# continua com a cópia guardada.
+/audios/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *

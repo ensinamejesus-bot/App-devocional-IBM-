@@ -565,6 +565,27 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
 .vb-prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:999px;transition:width .3s}
 .vb-prog-txt{color:var(--navy);font-weight:800;font-size:.95rem;margin-top:6px}
 .vb-nota{color:var(--mut);font-size:.92rem;line-height:1.45;margin:10px 2px 0}
+.ah-apagar{width:100%;min-height:54px;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:10px}
+.ah-apagar:disabled{opacity:.45;cursor:default}
+.ah-player{flex:none;display:flex;gap:8px;width:100%;max-width:680px;margin:0 auto;padding:8px 12px 0;box-sizing:border-box;background:#fff}
+.ah-seg{flex:1;display:flex;background:#EEF2F7;border-radius:12px;padding:3px;gap:3px;min-width:0}
+.ah-seg button{flex:1;min-height:44px;border:none;border-radius:9px;background:transparent;color:var(--navy);font-size:.92rem;font-weight:800;cursor:pointer;font-family:inherit;padding:0 2px;white-space:nowrap}
+.ah-seg button.atual{background:var(--navy);color:#fff}
+.ah-pill{margin-left:6px}
+.voz-opcoes{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.voz-opcao{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;text-align:left;border:2.5px solid var(--ln);border-radius:16px;background:#fff;color:var(--tx);padding:13px 14px;cursor:pointer;font-family:inherit;box-sizing:border-box}
+.voz-opcao.atual{border-color:var(--gold);background:#FFF8E1}
+.voz-marca{flex:none;width:36px;height:36px;border-radius:999px;border:2.5px solid var(--ln);background:#fff;color:#fff;font-size:1.25rem;font-weight:900;text-align:center;line-height:33px;box-sizing:border-box}
+.voz-opcao.atual .voz-marca{background:var(--navy);border-color:var(--navy)}
+.voz-icone{flex:none;font-size:1.7rem;line-height:1}
+.voz-opcao-txt{flex:1;min-width:0}
+.voz-opcao-txt b{display:block;color:var(--navy);font-size:1.3rem;line-height:1.25}
+.voz-opcao-txt span{display:block;color:var(--mut);font-size:1rem;line-height:1.35;margin-top:2px}
+.voz-seta{flex:none;color:var(--navy);font-size:1.4rem;font-weight:900}
+.voz-nota-en{color:var(--mut);font-size:.92rem;line-height:1.4;margin:10px 2px 0}
+.ah-caixa{border:2px solid var(--ln);border-radius:16px;padding:2px 13px 13px;margin-top:16px}
+.ah-caixa .voz-rot{margin-top:12px}
+.ah-espaco{font-size:1rem;color:var(--tx)}
 </style>
 </head>
 <body>
@@ -600,7 +621,7 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
   </div>
   <article class="card">
    <div class="tag-row"><span class="tag" id="c-sem"></span>
-   <button type="button" class="btn o tts-pill" id="tts-dev" aria-label="Ouvir devocional da semana"><span aria-hidden="true">🔊</span> Ouvir</button></div>
+   <button type="button" class="btn o tts-pill" id="tts-dev" aria-label="Ouvir devocional da semana"><span aria-hidden="true">🔊</span> Ouvir</button><button type="button" class="btn o tts-pill ah-pill" id="ah-vel-dev">⏩ Normal</button><button type="button" class="btn o tts-pill ah-pill" id="ah-timer-dev">🌙 Dormir</button></div>
    <span class="pill" id="c-mes"></span>
    <h2 class="tt" id="c-tit"></h2>
    <div id="s-plano"><div class="prog" id="prog"></div><div id="c-plano"></div></div>
@@ -946,7 +967,7 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
 <div id="toast" class="noprint" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="sr-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="lb" class="lbx hide noprint" role="dialog" aria-modal="true" aria-label="Aviso ampliado"><div class="lb-top"><button type="button" id="lb-x" aria-label="Fechar janela"><span aria-hidden="true">✕</span> Fechar</button></div><div class="lb-body" id="lb-body"><img id="lb-img" class="lb-img" alt="Aviso da Igreja Batista no Moneró ampliado" role="button" tabindex="0" aria-label="Aviso ampliado. Toque duas vezes para aumentar ou reduzir"></div><p class="lb-h">Toque na imagem para aumentar ou reduzir. Arraste para mover.</p></div>
-<div id="voz-modal" class="hide noprint" role="dialog" aria-modal="true" aria-labelledby="voz-titulo"><div class="voz-folha"><div class="voz-topo"><div><h3 id="voz-titulo">🗣 Voz em português</h3><p id="voz-ajuda">Vale para a Bíblia e para o devocional. A escolha fica guardada neste aparelho e funciona sem internet.</p></div><button type="button" class="voz-x" id="voz-x" aria-label="Fechar escolha de voz">×</button></div><p class="voz-rot">Velocidade da leitura</p><div class="voz-vel" role="group" aria-label="Velocidade da leitura"><button type="button" data-voz-vel="0.85">Lenta</button><button type="button" data-voz-vel="1">Normal</button><button type="button" data-voz-vel="1.15">Rápida</button></div><div id="vb-area"></div><p class="voz-rot" id="voz-lista-rot">Vozes em português deste aparelho</p><div class="voz-lista" id="voz-lista"></div><button type="button" class="voz-fechar" id="voz-fechar">Pronto</button></div></div><div id="aviso-biblia" class="hide noprint" role="dialog" aria-modal="true" aria-labelledby="aviso-biblia-titulo"><div class="aviso-cartao"><div class="aviso-topo"><img src="icons/icon-192.png" alt=""><h3 id="aviso-biblia-titulo" tabindex="-1">📖 A Bíblia agora está dentro do app</h3></div><div class="aviso-corpo"><p>Temos uma boa notícia: agora você pode ler a Bíblia aqui mesmo, sem precisar de outro aplicativo.</p><ul><li>Toque no botão <b>Bíblia</b> e continue de onde parou.</li><li>Depois de abrir uma vez com internet, ela <b>funciona sem internet</b>: é só abrir e ler.</li><li>Tem também a versão em <b>inglês</b> e o <b>áudio</b> para ouvir o capítulo.</li><li>Você pode <b>marcar e comentar</b> os versículos. Com a conta do Google, fica tudo salvo.</li></ul><p class="aviso-nota">As traduções <b>ARA, NAA, NVI e ARC</b> continuam como antes, abrindo com internet ou pelo app YouVersion. A Bíblia do app é mais uma opção, que também funciona sem internet.</p><button type="button" class="aviso-abrir" id="aviso-biblia-abrir">📖 Abrir a Bíblia</button><button type="button" class="aviso-entendi" id="aviso-biblia-entendi">Entendi</button></div></div></div><div id="blv" class="blv hide noprint" role="dialog" aria-modal="true" aria-labelledby="blvt"><div class="blv-top"><button type="button" id="blvx" class="blv-icone" aria-label="Voltar para o devocional">‹</button><span class="blv-esp"></span><button type="button" id="blv-audio" class="blv-icone" aria-label="Ouvir este capítulo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button><button type="button" id="blv-voz" class="blv-icone blv-vozbtn" aria-label="Escolher a voz da leitura" title="Voz da leitura">🗣</button><button type="button" id="blv-buscar" class="blv-icone" aria-label="Buscar na Bíblia"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button type="button" id="blv-aa" class="blv-icone blv-aa" aria-label="Tamanho da letra" aria-expanded="false">Aa</button><button type="button" id="blv-selo" class="blv-selo" aria-haspopup="true" aria-expanded="false" aria-label="Versão da Bíblia. Toque para trocar entre Bíblia Livre e English">🌐 <span id="blv-selo-txt">Livre</span> ▾</button><div id="blv-vpop" class="hide" role="menu" aria-label="Escolher a versão da Bíblia"><button type="button" id="blv-v-pt" role="menuitem">🇧🇷 Bíblia Livre<small>Português · guardada no aparelho</small></button><button type="button" id="blv-v-en" role="menuitem">🇺🇸 English (WEB)<small>World English Bible · stored on device</small></button></div><div id="blv-zpop" class="hide"><button type="button" id="blv-zm" aria-label="Diminuir tamanho da letra">A-</button><button type="button" id="blv-zr" aria-label="Voltar para 100%">100%</button><button type="button" id="blv-zp" aria-label="Aumentar tamanho da letra">A+</button></div></div><div id="blv-body" class="blv-body"></div><div class="blv-nav"><button type="button" id="blv-play" class="blv-play" aria-label="Ouvir este capítulo">▶</button><div class="blv-pilula"><button type="button" id="blv-prev" class="blv-seta" aria-label="Capítulo anterior">‹</button><button type="button" id="blv-ref" class="blv-ref" aria-label="Escolher livro e capítulo"><span id="blvt" tabindex="-1">Bíblia Livre</span></button><button type="button" id="blv-next" class="blv-seta" aria-label="Próximo capítulo">›</button></div></div><div id="blv-folha" class="blv-folha hide"><h4 id="blv-folha-ref"></h4><p class="blv-folha-txt" id="blv-folha-txt"></p><textarea id="blv-folha-nota" class="hide" placeholder="Escreva seu comentário deste versículo…" aria-label="Comentário do versículo"></textarea><div class="blv-folha-botoes"><button type="button" id="blv-folha-marcar" class="grifo">🖍 Marcar</button><button type="button" id="blv-folha-comentar">💬 Comentar</button><button type="button" id="blv-folha-salvar" class="pri hide">Salvar</button><button type="button" id="blv-folha-remover" class="perigo hide">Remover</button><button type="button" id="blv-folha-fechar">Fechar</button></div></div><div id="blv-picker" class="blv-picker hide"><div class="blv-picker-top"><button type="button" id="blv-picker-x" aria-label="Voltar">‹</button><h3 id="blv-picker-titulo">Escolher livro</h3></div><div id="blv-picker-body" class="blv-picker-body"></div></div></div>
+<div id="voz-modal" class="hide noprint" role="dialog" aria-modal="true" aria-labelledby="voz-titulo"><div class="voz-folha"><div class="voz-topo"><div><h3 id="voz-titulo">🗣 Voz da leitura</h3><p id="voz-ajuda">Escolha uma voz. A escolha fica guardada neste aparelho.</p></div><button type="button" class="voz-x" id="voz-x" aria-label="Fechar escolha de voz">×</button></div><div id="vb-area"></div><div id="voz-lista-wrap" class="hide"><p class="voz-rot" id="voz-lista-rot">Vozes deste aparelho</p><div class="voz-lista" id="voz-lista"></div></div><p class="voz-rot">Velocidade da leitura</p><div class="voz-vel" role="group" aria-label="Velocidade da leitura"><button type="button" data-voz-vel="0.85">Lenta</button><button type="button" data-voz-vel="1">Normal</button><button type="button" data-voz-vel="1.15">Rápida</button></div><div id="ah-extras"></div><button type="button" class="voz-fechar" id="voz-fechar">Pronto</button></div></div><div id="aviso-biblia" class="hide noprint" role="dialog" aria-modal="true" aria-labelledby="aviso-biblia-titulo"><div class="aviso-cartao"><div class="aviso-topo"><img src="icons/icon-192.png" alt=""><h3 id="aviso-biblia-titulo" tabindex="-1">📖 A Bíblia agora está dentro do app</h3></div><div class="aviso-corpo"><p>Temos uma boa notícia: agora você pode ler a Bíblia aqui mesmo, sem precisar de outro aplicativo.</p><ul><li>Toque no botão <b>Bíblia</b> e continue de onde parou.</li><li>Depois de abrir uma vez com internet, ela <b>funciona sem internet</b>: é só abrir e ler.</li><li>Tem também a versão em <b>inglês</b> e o <b>áudio</b> para ouvir o capítulo.</li><li>Você pode <b>marcar e comentar</b> os versículos. Com a conta do Google, fica tudo salvo.</li></ul><p class="aviso-nota">As traduções <b>ARA, NAA, NVI e ARC</b> continuam como antes, abrindo com internet ou pelo app YouVersion. A Bíblia do app é mais uma opção, que também funciona sem internet.</p><button type="button" class="aviso-abrir" id="aviso-biblia-abrir">📖 Abrir a Bíblia</button><button type="button" class="aviso-entendi" id="aviso-biblia-entendi">Entendi</button></div></div></div><div id="blv" class="blv hide noprint" role="dialog" aria-modal="true" aria-labelledby="blvt"><div class="blv-top"><button type="button" id="blvx" class="blv-icone" aria-label="Voltar para o devocional">‹</button><span class="blv-esp"></span><button type="button" id="blv-audio" class="blv-icone" aria-label="Ouvir este capítulo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button><button type="button" id="blv-voz" class="blv-icone blv-vozbtn" aria-label="Escolher a voz da leitura" title="Voz da leitura">🗣</button><button type="button" id="blv-buscar" class="blv-icone" aria-label="Buscar na Bíblia"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button><button type="button" id="blv-aa" class="blv-icone blv-aa" aria-label="Tamanho da letra" aria-expanded="false">Aa</button><button type="button" id="blv-selo" class="blv-selo" aria-haspopup="true" aria-expanded="false" aria-label="Versão da Bíblia. Toque para trocar entre Bíblia Livre e English">🌐 <span id="blv-selo-txt">Livre</span> ▾</button><div id="blv-vpop" class="hide" role="menu" aria-label="Escolher a versão da Bíblia"><button type="button" id="blv-v-pt" role="menuitem">🇧🇷 Bíblia Livre<small>Português · guardada no aparelho</small></button><button type="button" id="blv-v-en" role="menuitem">🇺🇸 English (WEB)<small>World English Bible · stored on device</small></button></div><div id="blv-zpop" class="hide"><button type="button" id="blv-zm" aria-label="Diminuir tamanho da letra">A-</button><button type="button" id="blv-zr" aria-label="Voltar para 100%">100%</button><button type="button" id="blv-zp" aria-label="Aumentar tamanho da letra">A+</button></div></div><div id="blv-body" class="blv-body"></div><div class="ah-player noprint"><div class="ah-seg" role="group" aria-label="Velocidade da leitura"><button type="button" data-ah-vel="0.85">Lenta</button><button type="button" data-ah-vel="1">Normal</button><button type="button" data-ah-vel="1.15">Rápida</button></div><div class="ah-seg" role="group" aria-label="Temporizador para dormir"><button type="button" data-ah-timer="0">🌙 Não</button><button type="button" data-ah-timer="15">15 min</button><button type="button" data-ah-timer="30">30 min</button></div></div><div class="blv-nav"><button type="button" id="blv-play" class="blv-play" aria-label="Ouvir este capítulo">▶</button><div class="blv-pilula"><button type="button" id="blv-prev" class="blv-seta" aria-label="Capítulo anterior">‹</button><button type="button" id="blv-ref" class="blv-ref" aria-label="Escolher livro e capítulo"><span id="blvt" tabindex="-1">Bíblia Livre</span></button><button type="button" id="blv-next" class="blv-seta" aria-label="Próximo capítulo">›</button></div></div><div id="blv-folha" class="blv-folha hide"><h4 id="blv-folha-ref"></h4><p class="blv-folha-txt" id="blv-folha-txt"></p><textarea id="blv-folha-nota" class="hide" placeholder="Escreva seu comentário deste versículo…" aria-label="Comentário do versículo"></textarea><div class="blv-folha-botoes"><button type="button" id="blv-folha-marcar" class="grifo">🖍 Marcar</button><button type="button" id="blv-folha-comentar">💬 Comentar</button><button type="button" id="blv-folha-salvar" class="pri hide">Salvar</button><button type="button" id="blv-folha-remover" class="perigo hide">Remover</button><button type="button" id="blv-folha-fechar">Fechar</button></div></div><div id="blv-picker" class="blv-picker hide"><div class="blv-picker-top"><button type="button" id="blv-picker-x" aria-label="Voltar">‹</button><h3 id="blv-picker-titulo">Escolher livro</h3></div><div id="blv-picker-body" class="blv-picker-body"></div></div></div>
 <div id="vm" class="vm hide noprint" role="dialog" aria-modal="true" aria-labelledby="vmt"><div class="vmc"><h3 id="vmt" tabindex="-1"></h3><div id="vmb"></div><button type="button" id="vmx" class="vmcancel">Cancelar / Fechar</button></div></div>
 <div id="cm" class="vm hide noprint" role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="vmc"><h3 id="cmt" tabindex="-1"><span aria-hidden="true">📅</span> Ir para o dia</h3>
  <div><label>Dia (1 a 365): <input type="number" id="dj" min="1" max="365" inputmode="numeric"></label> <button class="sm" id="dgo" aria-label="Ir para o dia digitado">Ir</button></div>
@@ -1283,7 +1304,7 @@ function vozDetalhe(v,idioma){
  return base+(v.localService?' · guardada no aparelho':' · pode precisar de internet');
 }
 function vozPararTudo(){
- try{if(window.VB)VB.parar()}catch(e){}
+ try{if(window.AH)AH.parar()}catch(e){}
  try{if(typeof ttsParar==='function')ttsParar()}catch(e){}
  try{if(typeof blPararAudio==='function')blPararAudio()}catch(e){}
  try{if(TTS.ok)speechSynthesis.cancel()}catch(e){}
@@ -1299,14 +1320,18 @@ function vozTestar(v,idioma){
 }
 function vozRender(){
  const listaEl=$('voz-lista');if(!listaEl)return;
- try{vbRender()}catch(e){}
+ try{ahRender()}catch(e){}
  const idioma=vozModalIdioma==='en'?'en':'pt',en=idioma==='en';
- const tit=$('voz-titulo');if(tit)tit.textContent=en?'🗣 Voz em inglês':'🗣 Voz em português';
+ const tit=$('voz-titulo');if(tit)tit.textContent=en?'🗣 Voz em inglês':'🗣 Voz da leitura';
  const ajuda=$('voz-ajuda');
  if(ajuda)ajuda.textContent=en
-  ?'Vale para a Bíblia em inglês (English). A escolha fica guardada neste aparelho, separada da voz em português, e funciona sem internet.'
-  :'Vale para a Bíblia Livre e para o devocional. A escolha fica guardada neste aparelho, separada da voz em inglês, e funciona sem internet.';
- const rot=$('voz-lista-rot');if(rot)rot.textContent=en?'Voz em inglês (EUA) deste aparelho':'Voz em português do Brasil deste aparelho';
+  ?'Para a Bíblia em inglês. Fica guardada neste aparelho.'
+  :'Escolha uma voz. A escolha fica guardada neste aparelho.';
+ const rot=$('voz-lista-rot');if(rot)rot.textContent=en?'Vozes em inglês (EUA) deste aparelho':'Vozes deste aparelho';
+ // A lista de vozes do aparelho só abre quando ela é a escolhida
+ // (em inglês ela é sempre a voz da leitura; a Helio lê só português).
+ const wrap=$('voz-lista-wrap');
+ if(wrap)wrap.classList.toggle('hide',!(en||!(window.AH&&AH.ligada())));
  document.querySelectorAll('[data-voz-vel]').forEach(b=>{
   const atual=parseFloat(b.dataset.vozVel)===vozVelocidade();
   b.classList.toggle('atual',atual);b.setAttribute('aria-pressed',String(atual));
@@ -1335,20 +1360,15 @@ function vozRender(){
   b.textContent=soUma?nomeAmigavel.replace(/^Voz \d+ — /,''):nomeAmigavel;
   const detalhe=document.createElement('span');
   detalhe.textContent=vozDetalhe(v,idioma);
-  let caixa;
-  if(soUma){
-   caixa=document.createElement('div');caixa.className='voz-escolher';
-   caixa.append(b,detalhe);
-  }else{
-   caixa=document.createElement('button');caixa.type='button';caixa.className='voz-escolher';
-   caixa.setAttribute('aria-pressed',String(v===atual));
-   caixa.append(b,detalhe);
-   caixa.onclick=()=>{
-    try{if(window.VB)VB.usar(null)}catch(e){}
-    try{localStorage.setItem(VOZ_CHAVES[idioma],JSON.stringify({voiceURI:v.voiceURI||'',name:v.name||'',lang:vozLang(v)}))}catch(e){}
-    vozRender();vozTestar(v,idioma);
-   };
-  }
+  // mesmo com uma voz só, dá para tocar nela p/ confirmar e ouvir o teste
+  const caixa=document.createElement('button');caixa.type='button';caixa.className='voz-escolher';
+  caixa.setAttribute('aria-pressed',String(v===atual));
+  caixa.append(b,detalhe);
+  caixa.onclick=()=>{
+   try{if(idioma!=='en'&&window.AH)AH.definirLigada(false)}catch(e){}
+   try{localStorage.setItem(VOZ_CHAVES[idioma],JSON.stringify({voiceURI:v.voiceURI||'',name:v.name||'',lang:vozLang(v)}))}catch(e){}
+   vozRender();vozTestar(v,idioma);
+  };
   const testar=document.createElement('button');testar.type='button';testar.className='voz-testar';
   testar.innerHTML='▶<br>Ouvir teste';testar.setAttribute('aria-label','Ouvir teste da '+nomeAmigavel);
   testar.onclick=()=>vozTestar(v,idioma);
@@ -1369,7 +1389,9 @@ document.querySelectorAll('[data-voz-vel]').forEach(b=>{
  b.onclick=()=>{
   try{localStorage.setItem(VOZ_VEL_CHAVE,b.dataset.vozVel)}catch(e){}
   vozRender();
-  const atual=vozAtual(vozModalIdioma);if(atual)vozTestar(atual,vozModalIdioma);
+  try{if(window.AH)AH.definirVelocidade(parseFloat(b.dataset.vozVel))}catch(e){}
+  try{ahUIAtualiza()}catch(e){}
+  const atual=vozAtual(vozModalIdioma);const aparelho=vozModalIdioma==='en'||!(window.AH&&AH.ligada());if(atual&&aparelho&&!(window.AH&&AH.estado()))vozTestar(atual,vozModalIdioma);
  };
 });
 $('voz-x').onclick=vozFechar;
@@ -1435,7 +1457,7 @@ function ttsPartes(txt,max){
  return r;
 }
 function ttsParar(){
- try{if(window.VB)VB.parar()}catch(e){}
+ try{if(window.AH)AH.parar()}catch(e){}
  TTS.sessao++;clearTimeout(TTS.wd);TTS.ativo=null;TTS.cur=null;
  if(TTS.ok){try{const s=window.speechSynthesis;if(s.speaking||s.pending||s.paused)s.cancel()}catch(e){}}
  ttsBotao('dev',false);ttsBotao('est',false);
@@ -1445,14 +1467,40 @@ function ttsFim(sessao){
  clearTimeout(TTS.wd);TTS.ativo=null;TTS.cur=null;
  ttsBotao('dev',false);ttsBotao('est',false);
 }
+function ttsBotaoHelio(est){
+ const b=$('tts-dev');if(!b||!est)return;
+ b.textContent='';
+ const sp=document.createElement('span');sp.setAttribute('aria-hidden','true');
+ sp.textContent=est==='pausado'?'▶️':'⏸️';
+ b.append(sp,' '+(est==='pausado'?'Continuar':'Pausar'));
+ b.setAttribute('aria-label',est==='pausado'?'Continuar a leitura do devocional':'Pausar a leitura do devocional');
+}
 function ttsFalar(k,texto){
  const partes=ttsPartes(ttsLimpa(texto));
  if(!partes.length){toast('Não há texto para ler.');return}
- if(window.VB&&VB.pronta('pt')){
-  ttsParar();const sessaoVB=TTS.sessao;TTS.ativo=k;TTS.wi=wi;ttsBotao(k,true);
-  VB.falar(partes,'pt',vozVelocidade()).then(()=>ttsFim(sessaoVB)).catch(()=>{
-   if(sessaoVB!==TTS.sessao)return;
-   toast('A voz bonita não funcionou agora. Lendo com a voz do aparelho.',6000);
+ if(k==='dev'&&window.AH&&AH.ligada()){
+  const sem=(data[wi]&&data[wi].s)||(wi+1);
+  const itemDev=s=>{const w=data.find(x=>x.s===s);
+   return {url:AH.urlDevocional(s),chave:'dev-'+s,semana:s,
+    titulo:'Devocional semana '+s+(w&&w.t?' — '+w.t:''),subtitulo:'Devocional IBM'}};
+  ttsParar();const sessaoAH=TTS.sessao;TTS.ativo=k;TTS.wi=wi;ttsBotao(k,true);ttsBotaoHelio('tocando');
+  AH.tocarLista([itemDev(sem)],{
+   velocidade:vozVelocidade(),
+   // playlist: terminou a semana, continua sozinho para a próxima (até a 52)
+   proximo:item=>item.semana<52?itemDev(item.semana+1):null,
+   aoAvancar:item=>{
+    if(sessaoAH!==TTS.sessao||TTS.wi===item.semana-1)return;
+    TTS.wi=item.semana-1;wi=item.semana-1;show();ttsBotaoHelio(AH.estado()||'tocando');
+   },
+   aoSemProximo:item=>{if(sessaoAH===TTS.sessao)
+    toast('O áudio da semana '+item.semana+' ainda não está disponível. A leitura parou aqui.')},
+   aoMudar:est=>{
+    if(sessaoAH!==TTS.sessao)return;
+    if(est)ttsBotaoHelio(est);else ttsFim(sessaoAH);
+   }
+  }).then(()=>ttsFim(sessaoAH)).catch(()=>{
+   if(sessaoAH!==TTS.sessao)return;
+   toast(navigator.onLine?'Áudio da voz Helio ainda não disponível. Lendo com a voz do aparelho.':'Sem internet e sem o áudio guardado. Lendo com a voz do aparelho.',6000);
    ttsFalarAparelho(k,partes);
   });
   return;
@@ -1513,6 +1561,7 @@ function ttsEstudo(){
 }
 if(!TTS.ok){$('tts-dev').classList.add('hide');$('est-ouvir').classList.add('hide')}
 $('tts-dev').onclick=()=>{
+ if(TTS.ativo==='dev'&&window.AH&&AH.estado()){ttsBotaoHelio(AH.alternar());return}
  if(TTS.ativo==='dev'){ttsParar();return}
  const t=ttsDevocional();
  if(!t){toast('Esta semana ainda não tem devocional para ouvir.');return}
@@ -1989,20 +2038,38 @@ function blBuscaAbrir(){
 }
 $('blv-buscar').onclick=blBuscaAbrir;
 // Áudio do capítulo: reaproveita a leitura em voz alta do app (voz do aparelho)
-let blAudio={falando:false,sessao:0};
+let blAudio={falando:false,pausado:false,sessao:0};
 function blAudioBotoes(){
- const rot=blAudio.falando?'⏸':'▶';
+ const rot=(blAudio.falando&&!blAudio.pausado)?'⏸':'▶';
  $('blv-play').textContent=rot;
- $('blv-audio').setAttribute('aria-label',blAudio.falando?'Pausar a leitura do capítulo':'Ouvir este capítulo');
- $('blv-play').setAttribute('aria-label',blAudio.falando?'Pausar a leitura do capítulo':'Ouvir este capítulo');
+ const rotulo=blAudio.falando?(blAudio.pausado?'Continuar a leitura do capítulo':'Pausar a leitura do capítulo'):'Ouvir este capítulo';
+ $('blv-audio').setAttribute('aria-label',rotulo);
+ $('blv-play').setAttribute('aria-label',rotulo);
 }
 function blPararAudio(){
- try{if(window.VB)VB.parar()}catch(e){}
- blAudio.sessao++;blAudio.falando=false;
+ if(typeof blSeguindoPlaylist!=='undefined'&&blSeguindoPlaylist)return;
+ try{if(window.AH)AH.parar()}catch(e){}
+ blAudio.sessao++;blAudio.falando=false;blAudio.pausado=false;
  try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}
  if($('blv-play'))blAudioBotoes();
 }
+let blSeguindoPlaylist=false;
+function blItemAH(sig,cap){
+ return {url:AH.urlBiblia(sig,cap),chave:sig+'-'+cap,sig:sig,cap:cap,
+  titulo:blNome(sig)+' '+cap,subtitulo:'Bíblia Livre'};
+}
+// Playlist: próximo capítulo, virando o livro (Salmos 150 -> Provérbios 1)
+function blProximoAH(item){
+ if(!blDados||!window.AH||!item)return null;
+ const ordem=blDados.ordem;let idx=ordem.indexOf(item.sig),cap=item.cap+1;
+ while(idx>=0&&idx<ordem.length&&cap>(blDados.livros[ordem[idx]]||[]).length){idx++;cap=1}
+ if(idx<0||idx>=ordem.length)return null;
+ return blItemAH(ordem[idx],cap);
+}
 function blOuvir(){
+ if(blAudio.falando&&window.AH&&AH.estado()){
+  blAudio.pausado=AH.alternar()==='pausado';blAudioBotoes();return;
+ }
  if(blAudio.falando){blPararAudio();return}
  if(!blDados||!blAtual)return;
  const en=blVersao==='en';
@@ -2014,17 +2081,38 @@ function blOuvir(){
  });
  const texto=partes.join(' ');
  const trechos=en?ttsPartes(texto):((typeof ttsPartes==='function'&&typeof ttsLimpa==='function')?ttsPartes(ttsLimpa(texto)):[texto]);
- if(window.VB&&VB.pronta(en?'en':'pt')){
-  blAudio.falando=true;blAudioBotoes();
-  const sessaoVB=++blAudio.sessao;
-  VB.falar(trechos,en?'en':'pt',vozVelocidade()).then(()=>{
-   if(sessaoVB===blAudio.sessao){blAudio.falando=false;blAudioBotoes()}
-  }).catch(()=>{
-   if(sessaoVB!==blAudio.sessao)return;
-   toast('A voz bonita não funcionou agora. Lendo com a voz do aparelho.',6000);
-   blAudio.falando=false;blOuvirAparelho(en,trechos);
-  });
-  return;
+ if(!en&&window.AH&&AH.ligada()){
+  const itens=caps.map(cap=>blItemAH(blAtual.sig,cap)).filter(x=>x.url);
+  if(itens.length){
+   blAudio.falando=true;blAudio.pausado=false;blAudioBotoes();
+   const sessaoAH=++blAudio.sessao;
+   AH.tocarLista(itens,{
+    velocidade:vozVelocidade(),
+    proximo:blProximoAH,
+    aoAvancar:item=>{
+     if(sessaoAH!==blAudio.sessao||!item.sig)return;
+     if(blAtual&&blAtual.sig===item.sig&&blAtual.ini===item.cap&&blAtual.fim===item.cap)return;
+     // a tela acompanha a playlist sem parar o áudio
+     blSeguindoPlaylist=true;
+     try{blRender(item.sig,[item.cap],null)}finally{blSeguindoPlaylist=false}
+     blAudio.falando=true;blAudio.pausado=AH.estado()==='pausado';blAudioBotoes();
+    },
+    aoSemProximo:item=>{if(sessaoAH===blAudio.sessao)
+     toast('O áudio de '+item.titulo+' ainda não está disponível. A leitura parou aqui.')},
+    aoMudar:est=>{
+     if(sessaoAH!==blAudio.sessao)return;
+     if(!est){blAudio.falando=false;blAudio.pausado=false;blAudioBotoes();return}
+     blAudio.pausado=est==='pausado';blAudioBotoes();
+    }
+   }).then(()=>{
+    if(sessaoAH===blAudio.sessao){blAudio.falando=false;blAudio.pausado=false;blAudioBotoes()}
+   }).catch(()=>{
+    if(sessaoAH!==blAudio.sessao)return;
+    toast(navigator.onLine?'Áudio da voz Helio ainda não disponível para este capítulo. Lendo com a voz do aparelho.':'Sem internet e sem o áudio guardado. Lendo com a voz do aparelho.',6000);
+    blAudio.falando=false;blAudio.pausado=false;blOuvirAparelho(en,trechos);
+   });
+   return;
+  }
  }
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('Seu aparelho não oferece leitura em voz alta.');return}
  blOuvirAparelho(en,trechos);
@@ -3599,95 +3687,166 @@ if('serviceWorker' in navigator){
 })();
 </script>
 
-<script src="vozes-bonitas.js"></script>
+<script src="audios-helio.js"></script>
 <script>
-// ===== Telinha das vozes bonitas (dentro de Voz da leitura) =====
-function vbRender(){
- const area=$('vb-area');if(!area||!window.VB)return;
- const en=vozModalIdioma==='en';
- area.textContent='';
- const tit=document.createElement('p');tit.className='voz-rot';
- tit.textContent=en?'Vozes bonitas (baixar no aparelho)':'✨ Vozes bonitas (baixar no aparelho)';
- const aviso=document.createElement('div');aviso.className='vb-aviso';
- aviso.innerHTML='<b>Baixe uma vez, ouça sempre.</b> Depois de baixar, a voz fica guardada neste aparelho e funciona <b>sem internet</b>. Ouça o teste antes de baixar.';
- area.append(tit,aviso);
- if(en){
-  const nota=document.createElement('p');nota.className='vb-nota';
-  nota.textContent='Para o inglês, as vozes Dora, Alex e Santa (Kokoro) também leem em inglês. As vozes Faber, Cadu, Jeff e Edresson são só para português.';
-  area.append(nota);
+// ===== Telinha Voz da leitura: duas opções grandes =====
+// 🎙 Voz do app (Helio), marcada por padrão, ou 📱 Voz do aparelho —
+// a lista de vozes do aparelho só abre ao tocar nela; escolhendo a
+// Helio, a lista recolhe. Em inglês a leitura é sempre a voz do
+// aparelho (a Helio lê só português). Abaixo das opções, sem poluir:
+// velocidade (no HTML), temporizador para dormir e áudios guardados.
+function ahRender(){
+ const area=$('vb-area'),extras=$('ah-extras');if(!area||!window.AH)return;
+ const en=vozModalIdioma==='en',ligada=AH.ligada();
+ area.textContent='';if(extras)extras.textContent='';
+ const opcoes=document.createElement('div');opcoes.className='voz-opcoes';
+ opcoes.setAttribute('role','group');opcoes.setAttribute('aria-label','Escolher a voz da leitura');
+ function opcao(tipo,icone,titulo,detalhe,atual,aoTocar){
+  const b=document.createElement('button');b.type='button';
+  b.className='voz-opcao'+(atual?' atual':'');b.dataset.vozOpcao=tipo;
+  b.setAttribute('aria-pressed',String(atual));
+  const marca=document.createElement('span');marca.className='voz-marca';
+  marca.setAttribute('aria-hidden','true');marca.textContent=atual?'✓':'';
+  const textos=document.createElement('span');textos.className='voz-opcao-txt';
+  const t=document.createElement('b');t.textContent=titulo;
+  const d=document.createElement('span');d.textContent=detalhe;
+  const ic=document.createElement('span');ic.className='voz-icone';
+  ic.setAttribute('aria-hidden','true');ic.textContent=icone;
+  textos.append(t,d);b.append(marca,ic,textos);
+  if(tipo==='aparelho'&&!en){
+   const seta=document.createElement('span');seta.className='voz-seta';
+   seta.setAttribute('aria-hidden','true');seta.textContent=atual?'▾':'▸';
+   b.append(seta);
+  }
+  b.onclick=aoTocar;return b;
  }
- const lista=document.createElement('div');lista.className='voz-lista';lista.style.marginTop='10px';
- let separouPiper=false;
- VB.VOZES.forEach(v=>{
-  if(v.motor==='piper'&&!separouPiper){separouPiper=true;
-   const sep=document.createElement('p');sep.className='vb-nota';
-   sep.textContent='Outras vozes (Piper) — baixe só se quiser comparar:';
-   lista.append(sep);
-  }
-  const baixada=VB.estaBaixada(v),usando=VB.escolhidaId()===v.id&&baixada;
-  const item=document.createElement('div');item.className='vb-item'+(usando?' atual':'');
-  const nome=document.createElement('div');nome.className='vb-nome';
-  nome.textContent=v.nome+(usando?'  ✓ usando esta':'');
-  const det=document.createElement('div');det.className='vb-det';
-  det.textContent='Voz '+v.genero+(v.motor==='kokoro'?' · ⭐ Recomendada · Kokoro (as 3 vêm juntas num download só de 92 MB)':' · Piper · português');
-  const botoes=document.createElement('div');botoes.className='vb-botoes';
-  const teste=document.createElement('button');teste.type='button';teste.className='vb-teste';
-  teste.textContent='▶ Ouvir teste';teste.setAttribute('aria-label','Ouvir teste da voz '+v.nome);
-  teste.onclick=()=>VB.ouvirAmostra(v,teste);
-  botoes.append(teste);
-  if(baixada){
-   const est=document.createElement('span');est.className='vb-estado';est.textContent='✓ Baixada';
-   botoes.append(est);
-   if(!usando){
-    const usar=document.createElement('button');usar.type='button';usar.className='vb-usar';
-    usar.textContent='Usar esta';
-    usar.onclick=()=>{VB.usar(v);vozRender();toast('Agora a leitura usa a voz '+v.nome+'.',5000)};
-    botoes.append(usar);
-   }
-   const apagar=document.createElement('button');apagar.type='button';apagar.className='vb-apagar';
-   apagar.textContent='Apagar';
-   apagar.setAttribute('aria-label','Apagar a voz '+v.nome+' deste aparelho');
-   apagar.onclick=async()=>{
-    if(!confirm('Apagar a voz '+v.nome+' deste aparelho? Você pode baixar de novo depois.'))return;
-    apagar.disabled=true;apagar.textContent='Apagando…';
-    try{await VB.apagar(v);toast('Voz '+v.nome+' apagada.',4000)}catch(e){toast('Não foi possível apagar agora.',5000)}
-    vozRender();
-   };
-   botoes.append(apagar);
-  }else{
-   const baixar=document.createElement('button');baixar.type='button';baixar.className='vb-baixar';
-   baixar.textContent='⬇ Baixar · '+v.mb+' MB';
-   baixar.onclick=async()=>{
-    if(VB.baixando){toast('Já tem uma voz baixando. Espera terminar.',5000);return}
-    if(!navigator.onLine){toast('Sem internet agora. Conecte para baixar a voz.',6000);return}
-    if(!confirm('Baixar a voz '+v.nome+' ('+v.mb+' MB) neste aparelho?\n\nUse Wi-Fi se puder. Depois de baixar, ela funciona sem internet.'))return;
-    baixar.disabled=true;baixar.textContent='Baixando…';
-    const prog=document.createElement('div');prog.className='vb-prog';
-    const barra=document.createElement('i');prog.append(barra);
-    const ptxt=document.createElement('div');ptxt.className='vb-prog-txt';ptxt.textContent='Baixando a voz '+v.nome+'… 0%';
-    item.append(prog,ptxt);
-    try{
-     await VB.baixar(v,p=>{const pc=Math.round(p*100);barra.style.width=pc+'%';ptxt.textContent='Baixando a voz '+v.nome+'… '+pc+'%'});
-     VB.usar(v);
-     toast('Voz '+v.nome+' baixada! A leitura já usa esta voz.',6000);
-    }catch(e){
-     toast('Não foi possível baixar a voz '+v.nome+'. Confira a internet e tente de novo.',7000);
-    }
-    vozRender();
-   };
-   botoes.append(baixar);
-  }
-  item.append(nome,det,botoes);lista.append(item);
+ if(!en)opcoes.append(opcao('helio','🎙','Voz do app (Helio)',
+  'Recomendada · lê o devocional e a Bíblia',ligada,()=>{
+   if(AH.ligada())return;
+   AH.definirLigada(true);vozRender();
+   toast('🎙 Voz do app (Helio) escolhida. Toque em Ouvir para escutar.',4500);
+  }));
+ opcoes.append(opcao('aparelho','📱','Voz do aparelho',
+  en?'Lê a Bíblia em inglês':'As vozes que já estão no celular',
+  en?true:!ligada,()=>{
+   if(en||!AH.ligada())return;
+   AH.definirLigada(false);vozRender();
+   toast('📱 Voz do aparelho escolhida. Escolha uma voz na lista abaixo.',4500);
+  }));
+ area.append(opcoes);
+ const notaEn=document.createElement('p');notaEn.className='voz-nota-en';
+ notaEn.textContent=en
+  ?'A voz Helio lê só em português. Em inglês, a leitura usa a voz do aparelho.'
+  :'Em inglês, a leitura usa a voz do aparelho.';
+ area.append(notaEn);
+ if(!extras)return;
+ const rotTimer=document.createElement('p');rotTimer.className='voz-rot';
+ rotTimer.textContent='🌙 Temporizador para dormir';
+ const segTimer=document.createElement('div');segTimer.className='voz-vel';
+ segTimer.setAttribute('role','group');segTimer.setAttribute('aria-label','Temporizador para dormir');
+ [[0,'Desligado'],[15,'15 min'],[30,'30 min']].forEach(([min,rot])=>{
+  const b=document.createElement('button');b.type='button';
+  b.dataset.ahTimer=String(min);b.textContent=rot;
+  segTimer.append(b);
  });
- area.append(lista);
- const nota2=document.createElement('p');nota2.className='vb-nota';
- nota2.textContent='Sem baixar nada, a leitura continua com a voz do aparelho, como antes. Apagar uma voz libera o espaço dela no celular.';
- area.append(nota2);
- if(!vbRender._atualizou){
-  vbRender._atualizou=true;
-  VB.atualizarBaixadas().then(()=>{if(!$('voz-modal').classList.contains('hide'))vozRender()});
+ extras.append(rotTimer,segTimer);
+ const restante=AH.timerRestanteSeg();
+ if(restante>0){
+  const notaTimer=document.createElement('p');notaTimer.className='vb-nota';
+  notaTimer.textContent='Ligado: a leitura pausa sozinha em cerca de '+Math.max(1,Math.round(restante/60))+' min.';
+  extras.append(notaTimer);
  }
+ const caixa=document.createElement('div');caixa.className='ah-caixa';
+ const rotEspaco=document.createElement('p');rotEspaco.className='voz-rot';
+ rotEspaco.textContent='Áudios guardados';
+ const espaco=document.createElement('p');espaco.className='vb-nota ah-espaco';
+ espaco.textContent='Conferindo o espaço usado…';
+ const apagar=document.createElement('button');apagar.type='button';
+ apagar.className='vb-apagar ah-apagar';apagar.textContent='Apagar áudios guardados';
+ apagar.disabled=true;
+ apagar.onclick=async()=>{
+  if(!confirm('Apagar os áudios guardados neste aparelho?\n\nEles baixam de novo sozinhos quando você tocar em Ouvir com internet.'))return;
+  apagar.disabled=true;apagar.textContent='Apagando…';
+  try{await AH.apagarTudo();toast('Áudios guardados apagados.',4000)}
+  catch(e){toast('Não foi possível apagar agora.',5000)}
+  vozRender();
+ };
+ const nota=document.createElement('p');nota.className='vb-nota';
+ nota.textContent='Máximo de cerca de 50 MB: os mais antigos sem uso saem sozinhos. Apagar aqui só libera espaço — não muda a voz escolhida.';
+ caixa.append(rotEspaco,espaco,apagar,nota);extras.append(caixa);
+ AH.espacoBytes().then(bytes=>{
+  if(!espaco.isConnected)return;
+  const mb=(bytes/1048576).toFixed(1).replace('.',',');
+  espaco.textContent=bytes>0
+   ?'Usando '+mb+' MB de cerca de 50 MB neste aparelho.'
+   :'Nenhum áudio guardado ainda neste aparelho.';
+  apagar.disabled=!(bytes>0);
+ }).catch(()=>{if(espaco.isConnected)espaco.textContent='Não foi possível conferir o espaço usado.'});
+ ahUIAtualiza();
 }
+// ===== Controles do player: velocidade + temporizador (visíveis) =====
+// Barra do leitor da Bíblia (segmentados) e selinhos ao lado do Ouvir
+// do devocional (toque alterna). Tudo sincronizado com a telinha.
+const AH_VEL_ROT={'0.85':'Lenta','1':'Normal','1.15':'Rápida'};
+function ahUIAtualiza(){
+ if(!window.AH)return;
+ const vel=String(vozVelocidade()),min=AH.timerMinutos();
+ document.querySelectorAll('[data-ah-vel]').forEach(b=>{
+  const atual=b.dataset.ahVel===vel;
+  b.classList.toggle('atual',atual);b.setAttribute('aria-pressed',String(atual));
+ });
+ document.querySelectorAll('[data-ah-timer]').forEach(b=>{
+  const atual=parseFloat(b.dataset.ahTimer)===min;
+  b.classList.toggle('atual',atual);b.setAttribute('aria-pressed',String(atual));
+ });
+ const bv=$('ah-vel-dev');
+ if(bv){bv.textContent='⏩ '+(AH_VEL_ROT[vel]||'Normal');
+  bv.setAttribute('aria-label','Velocidade da leitura: '+(AH_VEL_ROT[vel]||'Normal')+'. Toque para trocar.')}
+ const bt=$('ah-timer-dev');
+ if(bt){bt.textContent=min>0?'🌙 '+min+' min':'🌙 Dormir';
+  bt.setAttribute('aria-label',min>0?'Temporizador para dormir ligado: '+min+' minutos. Toque para trocar.':'Temporizador para dormir desligado. Toque para ligar.')}
+}
+function ahDefinirVelocidade(v){
+ try{localStorage.setItem(VOZ_VEL_CHAVE,String(v))}catch(e){}
+ try{if(window.AH)AH.definirVelocidade(v)}catch(e){}
+ ahUIAtualiza();
+ document.querySelectorAll('[data-voz-vel]').forEach(b=>{
+  const atual=parseFloat(b.dataset.vozVel)===v;
+  b.classList.toggle('atual',atual);b.setAttribute('aria-pressed',String(atual));
+ });
+}
+function ahDefinirTimer(min){
+ if(!window.AH)return;
+ AH.definirTimerMinutos(min);
+ ahUIAtualiza();
+ toast(min>0?'🌙 Temporizador ligado: a leitura pausa em '+min+' min.':'Temporizador para dormir desligado.',4500);
+}
+document.addEventListener('click',e=>{
+ const bv=e.target.closest&&e.target.closest('[data-ah-vel]');
+ if(bv){ahDefinirVelocidade(parseFloat(bv.dataset.ahVel));return}
+ const bt=e.target.closest&&e.target.closest('[data-ah-timer]');
+ if(bt){ahDefinirTimer(parseFloat(bt.dataset.ahTimer));return}
+});
+{const bv=$('ah-vel-dev');if(bv)bv.onclick=()=>{
+ const ordem=[0.85,1,1.15],i=ordem.indexOf(vozVelocidade());
+ ahDefinirVelocidade(ordem[(i+1)%ordem.length]);
+ toast('Velocidade: '+AH_VEL_ROT[String(vozVelocidade())]+'.',3500);
+}}
+{const bt=$('ah-timer-dev');if(bt)bt.onclick=()=>{
+ const ordem=[0,15,30],i=ordem.indexOf(window.AH?AH.timerMinutos():0);
+ ahDefinirTimer(ordem[(i+1)%ordem.length]);
+}}
+if(window.AH)AH.aoTimerVencer(()=>{
+ ahUIAtualiza();
+ if(AH.estado()){
+  toast('🌙 Temporizador: leitura pausada. Toque em Continuar quando quiser.',7000);
+ }else if(typeof blAudio!=='undefined'&&blAudio.falando){
+  blPararAudio();toast('🌙 Temporizador: leitura encerrada.',7000);
+ }else if(typeof TTS!=='undefined'&&TTS.ativo){
+  ttsParar();toast('🌙 Temporizador: leitura encerrada.',7000);
+ }
+});
+ahUIAtualiza();
 </script>
 </body>
 </html>
