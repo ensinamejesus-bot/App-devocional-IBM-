@@ -587,10 +587,11 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
 .ah-caixa .voz-rot{margin-top:12px}
 .ah-espaco{font-size:1rem;color:var(--tx)}
 
-/* Correção zoom alto/navegador (foto Poco 22/12): fileira quebra, selo não parte, tema não corta */
-.tag-row{flex-wrap:wrap;justify-content:flex-start}
-.tag-row .tag{flex:none;white-space:nowrap;overflow-wrap:normal;word-break:normal}
-.tag-row .tts-pill{margin-left:0}
+/* Cartão devocional (foto Poco 22/12): selo discreto em linha própria e
+   Ouvir/Normal/Dormir numa fileira só, 3 colunas iguais, sem cortar no zoom */
+.tag-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:stretch}
+.tag-row .tag{grid-column:1/-1;justify-self:start;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:min(.82rem,15px);padding:4px 12px}
+.tag-row .tts-pill{width:100%;min-width:0;margin-left:0;padding:9px 2px;font-size:min(.88rem,15.5px);white-space:nowrap}
 #bar{max-height:none}
 .app{padding-top:calc(64px + 62px*var(--z) + env(safe-area-inset-top,0px))}
 .banner button span:first-child{min-width:0;overflow-wrap:normal}
