@@ -52,9 +52,23 @@ function tocarMeta(url,bytes){
  m[k]={bytes:bytes||(m[k]&&m[k].bytes)||0,uso:Date.now()};
  gravarMeta(m);
 }
+// O Pages responde a página do app (200, text/html) para MP3 que ainda
+// não existe — sem conferir o tipo, esse HTML era guardado como "áudio"
+// e envenenava o cache: o capítulo nunca tocava a Helio, nem depois de
+// o arquivo real entrar. Só vale resposta de áudio de verdade.
+function ehAudio(resp){
+ if(!resp||!resp.ok)return false;
+ const ct=(resp.headers.get('content-type')||'').toLowerCase();
+ return ct.startsWith('audio/')||ct.includes('octet-stream');
+}
 async function cacheMatch(url){
  if(!temCache())return null;
- try{const c=await caches.open(CACHE);return await c.match(absoluta(url))}catch(e){return null}
+ try{
+  const c=await caches.open(CACHE);
+  const guardado=await c.match(absoluta(url));
+  if(guardado&&!ehAudio(guardado)){await c.delete(absoluta(url));return null}
+  return guardado;
+ }catch(e){return null}
 }
 // Apaga os mais antigos sem uso até caber no teto (nunca o que está
 // tocando nem o próximo pré-baixado).
@@ -82,7 +96,7 @@ async function guardar(url,proteger){
  try{
   if(await cacheMatch(url)){tocarMeta(url);return true}
   const resp=await fetch(url);
-  if(!resp.ok)return false;
+  if(!ehAudio(resp))return false;
   const copia=resp.clone();
   const blob=await resp.blob();
   if(!blob.size||blob.size>LIMITE)return false;
@@ -269,7 +283,7 @@ async function existe(url){
   const t=ctl?setTimeout(()=>ctl.abort(),6000):null;
   const resp=await fetch(url,{method:'HEAD',signal:ctl?ctl.signal:undefined});
   if(t)clearTimeout(t);
-  return resp.ok;
+  return ehAudio(resp);
  }catch(e){return true} // rede/CORS incerto: tenta tocar; erro do <audio> decide
 }
 function tocarUm(item,minha){
