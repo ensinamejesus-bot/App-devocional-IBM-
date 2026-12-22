@@ -1939,7 +1939,7 @@ function blPickerLivros(){
  corpo.scrollTop=0;
 }
 function blPickerCaps(sig){
- $('blv-picker-titulo').textContent=blNome(sig)+(blVersao==='en'?' — chapter':' — capítulo');$('blv-picker').dataset.modo='caps';
+ $('blv-picker-titulo').textContent=blNome(sig)+(blVersao==='en'?' — chapter':' — capítulo');$('blv-picker').dataset.modo='caps';$('blv-picker').dataset.sig=sig;
  const corpo=$('blv-picker-body');corpo.textContent='';
  const grade=el('div','blv-caps');
  const total=(blDados.livros[sig]||[]).length;
@@ -1952,7 +1952,7 @@ function blPickerCaps(sig){
  corpo.scrollTop=0;
 }
 function blPickerVersos(sig,cap){
- $('blv-picker-titulo').textContent=blNome(sig)+' '+cap+(blVersao==='en'?' — verse':' — versículo');$('blv-picker').dataset.modo='versos';$('blv-picker').dataset.sig=sig;
+ $('blv-picker-titulo').textContent=blNome(sig)+' '+cap+(blVersao==='en'?' — verse':' — versículo');$('blv-picker').dataset.modo='versos';$('blv-picker').dataset.sig=sig;$('blv-picker').dataset.cap=cap;
  const corpo=$('blv-picker-body');corpo.textContent='';
  const inteiro=el('button','blv-inteiro',blVersao==='en'?'📖 Read the whole chapter':'📖 Ler o capítulo inteiro');inteiro.type='button';
  inteiro.onclick=()=>{blPickerFechar();blRender(sig,[cap],null)};
@@ -3633,6 +3633,198 @@ $('pub').onclick=async()=>{
  }catch(e){ghSt('❌ '+((e&&e.message)||e))}
  b.disabled=false;
 };
+// ===== Botão Voltar (Android) / gesto de voltar (iPhone): volta UMA janela =====
+// Cada camada aberta (aba, gaveta Mais e suas telinhas, modais, leitor da
+// Bíblia, escolher livro/capítulo/versículo, busca, aviso de novidade...)
+// vira uma entrada no histórico do navegador (pushState com a foto da pilha
+// de camadas). O Voltar do aparelho dispara popstate e restauramos a foto
+// anterior: fecha só a camada de cima. Na página principal, sem camada
+// nenhuma, não há entrada nossa para consumir: o Voltar sai do app, como
+// sempre. Fechar uma camada pelo botão da tela consome a entrada dela
+// (history.go para trás, com o popstate ignorado), sem duplicar histórico:
+// depois de fechar pelo botão, o Voltar não reabre a janela fechada.
+// A pilha é lida do DOM (MutationObserver nas classes "hide"), então todos
+// os caminhos que já abrem/fecham janelas continuam valendo sem mudar cada
+// botão. A tela cheia de vídeo (tf) já tinha a sua entrada {tf:1}: ela fica
+// por cima da nossa e o popstate dela é reconhecido e ignorado aqui.
+const NAV={pilha:[],prof:0,entradas:[[]],navegando:false,aplicando:false,pendente:false,timer:null};
+const navAberto=id=>{const e=$(id);return !!e&&!e.classList.contains('hide')};
+const navIgual=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+function navPilhaUI(){
+ const p=[];
+ const view=['estudo','cultos','ed'].find(v=>navAberto('v-'+v));
+ if(view)p.push('view:'+view);
+ if(view==='cultos'&&navAberto('p-rec'))p.push('cultos:rec');
+ if(view==='cultos'&&navAberto('p-live')&&navAberto('capa-back'))p.push('cultos:player');
+ if(navAberto('ddl'))p.push('ddl');
+ if(navAberto('zpop'))p.push('zpop');
+ if(navAberto('cm'))p.push('cm');
+ if(navAberto('em'))p.push('em');
+ if(navAberto('vm'))p.push('vm');
+ if(navAberto('dr')){
+  p.push('dr');
+  const pane=Object.keys(DR_PANES).find(k=>navAberto('pane-'+k));
+  if(pane)p.push('dr:'+pane);
+ }
+ if(navAberto('lb'))p.push('lb');
+ if(navAberto('blv')){
+  p.push('blv');
+  if(navAberto('blv-vpop'))p.push('blv-vpop');
+  if(navAberto('blv-zpop'))p.push('blv-zpop');
+  if(navAberto('blv-picker')){
+   const pk=$('blv-picker'),modo=pk.dataset.modo||'livros';
+   if(modo==='busca')p.push('picker:busca');
+   else{
+    p.push('picker:livros');
+    if(modo==='caps'||modo==='versos')p.push('picker:caps:'+(pk.dataset.sig||''));
+    if(modo==='versos')p.push('picker:versos:'+(pk.dataset.sig||'')+':'+(pk.dataset.cap||''));
+   }
+  }
+  if(navAberto('blv-folha'))p.push('folha');
+ }
+ if(navAberto('voz-modal'))p.push('voz');
+ if(navAberto('aviso-biblia'))p.push('aviso');
+ return p;
+}
+function navAplicar(alvo){
+ NAV.aplicando=true;
+ try{
+  const tem=k=>alvo.indexOf(k)>=0;
+  const view=(alvo.find(k=>k.indexOf('view:')===0)||'view:dev').slice(5);
+  const viewAtual=['dev','estudo','cultos','ed'].find(v=>navAberto('v-'+v))||'dev';
+  // fecha primeiro as camadas que não estão na foto de destino
+  if(!tem('aviso')&&navAberto('aviso-biblia'))avisoBibliaFechar();
+  if(!tem('voz')&&navAberto('voz-modal'))vozFechar();
+  if(!tem('folha')&&navAberto('blv-folha'))blFolhaFechar();
+  const pk=alvo.filter(k=>k.indexOf('picker:')===0);
+  if(!pk.length&&navAberto('blv-picker'))blPickerFechar();
+  if(!tem('blv')&&navAberto('blv'))blFechar();
+  if(!tem('lb')&&navAberto('lb'))lbFecha();
+  if(!tem('dr')&&navAberto('dr'))drFecha();
+  ['vm','cm','em'].forEach(id=>{if(!tem(id)&&navAberto(id))$(id).classList.add('hide')});
+  if(!tem('ddl')&&navAberto('ddl'))fechaDD();
+  if(!tem('zpop')&&navAberto('zpop')){$('zpop').classList.add('hide');$('zaa').setAttribute('aria-expanded','false')}
+  if(!tem('blv-vpop')&&navAberto('blv-vpop'))blVpopFecha();
+  if(!tem('blv-zpop')&&navAberto('blv-zpop'))blZoomFecha();
+  if(view!==viewAtual)setView(view);
+  if(view==='cultos'){
+   if(tem('cultos:rec'))subCultos('rec');
+   else if(navAberto('p-rec'))subCultos('live');
+   if(tem('cultos:player')&&!navAberto('capa-back'))abrirPlayer(true,false);
+   if(!tem('cultos:player')&&navAberto('capa-back'))fechaPlayer();
+  }
+  // reabre as camadas da foto (o conteúdo delas continua no DOM)
+  ['cm','em','vm'].forEach(id=>{if(tem(id)&&!navAberto(id))$(id).classList.remove('hide')});
+  if(tem('ddl')&&!navAberto('ddl')){$('ddl').classList.remove('hide');$('ddb').setAttribute('aria-expanded','true')}
+  if(tem('zpop')&&!navAberto('zpop')){$('zpop').classList.remove('hide');$('zaa').setAttribute('aria-expanded','true')}
+  if(tem('dr')){
+   const pane=(alvo.find(k=>k.indexOf('dr:')===0)||'').slice(3);
+   const paneAtual=Object.keys(DR_PANES).find(k=>navAberto('pane-'+k))||'';
+   if(!navAberto('dr')||paneAtual!==pane)drAbre(pane);
+  }
+  if(tem('lb')&&!navAberto('lb'))lbAbre();
+  if(tem('blv')&&!navAberto('blv')){$('blv').classList.remove('hide');document.body.style.overflow='hidden'}
+  if(tem('blv-vpop')&&!navAberto('blv-vpop')){$('blv-vpop').classList.remove('hide');$('blv-selo').setAttribute('aria-expanded','true')}
+  if(tem('blv-zpop')&&!navAberto('blv-zpop')){$('blv-zpop').classList.remove('hide');$('blv-aa').setAttribute('aria-expanded','true')}
+  if(pk.length&&navAberto('blv')){
+   const topo=pk[pk.length-1];
+   $('blv-picker').classList.remove('hide');
+   if(topo==='picker:busca')blBuscaAbrir();
+   else if(topo.indexOf('picker:versos:')===0){const t=topo.split(':');blPickerVersos(t[2],parseInt(t[3],10)||1)}
+   else if(topo.indexOf('picker:caps:')===0)blPickerCaps(topo.split(':')[2]);
+   else blPickerLivros();
+  }
+  if(tem('folha')&&!navAberto('blv-folha'))$('blv-folha').classList.remove('hide');
+  if(tem('voz')&&!navAberto('voz-modal'))vozAbrir(vozModalIdioma);
+  if(tem('aviso')&&!navAberto('aviso-biblia'))$('aviso-biblia').classList.remove('hide');
+ }catch(e){}
+ clearTimeout(NAV.timer);
+ NAV.timer=setTimeout(()=>{
+  NAV.aplicando=false;
+  if(NAV.pendente){NAV.pendente=false;navReconcilia()}
+ },40);
+}
+function navReconcilia(){
+ if(NAV.aplicando||NAV.navegando||tfBox||(history.state&&history.state.tf)){NAV.pendente=true;return}
+ const desejada=navPilhaUI();
+ if(navIgual(desejada,NAV.pilha))return;
+ let comum=0;
+ while(comum<desejada.length&&comum<NAV.pilha.length&&desejada[comum]===NAV.pilha[comum])comum++;
+ if(desejada.length<NAV.pilha.length&&NAV.prof>0){
+  // fechou pelo botão da tela: consome as entradas até a foto igual à tela
+  // de agora (ex.: fechar o leitor aberto pela escolha de versão volta à
+  // principal, sem reabrir a escolha no próximo Voltar)
+  let alvo=-1;
+  for(let p=NAV.prof-1;p>=0;p--){if(NAV.entradas[p]&&navIgual(NAV.entradas[p],desejada)){alvo=p;break}}
+  if(alvo<0&&comum<desejada.length){
+   // trocou a camada de baixo mantendo a de cima (ex.: escolha de versão
+   // fecha depois que o leitor já abriu): a entrada atual passa a ser a
+   // foto nova, e o Voltar ainda volta à janela anterior
+   NAV.pilha=desejada;NAV.entradas[NAV.prof]=desejada;
+   try{history.replaceState({ibmNav:1,prof:NAV.prof,pilha:desejada},'')}catch(e){}
+   return;
+  }
+  if(alvo<0)alvo=0;
+  const passos=NAV.prof-alvo;
+  NAV.pilha=desejada;NAV.prof=alvo;NAV.navegando=true;
+  clearTimeout(NAV.timer);
+  NAV.timer=setTimeout(()=>{NAV.navegando=false;if(NAV.pendente){NAV.pendente=false;navReconcilia()}},1200);
+  try{history.go(-passos)}catch(e){NAV.navegando=false}
+  return;
+ }
+ // abriu camada (ou trocou de janela/aba): uma entrada por camada nova;
+ // o Voltar restaura a foto anterior (aba anterior, janela anterior...)
+ for(let i=comum;i<desejada.length;i++){
+  NAV.prof++;
+  const foto=desejada.slice(0,i+1);
+  NAV.entradas.length=NAV.prof;NAV.entradas[NAV.prof]=foto;
+  try{history.pushState({ibmNav:1,prof:NAV.prof,pilha:foto},'')}
+  catch(e){try{history.replaceState({ibmNav:1,prof:NAV.prof,pilha:foto},'')}catch(_){}}
+ }
+ NAV.pilha=desejada;
+}
+window.addEventListener('popstate',e=>{
+ const st=e.state;
+ // entrada da tela cheia de vídeo, ou retorno dela: não é camada nossa
+ if(!st||st.ibmNav!==1||typeof st.prof!=='number'||!Array.isArray(st.pilha)){
+  if(NAV.pendente&&!tfBox){NAV.pendente=false;setTimeout(navReconcilia,0)}
+  return;
+ }
+ if(st.prof===NAV.prof){
+  // era o nosso próprio history.go ao fechar pelo botão (já aplicado na tela)
+  NAV.navegando=false;clearTimeout(NAV.timer);
+  if(NAV.pendente){NAV.pendente=false;navReconcilia()}
+  return;
+ }
+ // Voltar/avançar do aparelho: restaura a foto daquela entrada
+ NAV.navegando=false;clearTimeout(NAV.timer);
+ NAV.prof=st.prof;NAV.pilha=st.pilha.slice();NAV.entradas[st.prof]=st.pilha.slice();
+ navAplicar(NAV.pilha);
+});
+(function navInit(){
+ const st=history.state;
+ if(st&&st.ibmNav===1&&typeof st.prof==='number'&&st.prof>0){
+  // recarregou no meio de uma janela: volta à principal e o Voltar sai do
+  // app (não restaura janela vazia sem os dados carregados)
+  NAV.navegando=true;
+  clearTimeout(NAV.timer);
+  NAV.timer=setTimeout(()=>{NAV.navegando=false},1200);
+  try{history.go(-st.prof)}catch(e){NAV.navegando=false}
+ }else{
+  try{history.replaceState({ibmNav:1,prof:0,pilha:[]},'')}catch(e){}
+ }
+ const alvos=['v-dev','v-estudo','v-cultos','v-ed','p-live','p-rec','capa-back',
+  'ddl','zpop','cm','em','vm','dr','lb','blv','blv-vpop','blv-zpop',
+  'blv-picker','blv-folha','voz-modal','aviso-biblia']
+  .concat(Object.keys(DR_PANES).map(k=>'pane-'+k));
+ try{
+  const obs=new MutationObserver(()=>{if(NAV.aplicando){NAV.pendente=true;return}navReconcilia()});
+  alvos.forEach(id=>{const el=$(id);if(el)obs.observe(el,{attributes:true,attributeFilter:['class']})});
+  const pk=$('blv-picker');
+  if(pk)obs.observe(pk,{attributes:true,attributeFilter:['data-modo','data-sig','data-cap']});
+  obs.observe(document.body,{attributes:true,attributeFilter:['class']});
+ }catch(e){}
+})();
 tkShow();
 setView('dev');
 show();
