@@ -2153,7 +2153,7 @@ function blProximoAH(item){
 // estimado proporcional ao tamanho do texto (inclui a abertura falada
 // "Salmos 23.") sobre a duração real do MP3. Pausa congela o destaque;
 // trocar de capítulo/parar limpa. Marcações do usuário (.marcado) ficam.
-let blLendoAtual=null,blLendoPesos={};
+let blLendoAtual=null,blLendoPesos={},blLendoTempos={};
 function blLendoLimpar(){
  document.querySelectorAll('.blv-v.lendo').forEach(e=>e.classList.remove('lendo'));
  blLendoAtual=null;
@@ -2162,6 +2162,24 @@ function blLendoProgresso(item,tempo,duracao){
  if(!item||!item.sig||!blDados||!duracao||!isFinite(duracao)||duracao<=0)return;
  if(!blAtual||blAtual.sig!==item.sig||blAtual.ini!==item.cap||blAtual.fim!==item.cap)return;
  const chave=item.sig+':'+item.cap;
+ // tempo exato por versículo quando o manifesto já chegou
+ if(blLendoTempos[chave]===undefined&&window.AH&&AH.tempos){
+  blLendoTempos[chave]=null;
+  AH.tempos(item.sig,item.cap).then(v=>{if(v)blLendoTempos[chave]=v});
+ }
+ const exatos=blLendoTempos[chave];
+ if(exatos&&exatos.length){
+  let v=1;for(let i=0;i<exatos.length;i++){if(tempo>=exatos[i])v=i+1;else break}
+  if(blLendoAtual===chave+':'+v)return;
+  const elm=document.querySelector('.blv-v[data-sig="'+item.sig+'"][data-cap="'+item.cap+'"][data-v="'+v+'"]');
+  if(!elm)return;
+  document.querySelectorAll('.blv-v.lendo').forEach(e=>{if(e!==elm)e.classList.remove('lendo')});
+  elm.classList.add('lendo');blLendoAtual=chave+':'+v;
+  const corpo=$('blv-body'),r=elm.getBoundingClientRect(),rc=corpo.getBoundingClientRect();
+  if(r.top<rc.top+40||r.bottom>rc.bottom-40)
+   elm.scrollIntoView({block:'center',behavior:'smooth'});
+  return;
+ }
  let pesos=blLendoPesos[chave];
  if(!pesos){
   const versos=(blDados.livros[item.sig][item.cap-1]||[]);

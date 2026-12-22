@@ -425,10 +425,24 @@ function tocarLista(itens,opts){
  });
 }
 function itemAtual(){return fila?fila.atual:null}
+// Tempos EXATOS por versículo (whisper, palavra a palavra): JSON pequeno
+// por capítulo no mesmo R2. Sem manifesto, retorna null e o destaque
+// usa o modelo calibrado.
+const temposCache={};
+function tempos(sigla,capitulo){
+ const slug=SLUGS[sigla];if(!slug)return Promise.resolve(null);
+ const chave=slug+'/'+(parseInt(capitulo,10)||1);
+ if(!temposCache[chave])temposCache[chave]=
+  fetch(BASE+'tempos/'+chave+'.json')
+   .then(r=>r.ok?r.json():null)
+   .then(j=>(j&&Array.isArray(j.v)&&j.v.length)?j.v:null)
+   .catch(()=>null);
+ return temposCache[chave];
+}
 
 window.AH={BASE,SLUGS,LIMITE,urlDevocional,urlFimDevocional,urlBiblia,ligada,definirLigada,
  tocarLista,parar,alternar,estado,definirVelocidade,velocidade,prebaixar,
- espacoBytes,apagarTudo,itemAtual,pular,irPara,
+ espacoBytes,apagarTudo,itemAtual,pular,irPara,tempos,
  definirTimerMinutos,timerMinutos,timerRestanteSeg,aoTimerVencer,
  mediaSessionInfo,acionarMediaSession,
  _audio:()=>audio};
