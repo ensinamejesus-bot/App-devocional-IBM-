@@ -3024,8 +3024,11 @@ function pingAcesso(){
  const hoje=new Date().toISOString().slice(0,10),c=get('dev_cnt',{});
  if(c.dia!==hoje){
   const novo=!c.vis;
-  ping('acesso',{novo,modo:modoUso()}).then(ok=>{if(ok){const c2=get('dev_cnt',{});c2.dia=hoje;c2.vis=1;put('dev_cnt',c2)}});
+  ping('acesso',{novo,modo:modoUso()}).then(ok=>{if(ok){const c2=get('dev_cnt',{});c2.dia=hoje;c2.vis=1;c2.modoReg=1;put('dev_cnt',c2)}});
  }
+ // Quem já tinha instalado antes da correção é identificado na primeira
+ // abertura com a versão nova, sem precisar instalar de novo.
+ if(!c.modoReg)ping('modo',{modo:modoUso()}).then(ok=>{if(ok){const c2=get('dev_cnt',{});c2.modoReg=1;put('dev_cnt',c2)}});
  // Semana já completa antes de começar só conta quando ela começa.
  data.forEach(w=>{if(semanaIniciou(w.s))contarSemanaSeCompleta(w)});
 }
