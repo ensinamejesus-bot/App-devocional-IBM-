@@ -610,9 +610,31 @@ async function rotaEstudo(request, env) {
   return json({ ok: true, texto, restantes: q.restantes, limiteDia: limite, logado: !!uid });
 }
 __name(rotaEstudo, "rotaEstudo");
-var statsVazio = /* @__PURE__ */ __name(() => ({ acessos: 0, dispositivos: 0, semanasTotal: 0, ano: 0, semanas: {}, porDia: {} }), "statsVazio");
+var statsVazio = /* @__PURE__ */ __name(() => ({ acessos: 0, dispositivos: 0, semanasTotal: 0, ano: 0, semanas: {}, porDia: {}, instalados: {}, navegador: {}, contadas: {}, modoDesde: null }), "statsVazio");
+async function hashAparelho(id) {
+  if (typeof id !== "string" || !/^[A-Za-z0-9-]{8,80}$/.test(id)) return "";
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id));
+  return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 24);
+}
+function inicioSemanaSP(n) {
+  const d = new Date(INICIO_SEMANA_1 + (n - 1) * 6048e5);
+  return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+}
+function registrarModo(s, h, modo, hoje) {
+  if (!h || (modo !== "instalado" && modo !== "navegador")) return;
+  if (!s.modoDesde) s.modoDesde = hoje;
+  if (modo === "instalado") {
+    s.instalados[h] = 1;
+    delete s.navegador[h];
+  } else if (!s.instalados[h]) {
+    s.navegador[h] = 1;
+  }
+}
 async function rotaContar(request, env) {
   if (!env.IBM_KV) return json({ ok: false, erro: "KV n\xE3o configurado" }, 503);
+  // S\xF3 a oficial conta: bancada (v2-teste), pr\xE9vias e testes locais n\xE3o entram
+  // nas estat\xEDsticas da igreja.
+  if ((request.headers.get("Origin") || "") !== SITE_URL) return json({ ok: true, ignorado: true });
   let b;
   try {
     b = await request.json();
@@ -624,17 +646,35 @@ async function rotaContar(request, env) {
     s = Object.assign(s, JSON.parse(await env.IBM_KV.get("stats") || "{}"));
   } catch (_) {
   }
+  s.instalados = s.instalados || {};
+  s.navegador = s.navegador || {};
+  s.contadas = s.contadas || {};
   const hoje = dataSP();
+  const h = await hashAparelho(b.id);
   if (b.tipo === "acesso") {
     s.acessos++;
     s.porDia[hoje] = (s.porDia[hoje] || 0) + 1;
     if (b.novo === true) s.dispositivos++;
+    registrarModo(s, h, b.modo, hoje);
+  } else if (b.tipo === "modo") {
+    registrarModo(s, h, b.modo, hoje);
   } else if (b.tipo === "semana") {
     const n = parseInt(b.n, 10);
     if (!(n >= 1 && n <= 52)) return json({ ok: false }, 400);
+    // Semana futura n\xE3o conta antes de come\xE7ar; ler/marcar adiantado continua livre no aparelho.
+    if (hoje < inicioSemanaSP(n)) return json({ ok: true, ignorado: true });
+    if (!h) return json({ ok: true, ignorado: true });
+    const chave = h + ":" + n;
+    if (s.contadas[chave]) return json({ ok: true, duplicado: true });
+    s.contadas[chave] = 1;
     s.semanas[n] = (s.semanas[n] || 0) + 1;
     s.semanasTotal++;
   } else if (b.tipo === "ano") {
+    if (hoje < inicioSemanaSP(52)) return json({ ok: true, ignorado: true });
+    if (!h) return json({ ok: true, ignorado: true });
+    const chave = h + ":ano";
+    if (s.contadas[chave]) return json({ ok: true, duplicado: true });
+    s.contadas[chave] = 1;
     s.ano++;
   } else {
     return json({ ok: false }, 400);
@@ -666,6 +706,9 @@ async function rotaStats(url, env) {
     hoje: s.porDia[dataSP()] || 0,
     ult7,
     dispositivos: s.dispositivos,
+    instalados: Object.keys(s.instalados || {}).length,
+    navegador: Object.keys(s.navegador || {}).length,
+    modoDesde: s.modoDesde || null,
     semanasTotal: s.semanasTotal,
     ano: s.ano,
     semanas: s.semanas
