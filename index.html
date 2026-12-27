@@ -3632,7 +3632,7 @@ $('slf').onchange=async e=>{
 
 
 // ----- Editor: enviar notificação (só sai daqui, com confirmação e PIN em todo envio) -----
-const nt={tipo:'normal',imgFonte:'sem',banner:0,foto:'',publico:'teste',chave:'',enviando:false,ajustada:null,ajustando:''};
+const nt={tipo:'normal',imgFonte:'sem',banner:0,foto:'',publico:'teste',chave:'',imgId:'',enviando:false,ajustada:null,ajustando:''};
 function ntTituloFinal(t){if(nt.tipo!=='urgente')return t;const limpo=t.replace(/^🚨\s*URGENTE\s*:?\s*/i,'');return ('🚨 URGENTE: '+limpo.slice(0,68)).trimEnd()}
 function ntPasso(n){[1,2,3,4].forEach(i=>$('nt-p'+i).classList.toggle('hide',i!==n));[1,2,3].forEach(i=>$('nt-s'+i).classList.toggle('on',i===Math.min(n,3)))}
 function ntTipo(t){nt.tipo=t;const u=t==='urgente';$('nt-t-normal').classList.toggle('on',!u);$('nt-t-urgente').classList.toggle('on',u);$('nt-urg-desc').classList.toggle('hide',!u);$('nt-urg-desc3').classList.toggle('hide',!u);$('nt-enviar').textContent='Continuar para o PIN';const f=$('nt-enviar-urg');f.textContent=u?'🚨 Enviar urgente agora':'Enviar agora';f.classList.toggle('nt-urg',u)}
@@ -3771,23 +3771,36 @@ const NT_PUB_TXT={todos:'Vai para: todos que permitiram notificações.',cultos:
 // - link do YouTube: abre o vídeo no YouTube;
 // - outro link: abre esse link (como antes);
 // - sem link (aviso): abre o app na página principal mostrando o aviso
-//   (título, texto e imagem) — os dados vão na própria URL de destino,
-//   sem precisar mexer no Worker. Imagem dos anúncios vai pelo número do
-//   anúncio (o cartaz já está no app); imagem por link vai pelo endereço;
-//   foto da galeria não cabe na URL, então o aviso abre só com o texto.
+//   (título, texto e a imagem que o editor anexou) numa janela padrão
+//   Fim de Ano. A imagem anexada (galeria ou anúncio escolhido) NÃO vai
+//   na URL: o editor gera um código (nt.imgId), manda a imagem original
+//   junto no envio e o Worker guarda essa imagem nesse código; o destino
+//   leva só o endereço dela no Worker (.../img/<código>). Assim a janela
+//   mostra exatamente o cartaz anexado, inteiro, e não imagem padrão.
+//   Imagem por link vai pelo próprio endereço.
 function ntDestino(){
  const link=$('nt-link').value.trim();
  if(link)return{link,txt:ntYoutubeId(link)?' Ao tocar, abre o vídeo no YouTube.':' Ao tocar, abre: '+link};
- const t=ntTituloFinal($('nt-titulo').value.trim()),m=$('nt-msg').value.trim();
- const base=location.origin+location.pathname+'?aviso=1&t='+encodeURIComponent(t)+'&m='+encodeURIComponent(m);
- let url=base;
- if(nt.imgFonte==='anuncios')url=base+'&b='+nt.banner;
- else if(nt.imgFonte==='link'&&$('nt-img-url').value.trim())url=base+'&img='+encodeURIComponent($('nt-img-url').value.trim());
- // O Worker aceita link de até 500 caracteres; se passar, tenta sem imagem
- // e, se ainda passar, abre só o app (como antes), sem travar o envio.
- if(url.length>480)url=base;
+ const t=ntTituloFinal($('nt-titulo').value.trim());
+ let m=$('nt-msg').value.trim();
+ // Imagem anexada no editor (galeria ou anúncio): endereço dela no Worker,
+ // pelo código gerado na prévia. É essa imagem que a janela vai mostrar.
+ let imgParam='',comImagem=false;
+ if((nt.imgFonte==='galeria'&&nt.foto)||nt.imgFonte==='anuncios'){
+  const wb=wBase();
+  if(wb&&nt.imgId){imgParam='&img='+encodeURIComponent(wb+'/img/'+nt.imgId);comImagem=true}
+ }else if(nt.imgFonte==='link'&&$('nt-img-url').value.trim()){
+  imgParam='&img='+encodeURIComponent($('nt-img-url').value.trim());comImagem=true;
+ }
+ const monta=mm=>location.origin+location.pathname+'?aviso=1&t='+encodeURIComponent(t)+'&m='+encodeURIComponent(mm)+imgParam;
+ let url=monta(m);
+ // O Worker aceita link de até 500 caracteres. Se título+texto forem
+ // longos, encurta o texto no destino (a notificação leva o texto
+ // inteiro) para não perder a imagem anexada da janela.
+ while(url.length>480&&m.length>20){m=m.slice(0,Math.floor(m.length*0.8)).trimEnd()+'…';url=monta(m)}
+ if(url.length>480){url=monta('');}
  if(url.length>480)return{link:'',txt:' Ao tocar, abre o app na página principal.'};
- return{link:url,txt:' Ao tocar, abre o app na página principal mostrando este aviso.'};
+ return{link:url,txt:comImagem?' Ao tocar, abre o app mostrando este aviso com a imagem que você anexou.':' Ao tocar, abre o app na página principal mostrando este aviso.'};
 }
 // Mostra o aviso quando o app abre pelo toque na notificação.
 function mostrarAvisoNotificacao(){
@@ -3797,11 +3810,14 @@ function mostrarAvisoNotificacao(){
  if(!t&&!m)return;
  $('aviso-tit').textContent=t;$('aviso-msg').textContent=m;
  let img='';
- const b=q.get('b');
- if(b!==null&&/^\d{1,2}$/.test(b)){const L=slidesLista();if(L[+b])img=L[+b]}
  const iu=q.get('img')||'';
- if(!img&&/^https:\/\//i.test(iu)&&iu.length<=500)img=iu;
+ if(/^https:\/\//i.test(iu)&&iu.length<=500)img=iu;
+ const b=q.get('b');
+ if(!img&&b!==null&&/^\d{1,2}$/.test(b)){const L=slidesLista();if(L[+b])img=L[+b]}
  const im=$('aviso-img');
+ // Se a imagem já expirou no Worker (7 dias), a janela abre só com o
+ // título/texto, sem ícone de imagem quebrada.
+ im.onerror=()=>{im.removeAttribute('src');im.classList.add('hide');$('aviso-notif').classList.add('sem-img')};
  if(img){im.src=img;im.classList.remove('hide')}else{im.removeAttribute('src');im.classList.add('hide')}
  $('aviso-notif').classList.toggle('sem-img',!img);
  setView('dev');window.scrollTo(0,0);
@@ -3828,6 +3844,7 @@ $('nt-ver').onclick=async()=>{
  if(nt.imgFonte==='galeria'&&!nt.foto){$('nt-msg1').textContent='⚠️ Escolha a foto da galeria ou troque a imagem.';return}
  $('nt-msg1').textContent='';
  nt.chave=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'nt-'+Date.now()+'-'+Math.random().toString(36).slice(2,12);
+ nt.imgId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'img-'+Date.now()+'-'+Math.random().toString(36).slice(2,12);
  $('nt-pv-titulo').textContent=ntTituloFinal(t);$('nt-pv-msg').textContent=m;
  const im=await ntPreparaImagem(),pv=$('nt-pv-img');
  if(im&&im.previa){pv.src=im.previa;pv.classList.remove('hide')}else{pv.removeAttribute('src');pv.classList.add('hide')}
@@ -3860,7 +3877,17 @@ async function ntEnviar(pin){
   const corpo={tipo:nt.tipo,titulo:$('nt-titulo').value.trim(),mensagem:$('nt-msg').value.trim(),
    publico:nt.publico,link:ntDestino().link,chave:nt.chave};
   const im=await ntPreparaImagem();
-  if(im)corpo.imagem=im.tipo==='data'?{tipo:'data',dataUrl:im.dataUrl}:{tipo:'url',url:im.url};
+  if(im){
+   if(im.tipo==='data'){
+    corpo.imagem={tipo:'data',dataUrl:im.dataUrl};
+    // Imagem original anexada, guardada pelo Worker no código nt.imgId:
+    // é ela (inteira, sem a faixa larga) que a janela ao tocar mostra.
+    const orig=ntImagemAtual();
+    if(nt.imgId&&(nt.imgFonte==='galeria'||nt.imgFonte==='anuncios')&&orig&&orig.tipo==='data'){
+     corpo.imagem.id=nt.imgId;corpo.imagem.originalDataUrl=orig.dataUrl;
+    }
+   }else corpo.imagem={tipo:'url',url:im.url};
+  }
   if(nt.publico==='teste')corpo.subscriptionId=await ntSubscriptionId();
   if(pin!==undefined)corpo.pin=pin;
   const r=await fetch(b+'/notificar',{method:'POST',
@@ -3872,7 +3899,7 @@ async function ntEnviar(pin){
   $('nt-ok-st').textContent=(s.duplicado?'Este envio já tinha sido feito; nada foi enviado de novo. ':'Enviado às '+hora+'. ')
    +NT_PUB_TXT[nt.publico]+(s.destinatarios!=null?' Destinatários: '+s.destinatarios+'.':'');
   $('nt-titulo').value='';$('nt-msg').value='';$('nt-link').value='';$('nt-img-url').value='';$('nt-pin').value='';
-  nt.foto='';nt.chave='';nt.ajustada=null;ntImgFonte('sem');ntTipo('normal');
+  nt.foto='';nt.chave='';nt.imgId='';nt.ajustada=null;ntImgFonte('sem');ntTipo('normal');
   document.querySelectorAll('[data-nt-pub]').forEach(x=>x.classList.toggle('on',x.dataset.ntPub==='teste'));nt.publico='teste';
   ntPasso(4);
  }catch(e){
