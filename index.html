@@ -615,6 +615,13 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
 #bar{max-height:none}
 .app{padding-top:calc(64px + 62px*var(--z) + env(safe-area-inset-top,0px))}
 .banner button span:first-child{min-width:0;overflow-wrap:normal}
+/* Aviso aberto pelo toque na notificação: destaque na página principal */
+#aviso-notif{border:3px solid var(--gold);background:#fffbea}
+#aviso-notif .av-rot{font-size:.85rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}
+#aviso-notif h2{margin:4px 0 8px;font-size:1.6rem;line-height:1.2;color:var(--navy)}
+#aviso-notif p{margin:0 0 12px;font-size:1.15rem;line-height:1.5;white-space:pre-line}
+#aviso-notif img{display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:12px;margin:0 auto 14px;background:#fff}
+#aviso-notif .btn{font-size:1.15rem;padding:16px}
 </style>
 </head>
 <body>
@@ -643,6 +650,13 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
 
  <!-- ABA 1 — DEVOCIONAL -->
  <main id="v-dev">
+  <section class="card hide" id="aviso-notif" role="alert" aria-labelledby="aviso-tit">
+   <div class="av-rot">🔔 Aviso da igreja</div>
+   <h2 id="aviso-tit"></h2>
+   <p id="aviso-msg"></p>
+   <img id="aviso-img" class="hide" alt="Imagem do aviso">
+   <button type="button" class="btn" id="aviso-ok">Entendi</button>
+  </section>
   <div class="wn">
    <button class="ar2" id="prev" aria-label="Semana anterior">‹</button>
    <div class="dd" id="dd"><button type="button" class="ddb" id="ddb" aria-haspopup="listbox" aria-expanded="false"><span id="ddt">Semana 1 de 52</span><span aria-hidden="true">▾</span></button><div class="ddl hide" id="ddl" role="listbox" aria-label="Semanas"></div></div>
@@ -3755,6 +3769,51 @@ document.querySelectorAll('[data-nt-pub]').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('[data-nt-pub]').forEach(x=>x.classList.toggle('on',x===b));
 });
 const NT_PUB_TXT={todos:'Vai para: todos que permitiram notificações.',cultos:'Vai para: só quem marcou avisos de culto.',teste:'Vai para: só este celular (teste).'};
+// Destino ao tocar na notificação:
+// - link do YouTube: abre o vídeo no YouTube;
+// - outro link: abre esse link (como antes);
+// - sem link (aviso): abre o app na página principal mostrando o aviso
+//   (título, texto e imagem) — os dados vão na própria URL de destino,
+//   sem precisar mexer no Worker. Imagem dos anúncios vai pelo número do
+//   anúncio (o cartaz já está no app); imagem por link vai pelo endereço;
+//   foto da galeria não cabe na URL, então o aviso abre só com o texto.
+function ntDestino(){
+ const link=$('nt-link').value.trim();
+ if(link)return{link,txt:ntYoutubeId(link)?' Ao tocar, abre o vídeo no YouTube.':' Ao tocar, abre: '+link};
+ const t=ntTituloFinal($('nt-titulo').value.trim()),m=$('nt-msg').value.trim();
+ const base=location.origin+location.pathname+'?aviso=1&t='+encodeURIComponent(t)+'&m='+encodeURIComponent(m);
+ let url=base;
+ if(nt.imgFonte==='anuncios')url=base+'&b='+nt.banner;
+ else if(nt.imgFonte==='link'&&$('nt-img-url').value.trim())url=base+'&img='+encodeURIComponent($('nt-img-url').value.trim());
+ // O Worker aceita link de até 500 caracteres; se passar, tenta sem imagem
+ // e, se ainda passar, abre só o app (como antes), sem travar o envio.
+ if(url.length>480)url=base;
+ if(url.length>480)return{link:'',txt:' Ao tocar, abre o app na página principal.'};
+ return{link:url,txt:' Ao tocar, abre o app na página principal mostrando este aviso.'};
+}
+// Mostra o aviso quando o app abre pelo toque na notificação.
+function mostrarAvisoNotificacao(){
+ let q;try{q=new URLSearchParams(location.search)}catch(e){return}
+ if(!q.has('aviso'))return;
+ const t=(q.get('t')||'').slice(0,120),m=(q.get('m')||'').slice(0,400);
+ if(!t&&!m)return;
+ $('aviso-tit').textContent=t;$('aviso-msg').textContent=m;
+ let img='';
+ const b=q.get('b');
+ if(b!==null&&/^\d{1,2}$/.test(b)){const L=slidesLista();if(L[+b])img=L[+b]}
+ const iu=q.get('img')||'';
+ if(!img&&/^https:\/\//i.test(iu)&&iu.length<=500)img=iu;
+ const im=$('aviso-img');
+ if(img){im.src=img;im.classList.remove('hide')}else{im.removeAttribute('src');im.classList.add('hide')}
+ $('aviso-notif').classList.remove('hide');
+ setView('dev');window.scrollTo(0,0);
+}
+$('aviso-ok').onclick=()=>{
+ $('aviso-notif').classList.add('hide');
+ // Tira os dados do aviso da URL: recarregar a página não mostra de novo.
+ try{const u=new URL(location.href);['aviso','t','m','b','img'].forEach(k=>u.searchParams.delete(k));
+  history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}catch(e){}
+};
 $('nt-ver').onclick=async()=>{
  const t=$('nt-titulo').value.trim(),m=$('nt-msg').value.trim(),link=$('nt-link').value.trim();
  if(!t){$('nt-msg1').textContent='⚠️ Escreva o título.';return}
@@ -3768,7 +3827,7 @@ $('nt-ver').onclick=async()=>{
  $('nt-pv-titulo').textContent=ntTituloFinal(t);$('nt-pv-msg').textContent=m;
  const im=await ntPreparaImagem(),pv=$('nt-pv-img');
  if(im&&im.previa){pv.src=im.previa;pv.classList.remove('hide')}else{pv.removeAttribute('src');pv.classList.add('hide')}
- $('nt-pv-extra').textContent=(nt.tipo==='urgente'?'🚨 Aviso urgente. ':'')+NT_PUB_TXT[nt.publico]+(link?' Ao tocar, abre: '+link:' Ao tocar, abre o app.');
+ $('nt-pv-extra').textContent=(nt.tipo==='urgente'?'🚨 Aviso urgente. ':'')+NT_PUB_TXT[nt.publico]+ntDestino().txt;
  $('nt-msg2').textContent='';
  ntPasso(2);$('ntbox').scrollIntoView({behavior:'smooth',block:'start'});
 };
@@ -3795,7 +3854,7 @@ async function ntEnviar(pin){
  msgEl.textContent='⏳ Enviando… não toque de novo.';
  try{
   const corpo={tipo:nt.tipo,titulo:$('nt-titulo').value.trim(),mensagem:$('nt-msg').value.trim(),
-   publico:nt.publico,link:$('nt-link').value.trim(),chave:nt.chave};
+   publico:nt.publico,link:ntDestino().link,chave:nt.chave};
   const im=await ntPreparaImagem();
   if(im)corpo.imagem=im.tipo==='data'?{tipo:'data',dataUrl:im.dataUrl}:{tipo:'url',url:im.url};
   if(nt.publico==='teste')corpo.subscriptionId=await ntSubscriptionId();
@@ -4087,6 +4146,7 @@ window.addEventListener('popstate',e=>{
 tkShow();
 setView('dev');
 show();
+mostrarAvisoNotificacao();
 pingAcesso();
 if(fbOk()&&get('dev_gl',false))fbInit().catch(()=>{});
 </script>
