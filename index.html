@@ -2999,27 +2999,57 @@ function drSubs(){
  g.addEventListener('touchend',fim);g.addEventListener('touchcancel',fim);
 }
 // ----- Contador anônimo (Worker + KV) -----
+// Só a oficial conta: bancada (v2-teste), prévias e testes locais nunca entram
+// nas estatísticas da igreja. O Worker também só aceita a origem oficial.
+function contadorAtivo(){return location.hostname==='devocional-ibm.pages.dev'}
+function aparelhoId(){
+ const c=get('dev_cnt',{});
+ if(!c.id){c.id='ap-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);put('dev_cnt',c)}
+ return c.id;
+}
+function modoUso(){
+ try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return 'instalado'}catch(e){}
+ return 'navegador';
+}
 async function ping(tipo,extra){
- const b=wBase();if(!b)return false;
- try{const r=await fetch(b+'/contar',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tipo},extra||{})),keepalive:true});return r.ok}catch(e){return false}
+ const b=wBase();if(!b||!contadorAtivo())return false;
+ try{
+  const r=await fetch(b+'/contar',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tipo,id:aparelhoId()},extra||{})),keepalive:true});
+  if(!r.ok)return false;
+  const j=await r.json().catch(()=>({ok:true}));
+  return j&&j.ok&&!j.ignorado;
+ }catch(e){return false}
 }
 function pingAcesso(){
  const hoje=new Date().toISOString().slice(0,10),c=get('dev_cnt',{});
- if(c.dia===hoje)return;
- const novo=!c.vis;
- ping('acesso',{novo}).then(ok=>{if(ok){const c2=get('dev_cnt',{});c2.dia=hoje;c2.vis=1;put('dev_cnt',c2)}});
+ if(c.dia!==hoje){
+  const novo=!c.vis;
+  ping('acesso',{novo,modo:modoUso()}).then(ok=>{if(ok){const c2=get('dev_cnt',{});c2.dia=hoje;c2.vis=1;put('dev_cnt',c2)}});
+ }
+ // Semana já completa antes de começar só conta quando ela começa.
+ data.forEach(w=>{if(semanaIniciou(w.s))contarSemanaSeCompleta(w)});
 }
-function verificaConclusao(n){
- const i=semanaDoDia(n);if(i<0)return;
- const w=data[i],s=doneSet(),c=get('dev_cnt',{});c.sem=c.sem||[];
+function semanaIniciou(s){
+ const ini=new Date(INICIO.getTime()+(s-1)*604800000);ini.setHours(0,0,0,0);
+ const hoje=new Date();hoje.setHours(0,0,0,0);
+ return hoje>=ini;
+}
+function contarSemanaSeCompleta(w){
+ const s=doneSet(),c=get('dev_cnt',{});c.sem=c.sem||[];
  if(w.r.length&&w.r.every((_,k)=>s.has(w.d+k))&&!c.sem.includes(w.s)){
   ping('semana',{n:w.s}).then(ok=>{if(ok){const c2=get('dev_cnt',{});c2.sem=(c2.sem||[]).concat(w.s);put('dev_cnt',c2)}});
  }
+}
+function verificaConclusao(n){
+ const i=semanaDoDia(n);if(i<0)return;
+ const w=data[i],s=doneSet(),c=get('dev_cnt',{});
+ if(semanaIniciou(w.s))contarSemanaSeCompleta(w);
  const tot=totalDias();
- if(tot&&!c.ano&&[...s].filter(x=>x>=1&&x<=tot).length>=tot){
+ if(tot&&semanaIniciou(52)&&!c.ano&&[...s].filter(x=>x>=1&&x<=tot).length>=tot){
   ping('ano').then(ok=>{if(ok){const c2=get('dev_cnt',{});c2.ano=1;put('dev_cnt',c2)}});
  }
 }
+addEventListener('appinstalled',()=>{ping('modo',{modo:'instalado'})});
 function doneMudou(on,n){put('dev_done_ts',Date.now());if(on)verificaConclusao(n);syncSoon()}
 function notaMudou(n){const t=get('dev_nts',{});t[n]=Date.now();put('dev_nts',t);syncSoon()}
 
@@ -3548,7 +3578,8 @@ $('st-go').onclick=async()=>{
   if(r.status===404){msg.textContent='❌ Token incorreto.';return}
   if(!r.ok)throw new Error('erro '+r.status);
   const s=await r.json();
-  const L=[['Acessos (total)',s.acessos],['Acessos hoje',s.hoje],['Acessos nos últimos 7 dias',s.ult7],['Aparelhos distintos (aprox.)',s.dispositivos],['Semanas concluídas (total)',s.semanasTotal],['Ano concluído (pessoas)',s.ano]];
+  const desde=s.modoDesde?(' (desde '+String(s.modoDesde).slice(6,8)+'/'+String(s.modoDesde).slice(4,6)+'/'+String(s.modoDesde).slice(0,4)+')'):' (contagem nova)';
+  const L=[['Acessos (total)',s.acessos],['Acessos hoje',s.hoje],['Acessos nos últimos 7 dias',s.ult7],['Aparelhos distintos (aprox.)',s.dispositivos],['Aparelhos que abriram instalado'+desde,s.instalados],['Aparelhos só no navegador'+desde,s.navegador],['Semanas concluídas (total)',s.semanasTotal],['Ano concluído (pessoas)',s.ano]];
   L.forEach(x=>{out.append(el('span','',x[0]),el('b','',String(x[1]??0)))});
   const top=Object.entries(s.semanas||{}).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>'S'+x[0]+': '+x[1]).join(' · ');
   msg.textContent=top?'Semanas mais concluídas: '+top:'Ainda sem semanas concluídas.';
