@@ -3117,9 +3117,13 @@ function nomeArquivoSemana(){
  const t=String(w.t||'').replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
  return 'Devocional IBM - Semana '+String(i+1).padStart(2,'0')+(t?' - '+t:'');
 }
-// iPhone/iPad: no app instalado o iOS pode ignorar window.print() em silêncio (nada acontece).
-// Nesse caso abrimos a folha pronta numa página separada (Safari), com botão grande de
-// imprimir/salvar e a instrução Compartilhar > Imprimir. Android/desktop seguem como antes.
+// iPhone/iPad: no app instalado o iOS ignora window.print() e também não salva
+// pela folha separada (confirmado em aparelho real em 31/12/2026). Por isso, no
+// iOS geramos um PDF de verdade no aparelho (html2canvas + jsPDF, carregados só
+// nessa hora) e mostramos um botão grande "Salvar PDF": o toque abre o
+// compartilhar do iOS com o arquivo, para salvar em Arquivos ou enviar.
+// Se a geração falhar (ex.: sem internet para as bibliotecas), cai para a folha
+// separada de antes. Android/desktop seguem como antes.
 function ehIOS(){
  const ua=navigator.userAgent||'';
  return /iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
@@ -3162,28 +3166,130 @@ function mostraLinkIOS(url){
  }
  a.href=url;
 }
+
+// ----- PDF de verdade no iPhone (gerado no aparelho) -----
+let libsPdfIOS=null;
+function carregaScriptIOS(src){
+ return new Promise((res,rej)=>{
+  const sc=document.createElement('script');sc.src=src;sc.async=true;
+  sc.onload=()=>res();sc.onerror=()=>rej(new Error('script '+src));
+  document.head.append(sc);
+ });
+}
+function carregaLibsPdfIOS(){
+ if(!libsPdfIOS){
+  libsPdfIOS=Promise.all([
+   window.html2canvas?Promise.resolve():carregaScriptIOS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+   (window.jspdf&&window.jspdf.jsPDF)?Promise.resolve():carregaScriptIOS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+  ]).then(()=>{
+   if(!window.html2canvas||!(window.jspdf&&window.jspdf.jsPDF))throw new Error('bibliotecas PDF');
+  }).catch(e=>{libsPdfIOS=null;throw e});
+ }
+ return libsPdfIOS;
+}
+async function geraPdfIOS(nome,progresso){
+ await carregaLibsPdfIOS();
+ const host=document.createElement('div');
+ host.style.cssText='position:fixed;left:-10000px;top:0;width:281mm;background:#fff;pointer-events:none';
+ const clone=$('paper').cloneNode(true);
+ clone.removeAttribute('id');
+ clone.style.cssText='display:block;width:281mm;height:auto;background:#fff';
+ clone.querySelectorAll('.pg').forEach(pg=>{
+  pg.style.height='192mm';pg.style.overflow='hidden';
+  if(!pg.style.fontSize)pg.style.fontSize='10pt';
+ });
+ let folhas=[...clone.querySelectorAll(':scope > .sheet')];
+ if(folhas.length){
+  folhas.forEach(sh=>{sh.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:0;width:281mm;height:192mm;overflow:hidden;background:#fff'});
+ }else{
+  clone.style.display='grid';clone.style.gridTemplateColumns='1fr 1fr';clone.style.height='192mm';clone.style.overflow='hidden';
+  folhas=[clone];
+ }
+ host.append(clone);document.body.append(host);
+ // html2canvas não desenha repeating-linear-gradient (linhas sumiriam):
+ // troca o fundo das linhas por uma imagem repetida, só neste clone.
+ clone.querySelectorAll('.lines').forEach(el=>{
+  const lh=parseFloat(getComputedStyle(el).getPropertyValue('--lh'))||28;
+  const cv=document.createElement('canvas');cv.width=4;cv.height=Math.max(2,Math.round(lh*2));
+  const cx=cv.getContext('2d');cx.fillStyle='#ffffff';cx.fillRect(0,0,cv.width,cv.height);
+  cx.fillStyle='#c9d6e6';cx.fillRect(0,cv.height-2,cv.width,2);
+  el.style.backgroundImage='url('+cv.toDataURL('image/png')+')';
+  el.style.backgroundRepeat='repeat-y';el.style.backgroundSize='100% '+lh+'px';
+ });
+ try{
+  try{await document.fonts.ready}catch(e){}
+  await Promise.all([...clone.querySelectorAll('img')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
+  const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
+  pdf.setProperties({title:nome});
+  for(let i=0;i<folhas.length;i++){
+   if(progresso)progresso(i+1,folhas.length);
+   const canvas=await window.html2canvas(folhas[i],{
+    scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,
+    width:folhas[i].offsetWidth,height:folhas[i].offsetHeight,windowWidth:1200
+   });
+   if(i)pdf.addPage('a4','landscape');
+   pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',8,9,281,192);
+  }
+  return pdf.output('blob');
+ }finally{host.remove()}
+}
+let urlPdfIOS='';
+function mostraSalvarPdfIOS(blob,nome){
+ let b=$('pbtn-ios-pdf'),p=$('pbtn-ios-pdf-nota');
+ if(!b){
+  b=document.createElement('button');b.type='button';b.id='pbtn-ios-pdf';b.className='btn';
+  b.style.cssText='display:block;width:100%;text-align:center;margin-top:10px;padding:18px;font-size:1.15rem;background:#F5B800;color:#0B3B70';
+  p=document.createElement('p');p.id='pbtn-ios-pdf-nota';p.className='mut';
+  p.textContent='PDF pronto. Toque em “Salvar PDF” e escolha “Salvar em Arquivos” (ou envie para quem quiser).';
+  $('pbtn').after(b);b.after(p);
+ }
+ b.textContent='📄 Salvar PDF';
+ b.style.display='block';if(p)p.style.display='block';
+ const arquivo=new File([blob],nome+'.pdf',{type:'application/pdf'});
+ b.onclick=async()=>{
+  try{
+   if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
+    await navigator.share({files:[arquivo],title:nome});
+    return;
+   }
+   throw new Error('share-indisponivel');
+  }catch(e){
+   if(e&&e.name==='AbortError')return;
+   if(urlPdfIOS)try{URL.revokeObjectURL(urlPdfIOS)}catch(_){}
+   urlPdfIOS=URL.createObjectURL(blob);
+   const a=document.createElement('a');a.href=urlPdfIOS;a.download=nome+'.pdf';a.target='_blank';a.rel='noopener';
+   document.body.append(a);a.click();a.remove();
+  }
+ };
+ try{b.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
+}
+
 $('pbtn').onclick=()=>{
  const ios=ehIOS();
- // Abrir a janela já no toque, antes de montar a folha, para o iOS não bloquear como popup.
- let jan=null;
- if(ios){try{jan=window.open('','_blank')}catch(e){jan=null}}
  renderSheet();
  const nome=nomeArquivoSemana();document.title=nome;
  clearTimeout(tituloTimer);tituloTimer=setTimeout(restauraTitulo,120000);
  if(ios){
-  const url=URL.createObjectURL(new Blob([docImpressaoIOS(nome)],{type:'text/html;charset=utf-8'}));
-  if(jan&&!jan.closed){
-   jan.location.href=url;
-   toast('Folha aberta. Toque em “Imprimir / Salvar PDF” na página que abriu.',9000);
-  }else{
-   mostraLinkIOS(url);
-   toast('Toque no botão amarelo “Abrir folha para imprimir”.',9000);
-  }
-  setTimeout(()=>{try{URL.revokeObjectURL(url)}catch(e){}},300000);
+  const btn=$('pbtn'),rotulo=btn.textContent;
+  btn.disabled=true;btn.textContent='⏳ Gerando o PDF…';
+  geraPdfIOS(nome,(i,n)=>{btn.textContent='⏳ Gerando o PDF… folha '+i+' de '+n})
+   .then(blob=>{
+    mostraSalvarPdfIOS(blob,nome);
+    toast('PDF pronto! Toque no botão amarelo “Salvar PDF”.',9000);
+   })
+   .catch(()=>{
+    // Sem internet para as bibliotecas ou geração falhou: folha separada, como antes.
+    const url=URL.createObjectURL(new Blob([docImpressaoIOS(nome)],{type:'text/html;charset=utf-8'}));
+    mostraLinkIOS(url);
+    toast('Não consegui gerar o PDF aqui. Toque no botão amarelo “Abrir folha para imprimir”.',9000);
+    setTimeout(()=>{try{URL.revokeObjectURL(url)}catch(e){}},300000);
+   })
+   .finally(()=>{btn.disabled=false;btn.textContent=rotulo});
   return;
  }
  try{window.print()}catch(e){restauraTitulo();toast('Use o menu do navegador: Imprimir')}
 };
+if(ehIOS())$('pbtn').textContent='📄 Gerar PDF da folha';
 
 
 // ======================= V2.0 =======================
