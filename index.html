@@ -2936,9 +2936,71 @@ function nomeArquivoSemana(){
  const t=String(w.t||'').replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
  return 'Devocional IBM - Semana '+String(i+1).padStart(2,'0')+(t?' - '+t:'');
 }
+// iPhone/iPad: no app instalado o iOS pode ignorar window.print() em silêncio (nada acontece).
+// Nesse caso abrimos a folha pronta numa página separada (Safari), com botão grande de
+// imprimir/salvar e a instrução Compartilhar > Imprimir. Android/desktop seguem como antes.
+function ehIOS(){
+ const ua=navigator.userAgent||'';
+ return /iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+}
+function docImpressaoIOS(nome){
+ const estilos=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
+ const titulo=nome.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const extra=[
+  'html,body{background:#e8edf5;overflow:auto;max-width:none}',
+  'body{margin:0;padding:118px 8px 28px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}',
+  '#sh{display:block!important;width:281mm;margin:0 auto;background:#fff;box-shadow:0 4px 24px rgba(8,18,38,.25)}',
+  '.paper{width:281mm}',
+  '.paper.multi{display:block;height:auto}',
+  '.paper.multi .sheet{display:grid;grid-template-columns:1fr 1fr;gap:0;height:192mm;overflow:hidden;break-after:page;page-break-after:always}',
+  '.paper.multi .sheet:last-child{break-after:auto;page-break-after:auto}',
+  '.ios-bar{position:fixed;top:0;left:0;right:0;z-index:99;background:#0B3B70;color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 12px;box-shadow:0 2px 12px rgba(8,18,38,.35)}',
+  '.ios-bar b{display:block;font-size:17px;margin-bottom:8px}',
+  '.ios-bar button{display:block;width:100%;border:none;border-radius:14px;padding:16px;font-size:18px;font-weight:800;color:#0B3B70;background:#F5B800;cursor:pointer}',
+  '.ios-bar p{margin:8px 0 0;font-size:14px;line-height:1.45}',
+  '@media print{.ios-bar{display:none!important}html,body{background:#fff}body{padding:0}#sh{box-shadow:none;margin:0;width:auto}.paper{width:auto}}'
+ ].join('\n');
+ return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">'
+  +'<meta name="viewport" content="width=1150"><title>'+titulo+'</title>'
+  +'<style>'+estilos+'\n'+extra+'</style></head><body>'
+  +'<div class="ios-bar noprint"><b>📄 '+titulo+'</b>'
+  +'<button type="button" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>'
+  +'<p>Se a tela de imprimir não abrir, toque em <b>Compartilhar</b> (quadradinho com seta) e depois em <b>Imprimir</b>. Para guardar o PDF, na tela de imprimir aproxime os dedos sobre a prévia e toque em Compartilhar.</p></div>'
+  +'<section id="sh" style="display:block">'+$('paper').outerHTML+'</section>'
+  +'</body></html>';
+}
+function mostraLinkIOS(url){
+ let a=$('pbtn-ios'),p=$('pbtn-ios-nota');
+ if(!a){
+  a=document.createElement('a');a.id='pbtn-ios';a.className='btn';
+  a.style.cssText='display:block;text-align:center;text-decoration:none;margin-top:10px;background:#F5B800;color:#0B3B70';
+  a.target='_blank';a.rel='noopener';a.textContent='📄 Abrir folha para imprimir';
+  p=document.createElement('p');p.id='pbtn-ios-nota';p.className='mut';
+  p.textContent='No iPhone a folha abre numa página separada. Toque no botão amarelo e depois em “Imprimir / Salvar PDF” (ou Compartilhar > Imprimir).';
+  $('pbtn').after(a);a.after(p);
+ }
+ a.href=url;
+}
 $('pbtn').onclick=()=>{
- renderSheet();document.title=nomeArquivoSemana();
+ const ios=ehIOS();
+ // Abrir a janela já no toque, antes de montar a folha, para o iOS não bloquear como popup.
+ let jan=null;
+ if(ios){try{jan=window.open('','_blank')}catch(e){jan=null}}
+ renderSheet();
+ const nome=nomeArquivoSemana();document.title=nome;
  clearTimeout(tituloTimer);tituloTimer=setTimeout(restauraTitulo,120000);
+ if(ios){
+  const url=URL.createObjectURL(new Blob([docImpressaoIOS(nome)],{type:'text/html;charset=utf-8'}));
+  if(jan&&!jan.closed){
+   jan.location.href=url;
+   toast('Folha aberta. Toque em “Imprimir / Salvar PDF” na página que abriu.',9000);
+  }else{
+   mostraLinkIOS(url);
+   toast('Toque no botão amarelo “Abrir folha para imprimir”.',9000);
+  }
+  setTimeout(()=>{try{URL.revokeObjectURL(url)}catch(e){}},300000);
+  return;
+ }
  try{window.print()}catch(e){restauraTitulo();toast('Use o menu do navegador: Imprimir')}
 };
 
