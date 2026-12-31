@@ -362,6 +362,15 @@ a[href*="netlify.com"], [id*="netlify"], [class*="netlify"], iframe[src*="netlif
 .pg.est>*{flex:none}
 .pg.est>.ft{margin-top:auto}
 .pg.est .est-q{font-weight:700;color:#14357a;margin:8px 0 4px;font-size:.95em}
+/* Folha econômica: escrita ocupa todo o espaço útil que sobrar */
+.pg.dev,.pg.nota-pg{display:flex;flex-direction:column}
+.pg.dev>*,.pg.nota-pg>*{flex:none}
+.pg .lines{flex:1 1 auto;height:auto;min-height:0}
+.pg .escrita{margin-top:10px;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.pg .escrita h3{margin-bottom:2px}
+.pg .escrita .lines{flex:1 1 auto}
+.pg.est>.lines{flex:1 1 auto;margin-top:10px}
+.pg .md p,.pg .md li{overflow-wrap:anywhere}
 
 /* Bottom sheet moderno */
 .dr{position:fixed;inset:0;z-index:1050;background:rgba(8,18,38,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;animation:drfade .2s ease-out}
@@ -973,7 +982,7 @@ textarea.nt-in{width:100%;border:1px solid var(--ln);margin-top:8px;font-family:
    <label class="sw"><input type="checkbox" id="wkn" checked><span>Incluir “Minhas Anotações” na folha</span></label>
    <label class="sw"><input type="checkbox" id="wke" checked><span>Incluir os <span aria-hidden="true">💡</span> estudos salvos da semana</span></label>
    <button class="btn" id="pbtn" style="margin-top:12px">Imprimir / Salvar PDF</button>
-   <p class="mut">A4 na horizontal: dobre ao meio. Esquerda: devocional da semana. Direita: anotações. O zoom “Aa” não altera a folha. Escolha “Ano Completo” para gerar um único PDF com as 52 folhas.</p>
+   <p class="mut">A4 na horizontal: dobre ao meio. Esquerda: devocional da semana. Direita: anotações. Os espaços vazios viram linhas para escrever e folha extra só entra se as anotações ou os estudos não couberem. O zoom “Aa” não altera a folha. Escolha “Ano Completo” para gerar um único PDF com as 52 semanas.</p>
   </section></div>
    <div class="pane hide" id="pane-igreja"><section class="card">
     <div class="h3" role="heading" aria-level="2"><span aria-hidden="true">⛪</span> Igreja Batista no Moneró</div>
@@ -2871,9 +2880,107 @@ $('rst').onclick=()=>{
 // Folha para imprimir (A4 horizontal: boletim + anotações) – não é afetada pelo zoom da tela
 {const o=el('option','','📚 Ano Completo (Todas as 52 semanas / 365 dias)');o.value='all';$('wk').append(o)}
 for(let i=0;i<52;i++){const o=el('option','','Semana '+(i+1));o.value=i;$('wk').append(o)}
-function folha(i){
+// ----- Folha econômica: medir a altura real da coluna antes de criar outra metade/folha -----
+let HOST_FOLHA=null;
+function hostFolha(){
+ if(!HOST_FOLHA){
+  HOST_FOLHA=document.createElement('div');HOST_FOLHA.className='paper';
+  HOST_FOLHA.style.cssText='position:fixed;left:-10000px;top:0;width:140.5mm;display:block;visibility:hidden;pointer-events:none';
+  document.body.append(HOST_FOLHA);
+ }
+ return HOST_FOLHA;
+}
+function fechaHostFolha(){if(HOST_FOLHA){HOST_FOLHA.remove();HOST_FOLHA=null}}
+function preparaMedida(pg){
+ hostFolha().append(pg);
+ pg.style.width='140.5mm';pg.style.height='192mm';
+ if(!pg.style.fontSize)pg.style.fontSize='10pt';
+ return pg;
+}
+function fimMedida(pg){
+ pg.remove();pg.style.width='';pg.style.height='';
+ if(pg.style.fontSize==='10pt')pg.style.fontSize='';
+}
+function fundoConteudo(pg){
+ let f=16;
+ [...pg.children].forEach(c=>{
+  if(c.classList.contains('ft')||c.classList.contains('pgn')||c.classList.contains('escrita'))return;
+  f=Math.max(f,c.offsetTop+c.offsetHeight);
+ });
+ return f;
+}
+function limiteFolha(pg){
+ const ft=pg.querySelector(':scope > .ft');
+ return pg.clientHeight-(ft?ft.offsetHeight+46:42);
+}
+function estourouFolha(pg){return fundoConteudo(pg)>limiteFolha(pg)+1}
+function adicionaEscrita(pg){
+ preparaMedida(pg);
+ const sobra=limiteFolha(pg)-fundoConteudo(pg),ft=pg.querySelector(':scope > .ft');
+ if(sobra>=76){
+  const box=el('div','escrita');box.append(el('h3','','Anotações'),el('div','lines'));
+  if(ft)pg.insertBefore(box,ft);else pg.append(box);
+ }else if(sobra>=36){
+  const linhas=el('div','lines');
+  if(ft)pg.insertBefore(linhas,ft);else pg.append(linhas);
+ }
+}
+function anotacaoVazia(titulo){
+ const b=el('div','pg nota-pg');b.append(el('h3','',titulo||'Anotações'),el('div','lines'));return b;
+}
+function maiorTrecho(palavras,cabe){
+ let lo=0,hi=palavras.length;
+ while(lo<hi){
+  const meio=Math.ceil((lo+hi)/2);
+  if(cabe(palavras.slice(0,meio).join(' ')))lo=meio;else hi=meio-1;
+ }
+ return lo;
+}
+function reparoMd(parte,resto){
+ const conta=re=>(parte.match(re)||[]).length;
+ if(conta(/\*\*/g)%2){parte+='**';resto='**'+resto}
+ else if(conta(/\*/g)%2){parte+='*';resto='*'+resto}
+ return [parte,resto];
+}
+function colunaNota(titulo,texto,passo){
+ const b=el('div','pg nota-pg'),area=el('div','lines notas',texto);
+ area.style.fontSize=passo[0]+'px';area.style.setProperty('--lh',passo[1]+'px');
+ b.append(el('h3','',titulo),area);return {pg:b,area};
+}
+function notaCabe(col){
+ preparaMedida(col.pg);
+ col.area.style.flex='none';col.area.style.height='auto';
+ const ok=!estourouFolha(col.pg);
+ col.area.style.flex='';col.area.style.height='';
+ return ok;
+}
+function notasColunas(i){
+ const nota=$('wkn').checked?lerNota(i+1):'';
+ if(!nota.trim())return [anotacaoVazia('Anotações')];
+ // Primeiro tenta caber numa metade só, diminuindo a letra como antes.
+ for(const passo of [[14,28],[12,24],[10.5,21],[9,18]]){
+  const col=colunaNota('Anotações',nota,passo);
+  if(notaCabe(col)){fimMedida(col.pg);return [col.pg]}
+  fimMedida(col.pg);
+ }
+ // Muita anotação: letra legível e continua em outra metade, sem cortar nada.
+ const passo=[11,22],cols=[];
+ let tokens=nota.match(/\S+[ \t]*\n?|\n/g)||[nota];
+ while(tokens.length){
+  const col=colunaNota(cols.length?'Anotações (continuação)':'Anotações','',passo);
+  const cabe=n=>{col.area.textContent=tokens.slice(0,n).join('').trim();return notaCabe(col)};
+  let lo=0,hi=tokens.length;
+  while(lo<hi){const meio=Math.ceil((lo+hi)/2);if(cabe(meio))lo=meio;else hi=meio-1}
+  if(!lo)lo=1;
+  col.area.textContent=tokens.slice(0,lo).join('').trim();
+  cols.push(col.pg);fimMedida(col.pg);tokens=tokens.slice(lo);
+  while(tokens.length&&!tokens[0].trim())tokens.shift();
+ }
+ return cols;
+}
+function folha(i,inc){
  const w=data[i];
- const a=el('div','pg');
+ const a=el('div','pg dev');
  const lg=document.createElement('img');lg.src=LOGO;lg.alt='IBM';lg.style.cssText='display:block;margin:0 auto 6px;width:54px;height:54px';a.append(lg);
  a.append(el('h3','','Série: '+SERIE),el('div','c',semTxt(w).toUpperCase()),el('div','tt',w.t||''));
  if(w.r.length)a.append(el('div','rd',w.r.map((p,i)=>'Dia '+(w.d+i)+' '+p).join('  ·  ')));
@@ -2883,22 +2990,30 @@ function folha(i){
  const ol=el('ol');w.a.filter(Boolean).forEach(t=>ol.append(el('li','',t)));a.append(ol);
  if(w.m)a.append(el('div','mes',w.m));
  const ft=el('div','ft');ft.append(contatos(),copyright());a.append(ft);
- const b=el('div','pg');
- const nota=$('wkn').checked?lerNota(i+1):'';
- let area;
- if(nota.trim()){area=el('div','lines notas',nota);const p=notaPasso(nota);area.style.fontSize=p[0]+'px';area.style.setProperty('--lh',p[1]+'px')}
- else area=el('div','lines');
- b.append(el('h3','','Anotações'),area);
-  return [a,b];
+ ajustaDevocional(a);
+ adicionaEscrita(a);fimMedida(a);
+ const partes=[a,...notasColunas(i)];
+ if(inc)partes.push(...estudosColunas(i));
+ return partes;
 }
 function renderSheet(){
-  const P=$('paper'),v=$('wk').value,inc=$('wke')&&$('wke').checked;P.textContent='';
-  const sems=v==='all'?[...Array(52).keys()]:[+v||0];
-  const extra=inc&&sems.some(i=>lerEstudos(i+1).length);
-  if(v==='all'||extra){P.classList.add('multi');sems.forEach(i=>{const sh=el('div','sheet');folha(i).forEach(x=>sh.append(x));P.append(sh);if(inc)estudosFolhas(i).forEach(s=>P.append(s))})}
-  else{P.classList.remove('multi');folha(+v||0).forEach(x=>P.append(x))}
-  P.querySelectorAll('.pg:not(.est)').forEach(pg=>{if(!pg.querySelector('.lines'))ajustaDevocional(pg)});
-  numeraPaginas(P);
+ const P=$('paper'),v=$('wk').value,inc=$('wke')&&$('wke').checked;P.textContent='';
+ const sems=v==='all'?[...Array(52).keys()]:[+v||0];
+ try{
+  const semanas=sems.map(i=>folha(i,inc));
+  const multi=v==='all'||semanas.some(partes=>partes.length>2);
+  P.classList.toggle('multi',multi);
+  semanas.forEach(partes=>{
+   // Metade ímpar nunca fica em branco: vira área de anotações.
+   if(partes.length%2)partes.push(anotacaoVazia('Anotações'));
+   if(multi){
+    for(let k=0;k<partes.length;k+=2){
+     const sh=el('div','sheet');sh.append(partes[k],partes[k+1]);P.append(sh);
+    }
+   }else partes.forEach(x=>P.append(x));
+  });
+ }finally{fechaHostFolha()}
+ numeraPaginas(P);
 }
 // Garante que o devocional (coluna esquerda da folha) caiba inteiro na altura útil do A4 horizontal:
 // mede uma cópia fora da tela com as medidas da impressão (coluna de 140,5 mm, altura de 192 mm, fonte de 10 pt)
@@ -3352,48 +3467,80 @@ $('est-save').onclick=()=>{
 };
 $('est-cp').onclick=async()=>{if(!EST.ult)return;toast(await copyText(mdPlain(EST.ult.texto))?'Estudo copiado! ✓':'Não foi possível copiar')};
 
-// ----- Impressão: estudos salvos (paginados em folhas A4 horizontais) -----
-function estudosFolhas(i){
+// ----- Impressão: estudos salvos (medidos na altura real; outra folha só se não couber) -----
+function estudosColunas(i){
  const L=lerEstudos(i+1);if(!L.length)return[];
- const CAP=29,CH=60,MIN=2,MINH=3,ZONA=CAP*0.75;const cols=[];let cur=null;
+ const cols=[];let cur=null;
+ const fechar=()=>{
+  if(!cur)return;
+  adicionaEscrita(cur.p);fimMedida(cur.p);cur=null;
+ };
  const nova=()=>{
+  fechar();
   const p=el('div','pg est');p.append(el('h3','','Estudo Bíblico · Semana '+(i+1)));
-  cur={p,c:3};cols.push(cur);
+  const ft=el('div','ft');ft.append(copyright());p.append(ft);
+  preparaMedida(p);cols.push(p);cur={p,ft,tem:false};
  };
- const add=(html,custo)=>{
-  if(!cur||cur.c+custo>CAP)nova();
-  const d=document.createElement('div');d.className='md';d.innerHTML=html;cur.p.append(d);cur.c+=custo;
+ const insere=html=>{
+  const d=document.createElement('div');d.className='md';d.innerHTML=html;
+  cur.p.insertBefore(d,cur.ft);return d;
  };
- // Subtítulo nos últimos 25% da coluna sem espaço para ao menos 3 linhas do conteúdo: vai junto com o texto para a próxima coluna
- const garante=custo=>{if(!cur||cur.c+custo>CAP||(cur.c+custo>ZONA&&cur.c+custo+MINH>CAP))nova()};
- // Preenche o espaço restante da coluna (mín. 2 linhas) e continua o texto na coluna seguinte, sem deixar subtítulos órfãos
- const encher=(txt,ch,extra,html)=>{
+ const addHtml=(html,forcar)=>{
+  const d=insere(html);
+  if(estourouFolha(cur.p)&&!forcar){d.remove();return false}
+  cur.tem=true;return true;
+ };
+ const addTitulo=html=>{
+  let d=insere(html);
+  if(cur.tem&&(estourouFolha(cur.p)||limiteFolha(cur.p)-fundoConteudo(cur.p)<42)){
+   d.remove();nova();d=insere(html);
+  }
+  cur.tem=true;
+ };
+ const addTexto=(txt,htmlFn)=>{
   let s=String(txt||'').trim(),pri=true;
   while(s){
-   let livre=cur?Math.floor(CAP-cur.c-extra):0;
-   if(livre<MIN){nova();livre=Math.floor(CAP-cur.c-extra)}
-   const max=Math.max(ch,livre*ch);let parte=s;
-   if(s.length>max){let k=s.lastIndexOf(' ',max);if(k<max*0.5)k=max;parte=s.slice(0,k)}
-   s=s.slice(parte.length).trim();
-   add(html(parte,pri),Math.ceil(parte.length/ch)+extra);pri=false;
+   if(addHtml(htmlFn(s,pri)))return;
+   const palavras=s.split(/\s+/);
+   const cabe=t=>{
+    const d=insere(htmlFn(t,pri)),ok=!estourouFolha(cur.p);d.remove();return ok;
+   };
+   const n=maiorTrecho(palavras,cabe);
+   if(n>0){
+    let parte=palavras.slice(0,n).join(' '),resto=palavras.slice(n).join(' ');
+    [parte,resto]=reparoMd(parte,resto);
+    addHtml(htmlFn(parte,pri),true);s=resto;pri=false;
+    if(s)nova();
+   }else if(cur.tem){
+    nova();
+   }else{
+    // Palavra gigante numa coluna vazia: entra mesmo assim, sem travar nem sumir.
+    addHtml(htmlFn(palavras[0],pri),true);
+    s=palavras.slice(1).join(' ');pri=false;
+    if(s)nova();
+   }
   }
  };
+ nova();
  L.forEach(x=>{
   const qt='💡 '+new Date(x.d).toLocaleDateString('pt-BR')+' · '+String(x.q||'Estudo').slice(0,160);
-  const qc=Math.ceil(qt.length/CH)+1;
-  garante(qc);
-  const q=el('div','est-q',qt);cur.p.append(q);cur.c+=qc;
+  addTitulo('<div class="est-q">'+escH(qt)+'</div>');
   mdBlocos(x.t).forEach(b=>{
-   if(b.t==='h'){garante(2);add(blocoHtml(b),2)}
-   else if(b.t==='p')encher(b.x,CH,1,z=>blocoHtml({t:'p',x:z}));
-   else if(b.t==='ul'||b.t==='ol'){b.items.forEach((it,k)=>encher(it,CH-4,0.4,z=>'<'+b.t+(b.t==='ol'?' start="'+(k+1)+'"':'')+'><li>'+inl(z)+'</li></'+b.t+'>'))}
-   else if(b.t==='tb'){const vt=/^refer/i.test(b.head[0]||'');b.rows.forEach(r=>{const s=r.map((c,k)=>k===0?'**'+c+':**':(vt?'**'+b.head[k]+':** ':'')+c).join(' ');encher(s,CH,1,z=>'<p>'+inl(z)+'</p>')})}
+   if(b.t==='h')addTitulo(blocoHtml(b));
+   else if(b.t==='p')addTexto(b.x,z=>blocoHtml({t:'p',x:z}));
+   else if(b.t==='ul'||b.t==='ol'){
+    b.items.forEach((it,k)=>addTexto(it,(z,pri)=>'<'+b.t+(b.t==='ol'?' start="'+(k+1)+'"':'')+'><li'+(pri?'':' style="list-style:none"')+'>'+inl(z)+'</li></'+b.t+'>'));
+   }else if(b.t==='tb'){
+    const vt=/^refer/i.test(b.head[0]||'');
+    b.rows.forEach(r=>{
+     const txt=r.map((c,k)=>k===0?'**'+c+':**':(vt?'**'+b.head[k]+':** ':'')+c).join(' ');
+     addTexto(txt,z=>'<p>'+inl(z)+'</p>');
+    });
+   }
   });
  });
- cols.forEach(c=>{const ft=el('div','ft');ft.append(copyright());c.p.append(ft)});
- const sheets=[];
- for(let k=0;k<cols.length;k+=2){const sh=el('div','sheet');sh.append(cols[k].p);sh.append(cols[k+1]?cols[k+1].p:el('div','pg est'));sheets.push(sh)}
- return sheets;
+ fechar();
+ return cols;
 }
 
 // ----- Vídeo em tela cheia controlado pelo app (container próprio + botão ✕ Voltar) -----
