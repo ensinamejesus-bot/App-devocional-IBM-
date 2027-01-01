@@ -3152,7 +3152,47 @@ function docImpressaoIOS(nome){
   +'<button type="button" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>'
   +'<p>Se a tela de imprimir não abrir, toque em <b>Compartilhar</b> (quadradinho com seta) e depois em <b>Imprimir</b>. Para guardar o PDF, na tela de imprimir aproxime os dedos sobre a prévia e toque em Compartilhar.</p></div>'
   +'<section id="sh" style="display:block">'+$('paper').outerHTML+'</section>'
-  +'</body></html>';
+  +'
+<!-- Fogos de Ano Novo 2027: uma vez por aparelho, leve, sem biblioteca -->
+<style>
+#fogos-ano{position:fixed;inset:0;z-index:3000;background:rgba(4,12,34,.88);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;text-align:center}
+#fogos-ano.hide{display:none}
+#fogos-ano canvas{position:absolute;inset:0;width:100%;height:100%}
+.fogos-cartao{position:relative;color:#fff;max-width:520px}
+.fogos-cartao h2{font-size:clamp(2rem,9vw,3.4rem);margin:0 0 10px;text-shadow:0 3px 18px #000}
+.fogos-cartao p{font-size:clamp(1.05rem,4.5vw,1.35rem);line-height:1.45;margin:0 0 22px;color:#ffe9a8;text-shadow:0 2px 10px #000}
+.fogos-cartao button{background:#f7c948;color:#10233f;border:0;border-radius:999px;padding:14px 42px;font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+</style>
+<div id="fogos-ano" class="hide" role="dialog" aria-modal="true" aria-label="Feliz Ano Novo">
+<canvas id="fogos-canvas"></canvas>
+<div class="fogos-cartao"><h2>🎆 Feliz Ano Novo! 🎉</h2>
+<p>Que 2027 seja um ano de bênçãos, saúde e muita fé para você e sua família. 🙏</p>
+<button type="button" id="fogos-entendi">Entendi</button></div></div>
+<script>
+(function(){
+ var CHAVE='ibm_fogos_ano_novo_2027';
+ try{if(localStorage.getItem(CHAVE)==='1')return}catch(e){}
+ if(Date.now()>new Date('2027-01-04T00:00:00-03:00').getTime())return;
+ var caixa=document.getElementById('fogos-ano'),cv=document.getElementById('fogos-canvas'),ctx=cv.getContext('2d');
+ var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var parts=[],rodando=false,inicio=0;
+ function fechar(){try{localStorage.setItem(CHAVE,'1')}catch(e){}rodando=false;caixa.classList.add('hide')}
+ document.getElementById('fogos-entendi').onclick=fechar;
+ caixa.addEventListener('click',function(e){if(e.target===caixa||e.target===cv)fechar()});
+ function tamanho(){cv.width=Math.min(innerWidth,900);cv.height=Math.min(innerHeight,900)}
+ function estourar(){var x=Math.random()*cv.width,y=cv.height*(.15+Math.random()*.45),cor=['#ffd166','#ff6b9d','#4cc9f0','#80ed99','#f72585','#fff'][Math.floor(Math.random()*6)];
+  for(var i=0;i<36;i++){var a=Math.random()*6.283,v=1+Math.random()*3.4;parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vida:55+Math.random()*35,cor:cor})}}
+ function quadro(t){if(!rodando)return;ctx.fillStyle='rgba(4,12,34,.22)';ctx.fillRect(0,0,cv.width,cv.height);
+  if(Math.random()<.09&&parts.length<420)estourar();
+  parts=parts.filter(function(p){return p.vida>0});
+  parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vida--;ctx.globalAlpha=Math.max(p.vida/70,0);ctx.fillStyle=p.cor;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,6.283);ctx.fill()});
+  ctx.globalAlpha=1;requestAnimationFrame(quadro)}
+ setTimeout(function(){caixa.classList.remove('hide');try{document.getElementById('fogos-entendi').focus()}catch(e){}
+  if(!reduz){tamanho();rodando=true;estourar();estourar();requestAnimationFrame(quadro)}
+  setTimeout(fechar,6500)},700);
+})();
+</script>
+</body></html>';
 }
 function mostraLinkIOS(url){
  let a=$('pbtn-ios'),p=$('pbtn-ios-nota');
