@@ -1919,6 +1919,7 @@ function blRender(sig,caps,destaque){
  $('blv-next').disabled=(idx===ordem.length-1&&caps[caps.length-1]>=livro.length);
  corpo.scrollTop=0;
  blSalvarPos(false);
+ try{leituraDetectar(sig,caps)}catch(e){}
  if(alvo)setTimeout(()=>alvo.scrollIntoView({block:'center'}),30);
 }
 function blAbrir(txt,r,versao){
@@ -2196,6 +2197,7 @@ function blLendoLimpar(){
 }
 function blLendoProgresso(item,tempo,duracao){
  if(!item||!item.sig||!blDados||!duracao||!isFinite(duracao)||duracao<=0)return;
+ try{if(tempo/duracao>=0.9)leituraMarcarCap(item.sig,item.cap)}catch(e){}
  if(!blAtual||blAtual.sig!==item.sig||blAtual.ini!==item.cap||blAtual.fim!==item.cap)return;
  const chave=item.sig+':'+item.cap;
  // tempo exato por versículo quando o manifesto já chegou
@@ -3347,6 +3349,65 @@ function drSubs(){
  const fim=()=>{if(y0===null)return;const fecha=dy>90;y0=null;dy=0;sh.style.transition='transform .2s';sh.style.transform='';if(fecha)drFecha()};
  g.addEventListener('touchend',fim);g.addEventListener('touchcancel',fim);
 }
+
+// ----- Leitura bíblica do dia (detecção anônima, sem marcar) -----
+// Conta 1x por aparelho por dia quando os capítulos da leitura de hoje
+// (365 dias desde 01/01/2027) são lidos na Bíblia do app: rolando até
+// perto do fim, permanecendo na tela ou ouvindo o áudio até perto do fim.
+function leituraHojeInfo(){
+ const hoje=new Date();hoje.setHours(0,0,0,0);
+ const dia=Math.floor((hoje-new Date(2027,0,1))/86400000)+1;
+ if(dia<1||dia>365)return null;
+ const w=data.find(x=>dia>=x.d&&dia<x.d+(x.r||[]).length);
+ if(!w)return null;
+ const txt=w.r[dia-w.d],caps=[];
+ bibPartes(txt).forEach(parte=>{
+  if(!parte.r)return;
+  blCaps(parte.t,parte.r).caps.forEach(c=>caps.push(parte.r.sig+':'+c));
+ });
+ return caps.length?{dia:dia,txt:txt,caps:[...new Set(caps)],
+  data:hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0')}:null;
+}
+function leituraEstado(info){
+ let e=get('dev_leitura_dia',null);
+ if(!e||e.data!==info.data)e={data:info.data,dia:info.dia,feitos:[],enviado:0};
+ return e;
+}
+function leituraMarcarCap(sig,cap){
+ const info=leituraHojeInfo();if(!info)return;
+ const chave=sig+':'+cap;
+ if(!info.caps.includes(chave))return;
+ const e=leituraEstado(info);
+ if(!e.feitos.includes(chave))e.feitos.push(chave);
+ put('dev_leitura_dia',e);
+ if(!e.enviado&&info.caps.every(c=>e.feitos.includes(c))){
+  ping('leitura',{dia:info.dia}).then(ok=>{
+   if(ok){const e2=leituraEstado(info);e2.enviado=1;put('dev_leitura_dia',e2)}
+  });
+ }
+}
+let leituraTimer=null;
+function leituraDetectar(sig,caps){
+ const info=leituraHojeInfo();if(!info)return;
+ const presentes=caps.map(c=>sig+':'+c).filter(c=>info.caps.includes(c));
+ if(!presentes.length)return;
+ const inicio=Date.now(),corpo=$('blv-body');
+ const marcar=()=>presentes.forEach(c=>{const p=c.split(':');leituraMarcarCap(p[0],+p[1])});
+ if(leituraTimer)clearTimeout(leituraTimer);
+ // permanência: 45s com os capítulos na tela (só se continua neles)
+ leituraTimer=setTimeout(()=>{
+  if(blAtual&&blAtual.sig===sig&&caps.includes(blAtual.ini)&&!$('blv').classList.contains('hide'))marcar();
+ },45000);
+ // rolagem até perto do fim, depois de pelo menos 15s lendo
+ const aoRolar=()=>{
+  if(Date.now()-inicio<15000)return;
+  if(corpo.scrollTop+corpo.clientHeight>=corpo.scrollHeight*0.85){
+   corpo.removeEventListener('scroll',aoRolar);marcar();
+  }
+ };
+ corpo.addEventListener('scroll',aoRolar,{passive:true});
+ setTimeout(()=>corpo.removeEventListener('scroll',aoRolar),10*60*1000);
+}
 // ----- Contador anônimo (Worker + KV) -----
 // Só a oficial conta: bancada (v2-teste), prévias e testes locais nunca entram
 // nas estatísticas da igreja. O Worker também só aceita a origem oficial.
@@ -3963,7 +4024,7 @@ $('st-go').onclick=async()=>{
   if(!r.ok)throw new Error('erro '+r.status);
   const s=await r.json();
   const desde=s.modoDesde?(' (desde '+String(s.modoDesde).slice(6,8)+'/'+String(s.modoDesde).slice(4,6)+'/'+String(s.modoDesde).slice(0,4)+')'):' (contagem nova)';
-  const L=[['Acessos (total)',s.acessos],['Acessos hoje',s.hoje],['Acessos nos últimos 7 dias',s.ult7],['Aparelhos distintos (aprox.)',s.dispositivos],['Aparelhos que abriram instalado'+desde,s.instalados],['Aparelhos só no navegador'+desde,s.navegador],['Semanas concluídas (total)',s.semanasTotal],['Ano concluído (pessoas)',s.ano]];
+  const L=[['Acessos (total)',s.acessos],['Acessos hoje',s.hoje],['Acessos nos últimos 7 dias',s.ult7],['📖 Leitura bíblica hoje (aparelhos)',s.leituraHoje],['📖 Leitura bíblica nos últimos 7 dias',s.leituraUlt7],['📖 Leitura bíblica (total)',s.leituraTotal],['Aparelhos distintos (aprox.)',s.dispositivos],['Aparelhos que abriram instalado'+desde,s.instalados],['Aparelhos só no navegador'+desde,s.navegador],['Semanas concluídas (total)',s.semanasTotal],['Ano concluído (pessoas)',s.ano]];
   L.forEach(x=>{out.append(el('span','',x[0]),el('b','',String(x[1]??0)))});
   const top=Object.entries(s.semanas||{}).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>'S'+x[0]+': '+x[1]).join(' · ');
   msg.textContent=top?'Semanas mais concluídas: '+top:'Ainda sem semanas concluídas.';
