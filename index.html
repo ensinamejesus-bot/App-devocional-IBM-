@@ -1773,7 +1773,7 @@ $('dj').onkeydown=e=>{if(e.key==='Enter')$('dgo').onclick()};
 $('dcont').onclick=()=>{const n=proximoDia();fechaCM();if(n)irDia(n);else toast('Você concluiu todos os dias! 🙌')};
 
 // Janela de escolha da versão da Bíblia.
-// Bíblia Livre (BLIVRE, CC BY) é a 5ª opção, na última linha, e abre o leitor
+// Bíblia Livre (BLIVRE, CC BY) é a 1ª opção e abre o leitor
 // dentro do próprio app (texto guardado no aparelho). Sem internet, as 4
 // traduções do Bible.com/YouVersion ficam apagadas e só a Bíblia Livre ativa.
 function fechaVM(){$('vm').classList.add('hide')}
@@ -1784,18 +1784,7 @@ function abrirVersoes(txt,r){
  if(!online){
   b.append(el('div','vmaviso','📴 Sem internet: as traduções ARA, NAA, NVI e ARC só abrem com internet ou com o app Bíblia YouVersion instalado. A Bíblia Livre e a English (WEB) estão guardadas no aparelho e abrem agora.'));
  }
- VERSOES.forEach((v,i)=>{
-  const a=el('a','vb'+(i===0?' pri':'')+(online?'':' off'));a.append(v[2]);
-  if(i===0)a.append(el('small','','Padrão do devocional'));
-  if(online){
-   a.href=bibleUrl(r,v);a.target='_blank';a.rel='noopener';a.onclick=()=>setTimeout(fechaVM,0);
-  }else{
-   a.setAttribute('aria-disabled','true');a.tabIndex=-1;
-   a.onclick=ev=>ev.preventDefault();
-  }
-  b.append(a);
- });
- const blBtn=el('button','vb blvbtn'+(online?'':' pri'));
+ const blBtn=el('button','vb blvbtn pri');
  blBtn.type='button';
  blBtn.append('Bíblia Livre — ler no app');
  blBtn.append(el('small','','Guardada no aparelho · funciona sem internet'));
@@ -1810,6 +1799,17 @@ function abrirVersoes(txt,r){
  };
  blBtn.onclick=()=>abrirNativa(blBtn,'pt');
  b.append(blBtn);
+ VERSOES.forEach((v,i)=>{
+  const a=el('a','vb'+(online?'':' off'));a.append(v[2]);
+  if(i===0)a.append(el('small','','Padrão do devocional'));
+  if(online){
+   a.href=bibleUrl(r,v);a.target='_blank';a.rel='noopener';a.onclick=()=>setTimeout(fechaVM,0);
+  }else{
+   a.setAttribute('aria-disabled','true');a.tabIndex=-1;
+   a.onclick=ev=>ev.preventDefault();
+  }
+  b.append(a);
+ });
  const enBtn=el('button','vb blvbtn');
  enBtn.type='button';
  enBtn.append('English Bible — read in the app');
@@ -1817,7 +1817,7 @@ function abrirVersoes(txt,r){
  enBtn.onclick=()=>abrirNativa(enBtn,'en');
  b.append(enBtn);
  $('vm').classList.remove('hide');
- (online?b.querySelector('a.vb'):blBtn).focus();
+ blBtn.focus();
 }
 // Leitor da Bíblia Livre dentro do app
 let blDados=null,blAtual=null,blVersao='pt';
