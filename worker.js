@@ -95,6 +95,25 @@ async function rodar(env, { agora, horarioForcado = "", dryRun = false }) {
     else if (dow === 7 && bloco === "08:45") culto = "manha";
     else if (dow === 7 && bloco === "17:45") culto = "noite";
   }
+  // Aviso unico autorizado 31/12/2026: Celebracao da Virada ao vivo 21h30, aviso 21h15 para Todos.
+  if (!horarioForcado && dia === "20261231" && bloco === "21:15") {
+    const headV = "\u{1F534} Daqui a 15 minutos: Celebra\u00e7\u00e3o da Virada ao vivo";
+    const bodyV = "Come\u00e7a \u00e0s 21h30. Toque para assistir ao vivo.";
+    const payloadV = {
+      app_id: ONESIGNAL_APP_ID,
+      target_channel: "push",
+      included_segments: ["All"],
+      headings: { en: headV, pt: headV },
+      contents: { en: bodyV, pt: bodyV },
+      url: "https://www.youtube.com/@igrejabatistanomonero/streams",
+      chrome_web_icon: "https://devocional-ibm.pages.dev/icons/icon-512.png",
+      firefox_icon: "https://devocional-ibm.pages.dev/icons/icon-512.png",
+      priority: 10
+    };
+    say("Aviso unico Virada 21h15 para Todos.");
+    await enviar(env, payloadV, "virada-20261231-2115", "virada-20261231-2115", dryRun, say);
+    return log;
+  }
   if (culto) {
     const head2 = CULTOS[culto].head;
     const chave2 = horarioForcado ? "" : `culto-${dia}-${culto}`;
@@ -610,7 +629,7 @@ async function rotaEstudo(request, env) {
   return json({ ok: true, texto, restantes: q.restantes, limiteDia: limite, logado: !!uid });
 }
 __name(rotaEstudo, "rotaEstudo");
-var statsVazio = /* @__PURE__ */ __name(() => ({ acessos: 0, dispositivos: 0, semanasTotal: 0, ano: 0, semanas: {}, porDia: {}, instalados: {}, navegador: {}, contadas: {}, modoDesde: null }), "statsVazio");
+var statsVazio = /* @__PURE__ */ __name(() => ({ acessos: 0, dispositivos: 0, semanasTotal: 0, ano: 0, semanas: {}, porDia: {}, instalados: {}, navegador: {}, contadas: {}, modoDesde: null, leituraPorDia: {}, leituraTotal: 0 }), "statsVazio");
 async function hashAparelho(id) {
   if (typeof id !== "string" || !/^[A-Za-z0-9-]{8,80}$/.test(id)) return "";
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id));
@@ -649,6 +668,7 @@ async function rotaContar(request, env) {
   s.instalados = s.instalados || {};
   s.navegador = s.navegador || {};
   s.contadas = s.contadas || {};
+  s.leituraPorDia = s.leituraPorDia || {};
   const hoje = dataSP();
   const h = await hashAparelho(b.id);
   if (b.tipo === "acesso") {
@@ -676,11 +696,25 @@ async function rotaContar(request, env) {
     if (s.contadas[chave]) return json({ ok: true, duplicado: true });
     s.contadas[chave] = 1;
     s.ano++;
+  } else if (b.tipo === "leitura") {
+    // Leitura biblica do dia (365 dias desde 01/01/2027), detectada no app
+    // sem a pessoa marcar. So o dia de hoje conta, 1x por aparelho.
+    const dia = parseInt(b.dia, 10);
+    const diaHoje = Math.floor((Date.parse(hoje.slice(0,4)+"-"+hoje.slice(4,6)+"-"+hoje.slice(6,8)+"T12:00:00Z") - Date.UTC(2027,0,1,12)) / 864e5) + 1;
+    if (!(dia >= 1 && dia <= 365) || dia !== diaHoje) return json({ ok: true, ignorado: true });
+    if (!h) return json({ ok: true, ignorado: true });
+    const chave = h + ":leitura:" + hoje;
+    if (s.contadas[chave]) return json({ ok: true, duplicado: true });
+    s.contadas[chave] = 1;
+    s.leituraPorDia[hoje] = (s.leituraPorDia[hoje] || 0) + 1;
+    s.leituraTotal = (s.leituraTotal || 0) + 1;
   } else {
     return json({ ok: false }, 400);
   }
   const dias = Object.keys(s.porDia).sort();
   while (dias.length > 60) delete s.porDia[dias.shift()];
+  const diasL = Object.keys(s.leituraPorDia).sort();
+  while (diasL.length > 60) delete s.leituraPorDia[diasL.shift()];
   await env.IBM_KV.put("stats", JSON.stringify(s));
   return json({ ok: true });
 }
@@ -700,6 +734,11 @@ async function rotaStats(url, env) {
     const p = partsSP(hojeMs - i * 864e5);
     ult7 += s.porDia[`${p.y}${p.mo}${p.d}`] || 0;
   }
+  let leituraUlt7 = 0;
+  for (let i = 0; i < 7; i++) {
+    const p = partsSP(hojeMs - i * 864e5);
+    leituraUlt7 += (s.leituraPorDia || {})[`${p.y}${p.mo}${p.d}`] || 0;
+  }
   return json({
     ok: true,
     acessos: s.acessos,
@@ -709,6 +748,9 @@ async function rotaStats(url, env) {
     instalados: Object.keys(s.instalados || {}).length,
     navegador: Object.keys(s.navegador || {}).length,
     modoDesde: s.modoDesde || null,
+    leituraHoje: (s.leituraPorDia || {})[dataSP()] || 0,
+    leituraUlt7,
+    leituraTotal: s.leituraTotal || 0,
     semanasTotal: s.semanasTotal,
     ano: s.ano,
     semanas: s.semanas
